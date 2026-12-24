@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Fôlego</title>
+<meta name="description" content="Apoio gratuito e privado para quem quer parar de fumar. Funciona sem internet.">
+<meta name="theme-color" content="#0c1712">
+<meta name="robots" content="noindex">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' blob: data:; connect-src 'self'; form-action 'none'; base-uri 'none'">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Fôlego">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icone.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icone-180.png">
+<link rel="preload" href="fontes/news-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="estilo.css">
+<link rel="modulepreload" href="conteudo.mjs">
+<link rel="modulepreload" href="estado.mjs">
+<link rel="modulepreload" href="caminho.mjs">
+<link rel="modulepreload" href="icones.mjs">
+<link rel="modulepreload" href="cena.mjs">
+<link rel="modulepreload" href="som.mjs">
+<link rel="modulepreload" href="galhos.mjs">
+<script type="module" src="app.mjs"></script>
+</head>
+<body>
+<canvas id="cena" aria-hidden="true"></canvas>
+<a class="pular" href="#tela">Ir para o conteúdo</a>
+<header id="topo"><a class="marca" href="#/hoje" aria-label="Fôlego, início"><svg viewBox="0 0 64 52" aria-hidden="true"><path d="M4 42 14 13C17 4 26 4 29 13l10 26c3 8 12 8 15 0l2-6M60 42 50 13c-3-9-12-9-15 0L25 39c-3 8-12 8-15 0l-2-6"/></svg><span>Fôlego</span></a><nav aria-label="Atalhos"><a href="#/ajuda">Ajuda</a><a href="#/mais">Mais</a></nav></header>
+<main id="tela" tabindex="-1">
+<section class="chao fixo"><h1>Fôlego</h1><p>Apoio gratuito para parar de fumar.</p><p>Se esta página não abrir por completo, a ajuda continua aqui:</p><p><a class="acao" href="tel:192">Perigo agora: ligar 192</a></p><p><a class="liga" href="tel:188">Conversar com alguém: CVV 188</a></p><p><a class="liga" href="tel:136">Tratamento gratuito para parar de fumar: 136</a></p></section>
+</main>
+<nav id="abas" aria-label="Principal" hidden><a href="#/hoje"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 21c0-5 9-5 9-9S8 8 8 3"/><circle cx="8" cy="3" r="1.500"/></svg>Caminho</a><a class="vontade" href="#/socorro">Estou com vontade</a><a href="#/mochila"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 11a7 7 0 0 1 14 0v10H5zM9 5V3h6v2M5 14h14M10 14v3h4v-3"/></svg>Mochila</a></nav>
+<div id="aviso" role="status"></div>
+</body>
+</html>
