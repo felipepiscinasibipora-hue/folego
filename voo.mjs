@@ -6,16 +6,19 @@ const entre = (a, b, x) => Math.min(b, Math.max(a, x));
 export const rajada = t => suave(4, 78, t) * (1 - suave(100, 176, t)) * .93 + .07;
 /** Balanço no ritmo de uma respiração lenta: sobe em 4 segundos, desce em 6. */
 const balanco = t => { const u = ((t % 10) + 10) % 10; return u < 4 ? -Math.cos(Math.PI * u / 4) : Math.cos(Math.PI * (u - 4) / 6); };
-const LUZ = '255,236,196', OURO = '255,222,164', PRIMEIRA = 5, PASSO = 1.25, ULTIMA = 172;
-const luzEm = i => PRIMEIRA + i * PASSO, existe = i => i >= 0 && luzEm(i) <= ULTIMA && i % 8 !== 7;
+const LUZ = '255,236,196', OURO = '255,222,164', PASSO = 1.25;
 
 export class Voo {
-  constructor(cena) { Object.assign(this, { cena, t: 0, alvo: 0, em: performance.now(), o: 0, vo: 0, a: 0, x: 0, ax: 0, ix: 0, mao: null, j: 0, solta: 9, laco: 0, perto: 0, usou: false, p: [], rastro: [], bando: [], brilhos: [], acesas: new Set(), prox: 0 }); }
+  /** Voo curto (crise e chegada): o mesmo vento em menos tempo, a primeira luz já perto e um desenho diferente a cada vez. */
+  constructor(cena, dura = 180) { const curto = dura < 180; Object.assign(this, { dura, primeira: curto ? 1.6 : 5, giro: curto ? Math.random() * 6.28 : null, cena, t: 0, alvo: 0, em: performance.now(), o: 0, vo: 0, a: 0, x: 0, ax: 0, ix: 0, mao: null, j: 0, solta: 9, laco: 0, perto: 0, usou: false, p: [], rastro: [], bando: [], brilhos: [], acesas: new Set(), prox: 0 }); }
   /** Faixa do voo: entre a frase e os botões, em qualquer tamanho de tela. */
   medir() { const { W, V, texto, piso } = this.cena, baixa = V < 520, b = Math.min(V * .72, (piso || V * .8) - (baixa ? 26 : 64)), topo = Math.min(b - 88, Math.max(V * .27, texto + 44)); this.b = b; this.topo = topo; this.amp = Math.min(60, (b - topo) * .2); this.x0 = W * (W < 700 ? .36 : .3); this.vel = entre(62, 130, W * .17); }
   /** O vento leva a folha para cima e para baixo sozinho; a mão só cuida do balanço. */
-  meio(t) { return this.b - this.amp - 8 - (this.b - this.topo - 2 * this.amp - 16) * rajada(t); }
-  onda(t) { return -balanco(t) * this.amp * (.5 + .5 * rajada(t)) * suave(-1, 9, t); }
+  vento(t) { return this.dura === 180 ? rajada(t) : Math.max(.3, rajada(t * 180 / this.dura)); }
+  luzEm(i) { return this.primeira + i * PASSO; }
+  existe(i) { return i >= 0 && this.luzEm(i) <= this.dura - 8 && i % 8 !== 7; }
+  meio(t) { return this.b - this.amp - 8 - (this.b - this.topo - 2 * this.amp - 16) * this.vento(t); }
+  onda(t) { const o = -balanco(t) * this.amp * (.5 + .5 * this.vento(t)) * suave(-1, 9, t); return this.giro == null ? o : o * .8 + Math.sin(t * .83 + this.giro) * this.amp * .3; }
   corrente(t) { return this.meio(t) + this.onda(t); }
   get y() { return this.meio(this.t) + this.o; }
 
@@ -36,16 +39,16 @@ export class Voo {
     const e = Math.exp(-w * s), x = this.o - quer, k = (this.vo + w * x) * s; this.vo = (this.vo - w * k) * e; this.o = quer + (x + k) * e; /* mola sem balanço extra */
     this.ix += (this.ax - this.ix) * Math.min(1, s * 9); this.j += ((this.mao ? 1 : 0) - this.j) * Math.min(1, s * 7); this.laco = Math.max(0, this.laco - s * (this.mao ? .015 : .07)); this.x = this.x0 + this.ix;
     const y = this.y, r = this.rastro, u = r[r.length - 1]; this.vy = (this.vy ?? 0) + ((u && t > u[0] ? (y - u[1]) / (t - u[0]) : 0) - (this.vy ?? 0)) * Math.min(1, s * 8); if (!u || t - u[0] > .03) r.push([t, y]); while (r.length > 2 && t - r[0][0] > this.x0 / this.vel + 1.5) r.shift();
-    for (; luzEm(this.prox) <= t; this.prox++) if (existe(this.prox) && this.solta < .8 && Math.abs(y - this.corrente(luzEm(this.prox))) < Math.max(40, this.amp * 1.1)) { this.acesas.add(this.prox); this.laco = Math.min(1, this.laco + .13); this.brilhos.push({ x: this.x, y, i: 0 }); if (this.bando.length < 9) this.bando.push({ i: 0, g: this.prox * 1.7 }); this.cena.aoAcender?.(entre(0, 1, (this.b - y) / (this.b - this.topo))); }
+    for (; this.luzEm(this.prox) <= t; this.prox++) if (this.existe(this.prox) && this.solta < .8 && Math.abs(y - this.corrente(this.luzEm(this.prox))) < Math.max(40, this.amp * 1.1)) { this.acesas.add(this.prox); this.laco = Math.min(1, this.laco + .13); this.brilhos.push({ x: this.x, y, i: 0 }); if (this.bando.length < 9) this.bando.push({ i: 0, g: this.prox * 1.7 }); this.cena.aoAcender?.(entre(0, 1, (this.b - y) / (this.b - this.topo))); }
     for (const q of [...this.brilhos, ...this.bando]) q.i += s; this.brilhos = this.brilhos.filter(q => q.i < 1.1); this.cena.guia = [this.x, y]; return this.vel * .8 * Math.min(1, t / 3) * s;
   }
 
   desenhar(c) {
-    const { W } = this.cena, { t, x, y, vel, x0 } = this, fim = 1 - suave(174, 179, t), entra = suave(0, 1.6, t), X = q => x0 + (q - t) * vel;
+    const { W } = this.cena, { t, x, y, vel, x0 } = this, fim = 1 - suave(this.dura - 6, this.dura - 1, t), entra = suave(0, 1.6, t), X = q => x0 + (q - t) * vel;
     const via = []; for (let sx = -30; sx <= W + 46; sx += 16) via.push([sx, this.corrente(t + (sx - x0) / vel)]);
     const luz = a => { const g = c.createLinearGradient(0, 0, W, 0), m = x0 / W; g.addColorStop(0, `rgba(${LUZ},0)`); g.addColorStop(m, `rgba(${LUZ},${a * .5})`); g.addColorStop(m + (1 - m) * .35, `rgba(${LUZ},${a})`); g.addColorStop(1, `rgba(${LUZ},${a * .55})`); return g; };
     c.globalAlpha = entra * fim; for (const w of [68, 54, 41, 29, 18]) this.traco(c, via, w, luz(.062)); this.traco(c, via, 1.6, luz(.5));
-    for (let i = Math.max(0, Math.floor((t - x0 / vel - PRIMEIRA) / PASSO)); luzEm(i) < t + (W - x0) / vel + 1; i++) { if (!existe(i) || this.acesas.has(i)) continue; const q = luzEm(i) - t, sx = X(luzEm(i)); let sy = this.corrente(luzEm(i)), a = q < 0 ? Math.max(0, 1 + q / 1.4) * .5 : 1; if (this.mao && q > 0 && q < .9 && Math.abs(sy - y) < 96) sy += (y - sy) * (1 - q / .9) * .7; const p = 1 + .16 * Math.sin(t * 3 + i); c.fillStyle = `rgba(255,232,184,${.26 * a})`; c.beginPath(); c.arc(sx, sy, 11 * p, 0, 7); c.fill(); c.fillStyle = `rgba(255,248,228,${.96 * a})`; c.beginPath(); c.arc(sx, sy, 4.2 * p, 0, 7); c.fill(); }
+    for (let i = Math.max(0, Math.floor((t - x0 / vel - this.primeira) / PASSO)); this.luzEm(i) < t + (W - x0) / vel + 1; i++) { if (!this.existe(i) || this.acesas.has(i)) continue; const q = this.luzEm(i) - t, sx = X(this.luzEm(i)); let sy = this.corrente(this.luzEm(i)), a = q < 0 ? Math.max(0, 1 + q / 1.4) * .5 : 1; if (this.mao && q > 0 && q < .9 && Math.abs(sy - y) < 96) sy += (y - sy) * (1 - q / .9) * .7; const p = 1 + .16 * Math.sin(t * 3 + i); c.fillStyle = `rgba(255,232,184,${.26 * a})`; c.beginPath(); c.arc(sx, sy, 11 * p, 0, 7); c.fill(); c.fillStyle = `rgba(255,248,228,${.96 * a})`; c.beginPath(); c.arc(sx, sy, 4.2 * p, 0, 7); c.fill(); }
     c.globalAlpha = 1; const r = this.rastro.map(([q, h]) => [X(q) + this.ix, h]); r.push([x, y]);
     if (r.length > 2) { const g = a => { const l = c.createLinearGradient(0, 0, Math.max(1, x), 0); l.addColorStop(0, `rgba(${OURO},0)`); l.addColorStop(1, `rgba(${OURO},${a})`); return l; }; this.traco(c, r, 8 + 16 * this.laco, g(.16 + .2 * this.laco)); this.traco(c, r, 2.6 + 1.6 * this.laco, g(.95)); }
     this.bando.forEach((f, k) => { const atras = .5 + k * .17, q = t - atras; let h = y; for (let i = this.rastro.length - 1; i >= 0; i--) if (this.rastro[i][0] <= q) { h = this.rastro[i][1]; break; } const n = Math.min(1, f.i / .7) * (.55 + .45 * Math.max(this.j, this.laco)) * fim, lado = k % 2 ? 1 : -1; this.folha(c, X(q) + this.ix + Math.sin(this.cena.t * .9 + f.g) * 5, h + lado * (13 + (k % 3) * 8) + Math.sin(this.cena.t * 1.6 + f.g) * 6, (6.5 + (k % 3) * 1.4) * n, Math.sin(this.cena.t * 1.8 + f.g) * .5, `rgba(255,226,170,${.92 * n})`); });
@@ -56,7 +59,7 @@ export class Voo {
   /** Até a pessoa mexer: um dedo de luz mostra o gesto, no mesmo ritmo da folha. */
   convite(c, a) { const { W } = this.cena, r = Math.min(24, (this.b - this.topo) * .1), curso = Math.min(34, (this.b - this.topo) * .14), x = W * .66, y0 = Math.max(this.topo + curso, this.meio(this.t) - this.amp - curso - r - 34), y = y0 + Math.sin(this.cena.t * 1.9) * curso; c.strokeStyle = `rgba(255,248,232,${.35 * a})`; c.lineWidth = 2; c.lineCap = 'round'; c.beginPath(); c.moveTo(x, y0 - curso - r); c.lineTo(x, y0 + curso + r); for (const l of [-1, 1]) { const p = y0 + l * (curso + r + 5); c.moveTo(x - 7, p - l * 7); c.lineTo(x, p); c.lineTo(x + 7, p - l * 7); } c.stroke(); c.fillStyle = `rgba(255,248,232,${.42 * a})`; c.beginPath(); c.arc(x, y, r, 0, 7); c.fill(); c.strokeStyle = `rgba(255,248,232,${.95 * a})`; c.beginPath(); c.arc(x, y, r, 0, 7); c.stroke(); }
   /** Com o movimento reduzido no aparelho: a linha do vento se forma parada, sem folha voando. */
-  desenharParada(c) { const { W } = this.cena, L = this.p.map(([t, v]) => [W * (.08 + .84 * Math.min(1, t / 180)), this.b - (this.b - this.topo) * v]); if (L.length > 1) this.traco(c, L, 3.4, `rgba(${OURO},.95)`); const f = L[L.length - 1]; if (f) { this.cena.guia = f; this.folha(c, f[0], f[1], 18, -.4, '#ffe6b4', true); } }
+  desenharParada(c) { const { W } = this.cena, L = this.p.map(([t, v]) => [W * (.08 + .84 * Math.min(1, t / this.dura)), this.b - (this.b - this.topo) * v]); if (L.length > 1) this.traco(c, L, 3.4, `rgba(${OURO},.95)`); const f = L[L.length - 1]; if (f) { this.cena.guia = f; this.folha(c, f[0], f[1], 18, -.4, '#ffe6b4', true); } }
   traco(c, v, w, cor) { c.strokeStyle = cor; c.lineWidth = w; c.lineJoin = c.lineCap = 'round'; c.beginPath(); c.moveTo(v[0][0], v[0][1]); for (let i = 1; i < v.length - 1; i++) c.quadraticCurveTo(v[i][0], v[i][1], (v[i][0] + v[i + 1][0]) / 2, (v[i][1] + v[i + 1][1]) / 2); c.lineTo(v[v.length - 1][0], v[v.length - 1][1]); c.stroke(); }
   folha(c, x, y, r, giro, cor, nervura) { if (r < .5) return; c.save(); c.translate(x, y); c.rotate(giro); c.fillStyle = cor; this.cena.folha(c, r); if (nervura) { c.strokeStyle = '#8a6a34'; c.lineWidth = 1.1; c.beginPath(); c.moveTo(-r * .8, 0); c.lineTo(r * .8, 0); c.stroke(); } c.restore(); }
 }

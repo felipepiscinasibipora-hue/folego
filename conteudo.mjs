@@ -24,7 +24,7 @@ export const FALAS_RAJADA = [
   [0, 'Deslize o dedo em qualquer lugar. A folha vai com você.'],
   [9, 'Leve a folha até as luzes. Não tem como errar.'],
   [18, 'O vento está chegando.'],
-  [26, 'Onde a vontade aparece no corpo? Boca, peito, mãos?'],
+  [26, 'Onde a vontade aparece no corpo? Boca, garganta, mãos?'],
   [38, 'Ela cresce. Você não precisa empurrar nem obedecer.'],
   [50, 'Se quiser, respire com a folha: sobe, puxe o ar. Desce, solte.'],
   [64, 'Está forte. Solte os ombros.'],

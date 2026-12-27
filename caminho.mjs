@@ -19,7 +19,7 @@ export const PARADAS = {
 const IC = { treino: 'rajada', socorro: 'rajada', planos: 'saidas', progresso: 'travessia', motivos: 'motivos', tratamento: 'ubs', deslize: 'saidas' };
 for (const [d, s] of PASSOS_TRAVESSIA) PARADAS[s.id] = { ...P(s.id, s.titulo, s.ir.startsWith('pratica') ? 3 : 2, s.ir.startsWith('pratica/') ? s.ir.slice(8) : IC[s.ir] ?? 'travessia', s.texto, null, s.ir.startsWith('pratica/') ? s.ir.slice(8) : null), dia: d, passo: s };
 /** Quem tem problema no coração não recebe caminhada: a prática vira respiração. */
-for (const p of Object.values(PARADAS)) if (p.guarda === 'andar') { const peito = () => e.situacoes.includes('coracao'); Object.defineProperties(p, { ic: { get: () => peito() ? 'respirar' : 'andar' }, guarda: { get: () => peito() ? 'respirar' : 'andar' } }); }
+for (const p of Object.values(PARADAS)) if (p.guarda === 'andar') { const peito = () => (e.situacoes.includes('coracao') || e.anda === false); Object.defineProperties(p, { ic: { get: () => peito() ? 'respirar' : 'andar' }, guarda: { get: () => peito() ? 'respirar' : 'andar' } }); }
 export const CONHECER = ['m1', 'm2', 'm3'], PREPARAR = ['cuidado', 'data', 'planos', 'pessoa', 'ubs', 'alarmes', 'casa'];
 
 export const feita = id => id === 'cuidado' ? e.cuidado : id === 'data' ? !!e.data : !!e.feitos[id] || (id === 'planos' && e.planos.length >= 3) || (id === 'pessoa' && !!e.pessoa);

@@ -78,7 +78,7 @@ export class Cena {
   florir(n) { if (!this.jaFloriu) { this.jaFloriu = true; this.flores = n; } this.alvoFlores = n; if (this.parada) this.assentar(); }
   soprar(v) { this.alvo = v; if (this.parada) { this.vento = v; this.desenhar(0); } }
 
-  comecarTrilha() { this.trilha = new Voo(this); this.trilha.medir(); this.soltas = []; this.feito = -9; }
+  comecarTrilha(dura) { this.trilha = new Voo(this, dura); this.trilha.medir(); this.soltas = []; this.feito = -9; }
   guiar(t) { if (!this.trilha) return; this.trilha.guiar(t); if (this.parada && !(t - this.feito < 1)) { this.feito = t; this.desenhar(0); } }
   pegar() { this.trilha?.pegar(); }
   arrastar(dx, dy) { this.trilha?.arrastar(dx, dy); }

@@ -205,3 +205,19 @@ h1{font-size:1.75rem}.numero{font-size:3.6rem}
 .ar{width:min(64vh,300px)}.galhos{width:min(66vh,300px)}.galhos button{min-width:0}.grande{font-size:2.1rem}}
 @media (orientation:landscape) and (max-height:520px){.cheia:has(>.ar)>.pe::before,.cheia:has(>div>.galhos)>.pe::before{left:calc(-1*var(--m));transform:none}.cheia>.ar,.cheia>div:has(>.galhos){position:relative;z-index:1}}
 @media (orientation:landscape) and (max-height:520px){.tocar{padding-bottom:10px}.tocar>.pe{display:flex;flex-wrap:wrap;justify-content:space-between;gap:0 28px}.tocar>.pe>.andamento{flex:1 0 100%}.tocar>.pe>.controles{margin-top:4px;gap:28px}.tocar>.pe::before{inset-block:-14px -40px}}
+
+/* a hora da vontade: o rodapé tem altura fixa, para a folha não pular quando os botões trocam */
+.crise>.pe{min-height:212px;display:flex;flex-direction:column;justify-content:flex-end;gap:10px}.cheia.crise>.pe>*+*{margin-top:0}
+.crise>.meio{flex:1;display:grid;place-items:center;min-height:0}.crise .fala{min-height:2.4em;font-size:clamp(1.65rem,8.2vw,2.5rem);line-height:1.14}.crise .controles{flex-wrap:nowrap}.crise .segunda{border-color:#ffffff8c;background:#0c1712b3}.chegada .segunda{border-color:#ffffff8c;background:#0c1712b3}
+.crise .acao,.crise .segunda{min-height:64px;font-size:1.14rem}
+.escolhas{display:grid;gap:10px}.escolhas.tres{grid-template-columns:1fr 1fr}.escolhas.tres>:first-child{grid-column:1/-1}
+.crise .mini,.chegada .mini{color:var(--luz)}.chegada .pe>*+*{margin-top:10px}
+.galhos.tres{grid-template-columns:repeat(3,1fr);width:min(78vw,38vh,320px);width:min(78vw,38svh,320px)}
+.mata{position:relative}.muriqui{position:absolute;top:32%;left:-18%;width:34%;opacity:0;fill:none;stroke:#fff3d6;stroke-width:5.2;stroke-linecap:round;filter:drop-shadow(0 2px 8px #000a);pointer-events:none}
+.passa .muriqui{animation:cruza 2.3s cubic-bezier(.4,0,.5,1) both}@keyframes cruza{0%{opacity:0;transform:translate(0,0) rotate(-14deg)}15%{opacity:1}25%{transform:translate(90%,34%) rotate(12deg)}50%{transform:translate(180%,-12%) rotate(-12deg)}75%{transform:translate(270%,34%) rotate(12deg)}88%{opacity:1}100%{opacity:0;transform:translate(350%,-8%) rotate(-10deg)}}
+.achados{display:flex;flex-wrap:wrap;justify-content:center;gap:14px;max-width:260px;min-height:20px}.achados i{width:16px;height:16px;border-radius:50%;background:#ffe9bd;box-shadow:0 0 18px 6px #ffdf9f8c;animation:surge .5s both}
+.passo-volante,.passo-mal{background:#0c1712d9}
+.caminho>summary{margin-top:8px}
+@media (orientation:landscape) and (max-height:520px){.crise>.pe{min-height:0}.escolhas,.escolhas.tres{grid-auto-flow:column;grid-auto-columns:1fr;grid-template-columns:none}.escolhas.tres>:first-child{grid-column:auto}.crise .fala{min-height:1.2em;font-size:1.65rem}.chegada .pe{display:grid;grid-template-columns:1fr 1fr;gap:8px 10px}.chegada .pe .mini{grid-column:1/-1}.chegada .pe>*+*{margin-top:0}.galhos.tres{width:min(46vh,300px)}.crise .acao,.crise .segunda{min-height:52px}}
+@media (orientation:landscape) and (max-height:520px){.crise.passo-galhos,.crise.passo-respirar{display:grid;grid-template-columns:1fr auto;grid-template-rows:auto 1fr;gap:10px 32px;padding-bottom:12px}.passo-galhos>.meio,.passo-respirar>.meio{grid-column:2;grid-row:1/3;align-self:center}.passo-galhos>.pe,.passo-respirar>.pe{align-self:end}.passo-galhos>.pe::before,.passo-respirar>.pe::before{left:calc(-1*var(--m));transform:none}.passo-galhos>.meio,.passo-respirar>.meio{position:relative;z-index:1}.crise .galhos.tres{width:min(62vh,300px)}}
+@media(prefers-reduced-motion:reduce){.passa .muriqui{opacity:1;transform:translate(180%,0)}}
