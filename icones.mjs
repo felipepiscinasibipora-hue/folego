@@ -1,6 +1,9 @@
 // Desenhos das paradas e da mochila. Um traço só, uma mancha de cor: a mesma mão em tudo.
 const D = {
   rajada: '<path class="m" d="M30 9c8-3 13 0 14 1-1 5-5 9-13 8-3-1-3-7-1-9z"/><path d="M4 35c9 0 11-20 21-20s10 20 19 20M31 18l9-6"/>',
+  segurar: '<path class="m" d="M12 21h24v12a9 9 0 0 1-9 9h-6a9 9 0 0 1-9-9z"/><path d="M12 21v12a9 9 0 0 0 9 9h6a9 9 0 0 0 9-9V20a3 3 0 0 0-6 0M30 20v-3a3 3 0 0 0-6 0v3M24 19v-3a3 3 0 0 0-6 0v4M18 20v-1a3 3 0 0 0-6 0v6h10a3 3 0 0 1 0 6h-4M8 10 5 7M24 8V4M40 10l3-3"/>',
+  onda: '<circle class="m" cx="30" cy="15" r="6"/><path d="M3 34c7 0 9-18 17-18 9 0 8 15 14 15 4 0 5-4 11-4M3 43c8 0 10-5 17-5s9 5 25 3"/>',
+  agua: '<path class="m" d="M13 22h22l-2 20H15z"/><path d="M11 7h26l-4 35H15zM13 22c4-3 7 3 11 0s7 3 11 0"/>',
   respirar: '<circle class="m" cx="24" cy="24" r="8"/><circle cx="24" cy="24" r="14"/><circle cx="24" cy="24" r="20" stroke-dasharray="3 6"/>',
   andar: '<ellipse class="m" cx="16" cy="32" rx="5" ry="8" transform="rotate(12 16 32)"/><ellipse class="m" cx="31" cy="17" rx="5" ry="8" transform="rotate(12 31 17)"/><path d="M12.500 42.500a4 3 12 0 0 5 1M27.500 27.500a4 3 12 0 0 5 1"/>',
   galhos: '<circle class="m" cx="12" cy="9" r="5"/><circle class="m" cx="39" cy="13" r="5"/><path d="M24 45V26M24 32C14 30 12 24 12 14M24 26c10-1 15-4 15-8"/>',

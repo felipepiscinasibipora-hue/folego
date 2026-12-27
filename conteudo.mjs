@@ -39,6 +39,9 @@ export const FALAS_RAJADA = [
 
 export const PRATICAS = {
   rajada: { nome: 'Atravessar a rajada', tempo: '3 minutos', texto: 'Leve uma folha pelo vento com o dedo. Ele sobe, chega no alto e desce, como a vontade.' },
+  segurar: { nome: 'Apertar e soltar', tempo: '1 minuto', texto: 'Feche a mão com firmeza e solte. Dá trabalho ao corpo enquanto a vontade muda.' },
+  onda: { nome: 'Acompanhar a vontade', tempo: '1 minuto', texto: 'Veja onde ela aperta no corpo e siga com o dedo, sem brigar.' },
+  agua: { nome: 'Um copo de água', tempo: '1 minuto', texto: 'Cinco goles devagar. Ocupa a boca e as mãos.' },
   respirar: { nome: 'Soltar o ar', tempo: '2 minutos', texto: 'Respiração lenta, com a saída do ar mais comprida.' },
   andar: { nome: 'Andar agora', tempo: '3 minutos', texto: 'Um corpo em movimento costuma sentir menos vontade na hora.' },
   galhos: { nome: 'Ligar os galhos', tempo: '2 minutos', texto: 'Gire as peças e abra um caminho na mata. Ocupa os olhos e as mãos.' },
@@ -48,7 +51,7 @@ export const PRATICAS = {
   pensamento: { nome: 'Olhar o pensamento', tempo: '1 minuto', texto: '“Só um não faz mal.” É um pensamento, não uma ordem.' },
 };
 export const SUGESTAO = {
-  forte: ['rajada', 'respirar', 'lugar'], corpo: ['rajada', 'respirar', 'andar'], habito: ['lugar', 'galhos', 'andar'], gente: ['frase', 'lugar', 'rajada'],
+  forte: ['onda', 'rajada', 'respirar'], corpo: ['segurar', 'rajada', 'andar'], habito: ['agua', 'lugar', 'galhos'], gente: ['frase', 'lugar', 'rajada'],
   fuga: ['emocao', 'respirar', 'andar'], nada: ['rajada', 'andar', 'galhos'],
 };
 
@@ -146,5 +149,7 @@ export const FONTES = [
   ['Haasova e colegas, exercício curto e vontade de fumar', 'https://pubmed.ncbi.nlm.nih.gov/22861822/'],
   ['Governo britânico, cigarro e interação com remédios', 'https://www.gov.uk/drug-safety-update/smoking-and-smoking-cessation-clinically-significant-interactions-with-commonly-used-medicines'],
   ['Sistema de saúde britânico, remédios e cigarro', 'https://sps.nhs.uk/articles/managing-specific-interactions-with-smoking/'],
+  ['Ussher e colegas, contrair os músculos e observar o corpo na vontade de fumar', 'https://dspace.stir.ac.uk/handle/1893/28821'],
+  ['INCA, manual de quem quer parar de fumar', 'https://ninho.inca.gov.br/jspui/bitstream/123456789/18241/1/Manual%20do%20participante_2%c2%aaedi%c3%a7%c3%a3o_web.pdf'],
   ['iCanQuit, terapia de aceitação em aplicativo', 'https://contextualscience.org/publications/efficacy_smartphone_applications_smoking_cessation'],
 ];
