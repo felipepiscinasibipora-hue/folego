@@ -21,12 +21,13 @@ export const MOMENTOS = {
 };
 
 export const FALAS_RAJADA = [
-  [0, 'Ponha o dedo na folha e vá junto com ela.'],
-  [10, 'O vento está chegando.'],
-  [20, 'Onde a vontade aparece no corpo? Boca, peito, mãos?'],
-  [36, 'Ela cresce. Você não precisa empurrar nem obedecer.'],
-  [50, 'Só acompanhe a folha. Ela vai e volta.'],
-  [62, 'Está forte. Solte os ombros.'],
+  [0, 'Deslize o dedo em qualquer lugar. A folha vai com você.'],
+  [9, 'Leve a folha até as luzes. Não tem como errar.'],
+  [18, 'O vento está chegando.'],
+  [26, 'Onde a vontade aparece no corpo? Boca, peito, mãos?'],
+  [38, 'Ela cresce. Você não precisa empurrar nem obedecer.'],
+  [50, 'Se quiser, respire com a folha: sobe, puxe o ar. Desce, solte.'],
+  [64, 'Está forte. Solte os ombros.'],
   [74, 'Solte o ar devagar.'],
   [88, 'Este é o alto do vento. Continue com a folha.'],
   [102, 'Repare se alguma coisa mudou, mesmo pouco.'],
@@ -37,7 +38,7 @@ export const FALAS_RAJADA = [
 ];
 
 export const PRATICAS = {
-  rajada: { nome: 'Atravessar a rajada', tempo: '3 minutos', texto: 'Acompanhe o vento com o dedo. Ele sobe, chega no alto e desce, como a vontade.' },
+  rajada: { nome: 'Atravessar a rajada', tempo: '3 minutos', texto: 'Leve uma folha pelo vento com o dedo. Ele sobe, chega no alto e desce, como a vontade.' },
   respirar: { nome: 'Soltar o ar', tempo: '2 minutos', texto: 'Respiração lenta, com a saída do ar mais comprida.' },
   andar: { nome: 'Andar agora', tempo: '3 minutos', texto: 'Um corpo em movimento costuma sentir menos vontade na hora.' },
   galhos: { nome: 'Ligar os galhos', tempo: '2 minutos', texto: 'Gire as peças e abra um caminho na mata. Ocupa os olhos e as mãos.' },

@@ -177,7 +177,7 @@ blockquote{margin:0;font:400 1.45rem/1.3 Newsreader,Georgia,serif}
 .passos{padding-left:1.3em}.passos li+li{margin-top:10px}
 .surge{animation:surge .5s both}@keyframes surge{from{opacity:0;transform:translateY(8px)}}
 @media(min-width:760px){.ceu{padding-top:96px}.legenda{grid-template-columns:repeat(4,auto)}}
-@media(max-height:560px){.fala{min-height:0}.cheia{padding-top:64px}}
+@media(max-height:560px){.fala{min-height:0}.tocar .fala{min-height:1.3em}.cheia{padding-top:64px}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 @media print{#cena,#topo,#abas,#aviso,.ceu,.chao>*:not(.imprime){display:none!important}html,body,.chao{background:#fff!important}.cartao{border:1px solid #888}}
 /* celular baixo: o botão do quadro aparece inteiro acima da barra */

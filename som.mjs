@@ -5,6 +5,8 @@ export const som = { ligado: false,
   /** Cala o vento sem mudar a escolha da pessoa. */
   pausar() { if (ctx && this.ligado) this.desligar(); },
   desligar() { this.ligado = false; if (ctx) { ganho.gain.setTargetAtTime(0, ctx.currentTime, .15); setTimeout(() => { if (!this.ligado) ctx.suspend(); }, 900); } },
+  /** Cada luz tocada soa como um sininho; quanto mais alta a folha, mais agudo. */
+  nota(v) { if (!ctx || !this.ligado) return; const t = ctx.currentTime, f = [392, 440, 523.25, 587.33, 659.25, 783.99][Math.round(v * 5)]; for (const [m, g] of [[1, .055], [2.01, .016]]) { const o = ctx.createOscillator(), a = ctx.createGain(); o.frequency.value = f * m; a.gain.setValueAtTime(0, t); a.gain.linearRampToValueAtTime(g, t + .02); a.gain.exponentialRampToValueAtTime(.0004, t + 1.5); o.connect(a).connect(ctx.destination); o.start(t); o.stop(t + 1.6); } },
   soprar(v) { if (!ctx || !this.ligado) return; const t = ctx.currentTime, o = 1 + .16 * Math.sin(t * 1.3) * Math.sin(t * .53); corpo.gain.setTargetAtTime((.05 + v * .5) * o, t, .5); filtro.frequency.setTargetAtTime(170 + v * 620 * o, t, .6); chiado.gain.setTargetAtTime(v * v * .13 * o, t, .35); agudo.frequency.setTargetAtTime(2600 + v * 1900, t, .5); } };
 function montar() {
   const c = new (window.AudioContext ?? window.webkitAudioContext)(), n = c.sampleRate * 5, b = c.createBuffer(2, n, c.sampleRate);

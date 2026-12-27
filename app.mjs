@@ -3,7 +3,7 @@ import './antigos.mjs';
 import * as T from './conteudo.mjs';
 import { e, salvar, trocar, apagar, dia, somar, entre, porExtenso, fase, livres, atravessadas, economia, metaDeHoje, travado, noDia } from './estado.mjs';
 import * as E from './estado.mjs';
-import { Cena, rajada } from './cena.mjs';
+import { Cena } from './cena.mjs'; import { rajada } from './voo.mjs';
 import { som, voz, tremer } from './som.mjs';
 import * as C from './caminho.mjs';
 import { horasFortes } from './caminho.mjs';
@@ -61,9 +61,13 @@ function contar(total, cada, acabou) { let t = 0, u = performance.now(); const i
 async function acordado() { try { const w = await navigator.wakeLock?.request('screen'); aoSair(() => w?.release()); } catch { /* segue sem */ } }
 
 praticas.rajada = () => { queueMicrotask(() => {
-  const s = $('.cheia'); cena.comecarTrilha(); aoSair(() => cena.largarTrilha()); let k = -1, pulso = 0; const pos = a => cena.dedo({ x: a.clientX, y: a.clientY });
-  s.addEventListener('pointerdown', a => { if (a.target.closest('.pe button,.pe a')) return; try { s.setPointerCapture(a.pointerId); } catch { /* toque já solto */ } pos(a); }); s.addEventListener('pointermove', a => { if (a.buttons || a.pointerType === 'touch') pos(a); }); for (const x of ['pointerup', 'pointercancel']) s.addEventListener(x, () => cena.dedo(null));
-  contar(180, t => { if (v) v.seg = t; const f = rajada(t); cena.soprar(f); cena.guiar(t); som.soprar(f); const j = T.FALAS_RAJADA.findLastIndex(q => q[0] <= t); if (j !== k) { k = j; falar(parado && !j ? 'Acompanhe com calma. Aqui a mata fica parada e as frases conduzem.' : T.FALAS_RAJADA[j][1]); } if (cena.trilha?.junto && e.tremer && f > .3 && t - pulso > 1.1 - f * .6) { pulso = t; tremer(Math.round(8 + f * 16)); } }, () => { guardarTraco(); terminar(); });
+  const s = $('.cheia'), fora = a => a.target.closest?.('.pe button,.pe a'); cena.comecarTrilha(); aoSair(() => cena.largarTrilha()); let k = -1, dedo = null;
+  s.addEventListener('pointerdown', a => { if (fora(a) || a.pointerType === 'mouse' || dedo && !a.isPrimary) return; try { s.setPointerCapture(a.pointerId); } catch { /* toque já solto */ } dedo = { id: a.pointerId, x: a.clientX, y: a.clientY }; cena.pegar(); });
+  s.addEventListener('pointermove', a => { if (a.pointerType === 'mouse') return cena.apontar(a.clientY); if (dedo?.id !== a.pointerId) return; cena.arrastar(a.clientX - dedo.x, a.clientY - dedo.y); dedo.x = a.clientX; dedo.y = a.clientY; });
+  for (const x of ['pointerup', 'pointercancel', 'pointerleave']) s.addEventListener(x, a => { if (a.pointerType === 'mouse' ? x === 'pointerleave' : dedo?.id === a.pointerId) { dedo = null; cena.largar(); } });
+  let solta; const tecla = a => { const d = { ArrowUp: -26, ArrowDown: 26 }[a.key]; if (!d) return; a.preventDefault(); cena.arrastar(0, d); clearTimeout(solta); solta = setTimeout(() => cena.largar(), 1500); }; addEventListener('keydown', tecla); aoSair(() => { removeEventListener('keydown', tecla); clearTimeout(solta); });
+  cena.aoAcender = alto => { som.nota(alto); if (e.tremer) tremer(12); }; const mouse = matchMedia('(hover:hover) and (pointer:fine)').matches;
+  contar(180, t => { if (v) v.seg = t; const f = rajada(t); cena.soprar(f); cena.guiar(t); som.soprar(f); const j = T.FALAS_RAJADA.findLastIndex(q => q[0] <= t); if (j !== k) { k = j; if (!(parado && j === 1)) falar(j ? T.FALAS_RAJADA[j][1] : parado ? 'Acompanhe com calma. Aqui a mata fica parada e as frases conduzem.' : mouse ? 'Mova o mouse. A folha vai com você.' : T.FALAS_RAJADA[0][1]); } }, () => { guardarTraco(); terminar(); });
 }); return h`<section class="cheia tocar"><p class="fala" role="status"></p><h1 class="lido" tabindex="-1">Atravessar a rajada</h1><div class="pe"><div class="andamento"><i></i></div><div class="controles">${comoSom()}</div><div class="controles">${v.treino ? '' : h`<button class="liga" data-faz="terminar">Já baixou</button>`}${trocarPratica()}</div></div></section>`; };
 /** Menos de 20 segundos não vira desenho. */
 const guardarTraco = () => { const l = cena.resumo(); if (l && v && v.seg >= 20) { v.traco = l; v.guiou = cena.acompanhou?.() === true; } };
@@ -169,7 +173,7 @@ const cartoes = {
   ]; },
   m1: () => [
     () => ({ t: 'A vontade cresce, chega no alto e costuma baixar.', p: 'Muita gente fuma bem no alto, antes de descobrir isso.', c: h`${CURVA}${adiante('Entendi')}` }),
-    () => ({ t: 'Vamos atravessar uma agora, sem vontade.', p: 'Na hora difícil, sua mão já vai saber o caminho.', c: h`<p>Uma folha vai se mover com o vento. Ponha o dedo nela e vá junto. Leva 3 minutos.</p><button class="acao" data-faz="praticar:rajada">Começar a rajada</button>${depoisEu('Fazer outra hora')}` }),
+    () => ({ t: 'Vamos atravessar uma agora, sem vontade.', p: 'Na hora difícil, sua mão já vai saber o caminho.', c: h`<p>Você leva uma folha pelo vento. É só deslizar o dedo, em qualquer lugar da tela. Leva 3 minutos.</p><button class="acao" data-faz="praticar:rajada">Começar a rajada</button>${depoisEu('Fazer outra hora')}` }),
     () => ({ t: 'Este botão fica sempre com você.', p: 'Quando a vontade vier, toque nele antes de decidir qualquer coisa.', c: h`<p class="amostra" aria-hidden="true"><span>Estou com vontade</span></p>${adiante('Entendi')}` }),
   ],
   m2: () => { const k = Object.hasOwn(T.MOTIVOS, enc.r.gat ?? '') ? enc.r.gat : 'habito'; return [
@@ -313,7 +317,7 @@ addEventListener('scroll', rolou, { passive: true });
 const pedeGiro = typeof DeviceOrientationEvent !== 'undefined' && typeof DeviceOrientationEvent.requestPermission === 'function' && /iP(hone|ad|od)|Macintosh/.test(navigator.userAgent);
 const giro = { ligado: false, meio: null, ouvir(a) { if (a.gamma == null) return; const [x, y] = Math.abs(screen.orientation?.angle ?? window.orientation ?? 0) % 180 === 90 ? [a.beta, a.gamma] : [a.gamma, a.beta], m = giro.meio ??= [x, y]; m[0] += (x - m[0]) * .01; m[1] += (y - m[1]) * .01; const k = q => Math.max(-1, Math.min(1, q / 16)); cena.olharPara(k(x - m[0]), k(y - m[1])); }, async ligar() { if (giro.ligado || parado) return true; if (pedeGiro) { try { if (await DeviceOrientationEvent.requestPermission() !== 'granted') return false; } catch { return false; } } giro.ligado = true; addEventListener('deviceorientation', giro.ouvir); return true; }, desligar() { giro.ligado = false; giro.meio = null; removeEventListener('deviceorientation', giro.ouvir); cena.olharPara(0, 0); } };
 if (!pedeGiro) { if (matchMedia('(pointer:coarse)').matches && e.giro) giro.ligar(); } else if (e.giro) addEventListener('click', () => { if (e.giro) giro.ligar(); }, { once: true });
-const enquadrar = () => { const c = $('.ceu', tela), base = c ?? $('.dizer', tela) ?? tela, l = $$('h1:not(.lido),p,.fala', base).filter(x => !c ? !x.closest('.pe') : true).map(x => x.getBoundingClientRect().bottom + scrollY), pe = !c && $('.pe.folha', tela), fim = c ? c.getBoundingClientRect().bottom + scrollY : pe ? pe.getBoundingClientRect().top + scrollY + 20 : 0; cena.enquadrar({ aberta: !c && !pe, texto: Math.max(120, ...l), fim: deitado() && !c ? innerHeight : fim, alto: c?.classList.contains('alto'), lado: deitado() && (c || pe) }); rolou(); };
+const enquadrar = () => { const c = $('.ceu', tela), base = c ?? $('.dizer', tela) ?? tela, l = $$('h1:not(.lido),p,.fala', base).filter(x => !c ? !x.closest('.pe') : true).map(x => x.getBoundingClientRect().bottom + scrollY), pe = !c && $('.pe.folha', tela), fim = c ? c.getBoundingClientRect().bottom + scrollY : pe ? pe.getBoundingClientRect().top + scrollY + 20 : 0; cena.enquadrar({ aberta: !c && !pe, texto: Math.max(120, ...l), fim: deitado() && !c ? innerHeight : fim, alto: c?.classList.contains('alto'), lado: deitado() && (c || pe), piso: $('.tocar>.pe', tela)?.getBoundingClientRect().top }); rolou(); };
 addEventListener('resize', () => setTimeout(enquadrar, 200)); document.fonts?.ready.then(() => enquadrar());
 const CHEIAS = ['parada', 'socorro', 'puxou', 'escolha', 'pratica', 'treino', 'depois'], CAMINHO = ['hoje'], MOCHILA = ['mochila', 'mapa', 'marcar', 'plano', 'planos', 'pessoa', 'motivos', 'cuidado', 'cuidados', 'tratamento', 'progresso'];
 function mostrar(topo = true) {
