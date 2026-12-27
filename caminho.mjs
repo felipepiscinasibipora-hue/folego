@@ -20,7 +20,7 @@ const IC = { treino: 'rajada', socorro: 'rajada', planos: 'saidas', progresso: '
 for (const [d, s] of PASSOS_TRAVESSIA) PARADAS[s.id] = { ...P(s.id, s.titulo, s.ir.startsWith('pratica') ? 3 : 2, s.ir.startsWith('pratica/') ? s.ir.slice(8) : IC[s.ir] ?? 'travessia', s.texto, null, s.ir.startsWith('pratica/') ? s.ir.slice(8) : null), dia: d, passo: s };
 /** Quem tem problema no coração não recebe caminhada: a prática vira respiração. */
 for (const p of Object.values(PARADAS)) if (p.guarda === 'andar') { const peito = () => (e.situacoes.includes('coracao') || e.anda === false); Object.defineProperties(p, { ic: { get: () => peito() ? 'respirar' : 'andar' }, guarda: { get: () => peito() ? 'respirar' : 'andar' } }); }
-export const CONHECER = ['m1', 'm2', 'm3'], PREPARAR = ['cuidado', 'data', 'planos', 'pessoa', 'ubs', 'alarmes', 'casa'];
+export const CONHECER = ['m1', 'm2', 'm3'], PREPARAR = ['cuidado', 'data', 'ubs', 'planos', 'pessoa', 'alarmes', 'casa'];
 
 export const feita = id => id === 'cuidado' ? e.cuidado : id === 'data' ? !!e.data : !!e.feitos[id] || (id === 'planos' && e.planos.length >= 3) || (id === 'pessoa' && !!e.pessoa);
 const hojeFez = () => Object.entries(e.feitos).some(([k, v]) => PARADAS[k] && v === dia());
@@ -34,7 +34,7 @@ export function agora() {
   if (a.f === 'preparo') { const l = PREPARAR.filter(x => !feita(x)), id = l.find(x => falta(x) === 0) ?? null, sobra = l.filter(x => x !== 'casa').length; return { id, ja: !id || (id !== 'cuidado' && hojeFez() && sobra <= a.n - 1), espera: l[0] ?? null }; }
   if (!e.cuidado) return { id: 'cuidado', ja: false };
   const s = PASSOS_TRAVESSIA.filter(([d]) => d <= a.n).at(-1)[1].id, prox = PASSOS_TRAVESSIA.find(([d]) => d > a.n)?.[1].id ?? null; if (!e.feitos[s]) return { id: s, ja: false };
-  return { id: prox, ja: true, extra: ['planos', 'pessoa', 'ubs'].find(x => !feita(x)) ?? null };
+  return { id: prox, ja: true, extra: ['ubs', 'planos', 'pessoa'].find(x => !feita(x)) ?? null };
 }
 /** O desenho do caminho: [grupo, paradas]. Na travessia mostra o trecho em volta da pessoa e os marcos adiante. */
 export function trecho() {

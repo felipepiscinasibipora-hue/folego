@@ -99,16 +99,16 @@ export const DESLIZE = ['Apague e jogue o resto fora.', 'Beba água e saia de on
 /** [dia, passo]. Vale o último passo cujo dia já chegou. Maior intensidade nos primeiros oito dias, quando a recaída é mais comum. */
 export const PASSOS_TRAVESSIA = [
   [0, p('t0', 'Hoje é o dia', 'Pense só na próxima hora. Tenha água por perto. Quando a vontade vier, abra a rajada antes de decidir qualquer coisa.', 'Estou com vontade agora', 'socorro')],
-  [1, p('t1', 'O corpo está se ajustando', 'Irritação, fome, sono ruim e cabeça lenta são comuns nos primeiros dias e costumam diminuir. Não é sinal de que deu errado.', 'Soltar o ar', 'pratica/respirar')],
+  [1, p('t1', 'O corpo está se ajustando', 'Irritação, fome, sono ruim e cabeça lenta são comuns nos primeiros dias e costumam diminuir. O café pode pesar mais agora: tome menos.', 'Soltar o ar', 'pratica/respirar')],
   [2, p('t2', 'Mude a cena de sempre', 'Café e fim de refeição puxam cigarro porque andaram juntos por muito tempo. Hoje, mude o lugar ou a ordem.', 'Rever meu plano', 'planos')],
   [3, p('t3', 'Quando a cabeça negocia', '“Só um” é um dos pensamentos mais comuns de quem está parando. Dá para ouvir sem obedecer.', 'Olhar um pensamento', 'pratica/pensamento')],
-  [4, p('t4', 'O que o cigarro cobria', 'Agora que ele saiu, alguma emoção pode aparecer mais. Ela pode ficar um pouco, e você também.', 'Dar nome ao que sinto', 'pratica/emocao')],
-  [5, p('t5', 'Alguém vai oferecer', 'Tenha uma frase pronta, curta e sem explicação.', 'Escolher uma frase', 'pratica/frase')],
+  [4, p('t4', 'O que o cigarro cobria', 'Agora que ele saiu, alguma emoção pode aparecer mais. Ela pode ficar um pouco, e você também. Tristeza quase o dia todo? Procure a UBS. Pensou em morrer? Ligue 188.', 'Dar nome ao que sinto', 'pratica/emocao')],
+  [5, p('t5', 'Bebida e festa', 'O álcool abre a porta para o cigarro. Se puder, evite nas primeiras semanas. ' + AVISO_ALCOOL, 'Rever meu plano', 'planos')],
   [6, p('t6', 'Mãos ocupadas', 'Uma parte da falta é do gesto. Dê outra coisa para as mãos fazerem.', 'Ligar os galhos', 'pratica/galhos')],
   [7, p('t7', 'Uma semana', 'Olhe quantas vontades você já atravessou. A primeira semana costuma ser a mais dura.', 'Ver minha travessia', 'progresso')],
-  [9, p('t9', 'Bebida e festa', 'O álcool abre a porta para o cigarro. Se puder, evite nas primeiras semanas. ' + AVISO_ALCOOL, 'Rever meu plano', 'planos')],
+  [9, p('t9', 'Alguém vai oferecer', 'Tenha uma frase pronta, curta e sem explicação.', 'Escolher uma frase', 'pratica/frase')],
   [12, p('t12', 'Café e sono', 'Sem a fumaça, o café pode durar mais no corpo. Se estiver agitado ou dormindo mal, tome menos e mais cedo.', 'Soltar o ar', 'pratica/respirar')],
-  [15, p('t15', 'Fome ou vontade?', 'As duas se parecem. Beba água, espere alguns minutos e coma se for fome. Dieta rígida agora atrapalha.', 'Andar um pouco', 'pratica/andar')],
+  [15, p('t15', 'Fome ou vontade?', 'As duas se parecem. Beba água, espere alguns minutos e coma se for fome. Dieta rígida agora atrapalha. E o humor? Se a tristeza não sai, procure a UBS. Pensou em morrer? Ligue 188.', 'Andar um pouco', 'pratica/andar')],
   [18, p('t18', 'Um dia ruim', 'Ele vai chegar. Decida hoje o que fará nesse dia, enquanto está tranquilo.', 'Rever meu plano', 'planos')],
   [21, p('t21', 'E se eu fumar um?', 'Acontece com muita gente. O que mais importa é o que vem logo depois: apagar, jogar o resto fora e retomar.', 'Ver o que fazer', 'deslize')],
   [24, p('t24', 'Seu motivo ainda é este?', 'Releia o que você escreveu. Mude, se a vida mudou.', 'Ver meus motivos', 'motivos')],
@@ -136,6 +136,9 @@ const VAPE = [['cigarro, isqueiro e cinzeiro', 'vape, refil e carregador'], ['no
 const RV = new RegExp(VAPE.map(x => x[0]).join('|') + '(?!ç)', 'g'), MV = Object.fromEntries(VAPE);
 export const paraVape = s => s.replace(/fumaça/g, '\u0001').replace(RV, x => MV[x]).replace(/\u0001/g, 'fumaça');
 
+/** O 136 é a ouvidoria do SUS e tem horário. De madrugada, mandar ligar para lá deixaria a pessoa sozinha. Fonte: gov.br/saude, OuvSUS. */
+export const HORAS_136 = 'O 136 atende de segunda a sexta, das 8h às 20h, e no sábado, das 8h às 18h.';
+export const aberto136 = (d = new Date()) => { const s = d.getDay(), h = d.getHours(); return s > 0 && h >= 8 && h < (s === 6 ? 18 : 20); };
 export const FONTES = [
   ['Ministério da Saúde e INCA, Protocolo do Tabagismo', 'https://ninho.inca.gov.br/jspui/bitstream/123456789/4842/1/Protocolo%20Cl%c3%adnico%20e%20Diretrizes%20Terap%c3%aauticas%20do%20Tabagismo.pdf'],
   ['OMS, benefícios de parar de fumar', 'https://www.who.int/news-room/q-a-detail/health-benefits-of-smoking-cessation'],
