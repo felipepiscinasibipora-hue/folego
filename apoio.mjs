@@ -1,46 +1,82 @@
 import { PIX } from './apoio-pix.mjs';
+import { encontro } from './mata.mjs';
 
 const moedas = [5, 10, 25, 50, 100];
 const moeda = new Intl.NumberFormat('pt-BR', {style:'currency',currency:'BRL'});
+const desenhos = {
+  copiar:'<rect x="8" y="8" width="13" height="13" rx="3"/><path d="M15 5V4Q15 2 13 2H5Q2 2 2 5V13Q2 16 5 16"/>',
+  qr:'<path d="M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h3v3h4v4m-7-1v1m7-7h-1"/>',
+  certo:'<path d="m4 12 5 5L20 6"/>',
+  link:'<path d="M10 13 14 9m-3-3 2-2a5 5 0 0 1 7 7l-3 3M7 10l-3 3a5 5 0 0 0 7 7l2-2"/>',
+  folha:'<path d="M5 17Q-1 4 21 3Q21 24 5 17ZM3 21 15 9"/>',
+  lupa:'<circle cx="10" cy="10" r="7"/><path d="m15 15 6 6M7 10l2 2 4-4"/>',
+  sol:'<circle cx="12" cy="12" r="5"/><path d="M12 1v2m0 18v2M1 12h2m18 0h2M4 4l2 2m12 12 2 2M4 20l2-2M18 6l2-2"/>'
+};
+const icone = k=>`<svg viewBox="0 0 24 24" aria-hidden="true" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">${desenhos[k]}</svg>`;
 const destinos = [
-  ['Infraestrutura e desenvolvimento','Manter o Fôlego gratuito, seguro, rápido e acessível, inclusive sem internet.','infra'],
-  ['Validação científica independente','Buscar especialistas em saúde e dependência, revisar os exercícios e avaliar os resultados de forma responsável.','ciencia'],
-  ['Divulgação e acesso','Fazer o Fôlego chegar a quem precisa dele, produzir materiais educativos e ampliar o alcance.','alcance']
+  ['folha','Ajuda na hora da vontade','Manter o app leve e disponível sem internet. Criar jogos e exercícios para os minutos em que a vontade aperta.'],
+  ['lupa','Cuidado com a ciência','Buscar especialistas independentes para revisar as atividades e estudar o que funciona para quem quer parar de fumar.'],
+  ['sol','Mais gente com acesso','Produzir materiais gratuitos e levar o Fôlego a quem ainda não conhece essa ajuda.']
 ];
+const livre = 'Você escolhe o valor no banco. Qualquer quantia é bem-vinda.';
 
 export function apoioHTML() {
   return `<section class="ceu apoio-capa">
     <p class="apoio-selo">UNIVERSO MURIQUI</p>
-    <h1 tabindex="-1">Fôlego gratuito, para sempre.</h1>
-    <p>O projeto se mantém com contribuições voluntárias.</p>
+    <h1 tabindex="-1">O Fôlego é de todos.</h1>
+    <p>Gratuito hoje e sempre.</p>
   </section>
   <section class="chao folha apoio-area">
-    <div class="apoio-intro"><span class="apoio-ramo" aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21C9 18 2 14 2 8a5.4 5.4 0 0 1 10-3 5.4 5.4 0 0 1 10 3c0 6-7 10-10 13Z"/></svg></span><div><h2>Por que apoiar?</h2><p>O Fôlego ajuda quem quer deixar o cigarro ou o vape. Seu apoio mantém o app funcionando e ajuda a criar novos exercícios. Todos têm acesso a tudo, mesmo sem contribuir.</p></div></div>
+    <div class="apoio-cena">${encontro()}</div>
+    <div class="apoio-intro">
+      <h2>Ajude a manter o Fôlego no ar</h2>
+      <p>Para quem está tentando parar de fumar, às vezes o mais difícil são os próximos minutos. Sua contribuição mantém os jogos e as práticas à mão, até sem internet.</p>
+    </div>
     <section class="apoio-pagamento" aria-labelledby="apoio-pix-titulo">
-      <h2 id="apoio-pix-titulo">Apoie por Pix</h2>
-      <details class="apoio-manual apoio-sugestoes"><summary>Sugestões de valor</summary>
-      <p>Use como referência. O valor final é você quem informa no seu banco.</p>
-      <div class="apoio-valores" role="group" aria-label="Sugestões de valor">
-        ${moedas.map(v=>`<button type="button" data-apoio-valor="${v}" aria-pressed="false">R$ ${v}</button>`).join('')}
-        <button type="button" data-apoio-valor="livre" aria-pressed="true">Outro valor</button>
+      <div class="apoio-titulo"><h2 id="apoio-pix-titulo">Apoie por Pix</h2><span>Voluntário</span></div>
+      <p id="apoio-instrucao" aria-live="polite">${livre}</p>
+      <div class="apoio-dados"><span>Confira quem recebe</span><strong>${PIX.recebedor}</strong><span>InfinitePay</span></div>
+      <div class="apoio-acoes">
+        <button class="acao apoio-copiar" type="button" data-apoio-copiar="codigo">${icone('copiar')}<span>Copiar Pix</span></button>
+        <button class="apoio-ver" aria-controls="painel-qr" aria-expanded="false" type="button">${icone('qr')}<span>Ver QR</span></button>
       </div>
-      <label class="campo apoio-custom">Valor de referência (opcional)
-        <input type="text" inputmode="decimal" autocomplete="off" id="apoio-valor" placeholder="Ex.: 15,00" maxlength="12" aria-describedby="apoio-erro">
-      </label>
-      <p class="mini" id="apoio-erro" hidden>Use um valor maior que zero, como 10,50.</p></details>
-      <div class="apoio-qr-text"><p>Confira o destinatário no banco<br><strong>${PIX.recebedor}</strong> (InfinitePay)</p><p id="apoio-instrucao" aria-live="polite">Qualquer valor é bem-vindo. Você informa quanto quer doar no banco.</p></div>
-      <button class="acao apoio-copiar" type="button" data-apoio-copiar="codigo">Copiar código Pix</button>
-      <p class="mini" id="apoio-status" role="status">Cole no Pix Copia e Cola do seu banco e confira os dados antes de confirmar.</p>
-      <details class="apoio-manual apoio-qr-bloco"><summary>Ver QR Code Pix</summary><div class="apoio-qr"><img src="${PIX.imagem}" width="730" height="730" alt="QR Code Pix sem valor fixo"></div></details>
-      <div class="apoio-chave"><div><span class="apoio-caption">CHAVE PIX</span><strong>${PIX.chave}</strong></div><button type="button" class="segunda" data-apoio-copiar="chave">Copiar chave</button></div>
-      <p class="mini">O pagamento é feito no seu banco, sem cadastro no Fôlego. Não recebemos dados bancários nem confirmamos transferências automaticamente.</p>
-      <details class="apoio-manual"><summary>Não conseguiu copiar?</summary><label class="campo">Pix Copia e Cola<textarea readonly rows="4" id="apoio-codigo">${PIX.codigo}</textarea></label><p class="mini">Selecione e copie o código acima, ou use a chave Pix.</p></details>
+      <p class="mini" id="apoio-status" role="status">Cole em “Pix Copia e Cola” no app do banco.</p>
+      <div class="apoio-qr-bloco" id="painel-qr" hidden>
+        <div class="apoio-qr"><img src="${PIX.imagem}" width="730" height="730" alt="QR Code Pix sem valor fixo para ${PIX.recebedor}"></div>
+        <p>Leia o QR com o app do banco e informe o valor.</p>
+      </div>
+      <details class="apoio-manual apoio-sugestoes"><summary>Sugestões de valor</summary>
+        <div class="apoio-valores" role="group" aria-label="Sugestões de valor">
+          ${moedas.map(v=>`<button type="button" data-apoio-valor="${v}" aria-pressed="false">R$ ${v}</button>`).join('')}
+          <button type="button" data-apoio-valor="livre" aria-pressed="true">Outro valor</button>
+        </div>
+        <label class="campo apoio-custom">Valor de referência (opcional)
+          <input type="text" inputmode="decimal" autocomplete="off" id="apoio-valor" placeholder="Ex. 15,00" maxlength="12" aria-describedby="apoio-erro">
+        </label>
+        <p class="mini" id="apoio-erro" hidden>Use um valor maior que zero, como 10,50.</p>
+        <p class="mini">O QR e o código continuam sem valor fixo.</p>
+      </details>
+      <details class="apoio-manual"><summary>Usar a chave ou copiar à mão</summary>
+        <div class="apoio-chave"><strong>${PIX.chave}</strong><button type="button" class="segunda" data-apoio-copiar="chave">Copiar chave</button></div>
+        <label class="campo">Pix Copia e Cola<textarea readonly rows="4" id="apoio-codigo">${PIX.codigo}</textarea></label>
+        <p class="mini">O Fôlego não acessa seus dados bancários nem confirma transferências.</p>
+      </details>
     </section>
-    <section class="apoio-destinos"><h2>Para onde o apoio vai</h2><p class="apoio">Estas são as prioridades de aplicação dos recursos. Os valores dependerão do que conseguirmos arrecadar.</p>
-      ${destinos.map(([titulo,desc,tipo])=>`<div class="apoio-destino"><span class="apoio-destino-icone ${tipo}" aria-hidden="true">${{infra:'⌘',ciencia:'✳',alcance:'◈'}[tipo]}</span><div><h3>${titulo}</h3><p>${desc}</p></div></div>`).join('')}
+    <section class="apoio-destinos"><h2>O que seu apoio torna possível</h2>
+      ${destinos.map(([tipo,titulo,desc])=>`<div class="apoio-destino"><span aria-hidden="true">${icone(tipo)}</span><div><h3>${titulo}</h3><p>${desc}</p></div></div>`).join('')}
     </section>
-    <section class="apoio-futuro"><h2>Não termina no Fôlego.</h2><p>Queremos criar outras ferramentas gratuitas e de interesse público. Já estamos desenvolvendo uma experiência para casais, pensada para fortalecer o diálogo e o cuidado individual e mútuo. Também queremos apoiar novas causas e projetos sociais.</p><p>Estamos construindo essa iniciativa com recursos limitados. Todo apoio ajuda a transformar nossa intenção em trabalho sustentável.</p></section>
-    <section class="apoio-compromisso"><h2>Nosso compromisso</h2><p>O Fôlego seguirá gratuito para sempre. A contribuição não muda o acesso aos exercícios ou à ajuda. O Fôlego não substitui tratamento profissional e ainda precisa de avaliação independente.</p><p>Se agora você não puder doar, continue usando, compartilhe com alguém que possa precisar e cuide de você. Isso também importa.</p><a class="segunda" href="#/hoje">Voltar ao Fôlego</a><a class="liga" href="#/sobre">Conhecer os fundamentos e a privacidade</a></section>
+    <section class="apoio-convite">
+      <h2>Uma indicação também ajuda</h2>
+      <p>Se alguém veio à sua cabeça, você pode enviar o link do Fôlego. Ele abre o início do app, sem seus dados.</p>
+      <button type="button" class="segunda" data-apoio-copiar="link">${icone('link')}<span>Copiar link do Fôlego</span></button>
+      <p class="mini" role="status" id="apoio-link-status"></p>
+    </section>
+    <details class="apoio-manual"><summary>Sobre o Universo Muriqui</summary>
+      <p>O Fôlego é um projeto para quem quer deixar o cigarro ou o vape. As contribuições voluntárias sustentam esse trabalho. Todo mundo tem acesso às mesmas atividades.</p>
+      <p>Também estamos criando uma experiência gratuita para casais, voltada ao diálogo e ao cuidado mútuo.</p>
+      <p>O Fôlego não substitui tratamento profissional e ainda precisa de avaliação independente.</p><a class="liga" href="#/sobre">Fundamentos e privacidade</a>
+    </details>
+    <a class="liga centro" href="#/hoje">Voltar ao Fôlego</a>
   </section>`;
 }
 
@@ -49,6 +85,8 @@ export function montarApoio(root) {
   const status = root.querySelector('#apoio-status');
   if (!input || !instrucao || !status) return () => {};
   const botoes = [...root.querySelectorAll('[data-apoio-valor]')];
+  const qr=root.querySelector('.apoio-ver'), painel=root.querySelector('#painel-qr');
+  const linkStatus=root.querySelector('#apoio-link-status');
   let encerrado=false;
   const atualizar = () => {
     const raw = input.value.trim();
@@ -58,10 +96,10 @@ export function montarApoio(root) {
     root.querySelector('#apoio-erro').hidden=raw==='' || valido;
     instrucao.textContent = valido
       ? `Para doar ${moeda.format(n)}, informe esse valor no banco. O QR e o código não incluem o valor escolhido.`
-      : 'O código e o QR não têm valor fixo. Informe o valor no banco.';
+      : livre;
   };
   const copiar = async (qual) => {
-    const conteudo = qual === 'chave' ? PIX.chave : PIX.codigo;
+    const conteudo = qual === 'link' ? 'https://universomuriqui.github.io/folego/' : qual === 'chave' ? PIX.chave : PIX.codigo;
     let copiou = false;
     // Alguns navegadores, inclusive webviews, não oferecem Clipboard API.
     try {
@@ -75,7 +113,18 @@ export function montarApoio(root) {
       try { copiou=document.execCommand('copy'); } catch { /* seleção manual */ }
       temp.remove();anterior?.focus?.({preventScroll:true});
     }
+    if (qual==='link') {
+      linkStatus.textContent=copiou?'Link copiado. Envie a quem você quiser.':conteudo;
+      return;
+    }
     if (copiou) {
+      for(const anterior of root.querySelectorAll('[data-apoio-copiar].copiado')) {
+        anterior.classList.remove('copiado');
+        anterior.innerHTML=anterior.dataset.apoioCopiar==='chave'?'Copiar chave':icone('copiar')+'Copiar Pix';
+      }
+      const botao=root.querySelector('[data-apoio-copiar="'+qual+'"]');
+      botao.classList.add('copiado');
+      botao.innerHTML=icone('certo')+(qual==='chave'?'Chave copiada':'Pix copiado');
       status.textContent = qual === 'chave' ? 'Chave Pix copiada. Abra seu banco e confira o destinatário.' : 'Código Pix copiado. Cole no app do seu banco e confirme o destinatário e o valor.';
       status.scrollIntoView({block:'nearest'});
       return;
@@ -85,6 +134,13 @@ export function montarApoio(root) {
     else { const chave=root.querySelector('.apoio-chave strong'), sel=window.getSelection(); if(sel){const r=document.createRange();r.selectNodeContents(chave);sel.removeAllRanges();sel.addRange(r);}status.textContent='Não foi possível copiar automaticamente. Selecione a chave Pix exibida acima.'; }
   };
   const clique = event => {
+    if(qr.contains(event.target)) {
+      painel.hidden=!painel.hidden;
+      qr.setAttribute('aria-expanded',!painel.hidden);
+      qr.querySelector('span').textContent=painel.hidden?'Ver QR':'Fechar';
+      if(!painel.hidden) painel.scrollIntoView({block:'nearest'});
+      return;
+    }
     const b = event.target.closest('[data-apoio-valor],[data-apoio-copiar]');
     if (!b || !root.contains(b)) return;
     if (b.hasAttribute('data-apoio-copiar')) { copiar(b.dataset.apoioCopiar); return; }

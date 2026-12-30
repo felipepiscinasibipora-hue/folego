@@ -1,6 +1,8 @@
 // As partidas vivem só nesta tela. Não há placar, persistência ou chamadas de rede.
-import { serie, figuras, sorteio, misturar, svg, figura, glifo, rosa, botao, posicao, tabuleiro, casa } from "./jogos-base.mjs";
-import { novos, capaNova, bosque } from "./jogos-novos.mjs";
+import { serie, figuras, sorteio, misturar, svg, figura, glifo, rosa, botao, posicao, tabuleiro, casa, animar, faiscas } from "./jogos-base.mjs";
+import { novos, capaNova } from "./jogos-novos.mjs";
+
+import { beijaFlor, orla } from './mata.mjs';
 
 // A paisagem inteira serve de referência. As peças recortam a mesma arte pelo viewBox.
 const paletas = [
@@ -33,7 +35,7 @@ function previa(k) {
     velha: linha+glifo(1,60,22,25)+glifo(3,100,22,23)+glifo(1,100,50,25)+glifo(3,60,78,23)+glifo(1,140,78,25),
     jardim: serie(12, i => glifo([7,0,5,7,2,5,2,0,7,0,7,5][i],46+i%4*36,20+Math.floor(i/4)*30,25,i%2?-12:10)).join('')
   }[k];
-  return svg(corpo,'0 0 200 100');
+  return svg((['sopro','trilha','pares'].includes(k)?orla(200,108):'')+corpo,'0 0 200 100');
 }
 
 const jogos = {
@@ -48,12 +50,12 @@ const jogos = {
 const fonte = (url, t) => `<a href="${url}" rel="noopener noreferrer" target="_blank">${t}</a>`;
 export function jogosHTML() {
   const total=Object.keys(jogos).length;
-  return `<header class="ceu j-ceu"><h1 tabindex="-1">Uma pausa pra jogar</h1><p>${total} jogos e práticas. Sem pressa, sem placar.</p></header>
+  return `<header class="ceu j-ceu"><h1 tabindex="-1">Uma pausa pra jogar</h1><p>${total} jogos e práticas para o seu momento.</p></header>
   <section class="chao folha j-sala" aria-label="Jogos">
     <div class="j-menu">
       <button class="j-sorte" data-j="sortear">
-        <span><small>PAUSA RÁPIDA</small><b>Escolha por mim</b><span>Jogar agora <span aria-hidden="true">→</span></span></span>
-        <span class="j-rio">${bosque()}</span>
+        <span><small>PAUSA RÁPIDA</small><b>Escolha por mim</b><span class="j-iniciar">Jogar agora <span aria-hidden="true">→</span></span></span>
+        <span class="j-rio">${beijaFlor()}</span>
       </button>
       <div class="j-filtros" role="group" aria-label="O que você quer fazer?">${['Todos','Acalmar','Distrair','Focar'].map((f,i) => `<button data-filtro="${f}" aria-pressed="${i===0}">${f}</button>`).join('')}</div>
       <div class="j-galeria">${Object.entries(jogos).map(([k,[titulo,desc,grupo]]) => `<button class="j-capa" data-jogo="${k}" data-grupo="${grupo}"><span class="j-arte">${previa(k)}<span class="j-play" aria-hidden="true"></span></span><b>${titulo}</b><small>${desc}</small></button>`).join('')}</div>
@@ -71,8 +73,9 @@ export function jogosHTML() {
       </details>
     </div>
     <div class="j-partida" hidden>
-      <div class="j-linha"><button class="liga" data-j="voltar">‹ Voltar aos jogos</button><a class="liga" href="#/hoje">Sair</a></div>
+      <div class="j-linha j-cabeca"><button class="liga" data-j="voltar" aria-label="Voltar aos jogos"><span aria-hidden="true">‹</span> Jogos</button><button type="button" data-j="efeitos" class="j-efeitos" aria-pressed="false" aria-label="Efeitos sonoros"><svg aria-hidden="true" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 9h4l6-5v16l-6-5H2z"/><path class="j-mudo" d="m16 9 6 6m0-6-6 6"/><path class="j-ouvindo" d="M16 8q4 4 0 8m3-11q7 7 0 14"/></svg> Som</button><a class="liga" href="#/hoje">Sair</a></div>
       <h2 tabindex="-1"></h2>
+      <div class="j-marca" aria-hidden="true" hidden><i></i></div>
       <div class="j-niveis j-ritmos" role="group" aria-label="Tamanho do jogo" hidden></div>
       <div class="j-palco"></div>
       <p class="j-status" role="status" aria-atomic="true"></p>
@@ -82,57 +85,70 @@ export function jogosHTML() {
   </section>`;
 }
 
-function memoria({palco, diz, concluir, nivel}) {
+function memoria({palco, diz, concluir, nivel,progresso}) {
   const pares = [4,6,8][nivel];
   const caras = misturar(figuras).slice(0,pares);
   const cartas = misturar([...caras, ...caras]);
   const certas = new Set();
-  let abertas = [];
-  palco.innerHTML = '<p>Vire duas cartas. Se forem diferentes, escolha outra para continuar.</p>'+tabuleiro(pares*2,4,'Cartas');
+  let abertas = [], espiando=false;
+  palco.innerHTML = '<p>Vire duas cartas para encontrar um par.</p>'+tabuleiro(pares*2,4,'Cartas')+botao('espiar','Espiar as cartas','liga');
   const botoes = palco.querySelectorAll('[data-casa]');
   function mostrar() {
+    progresso(certas.size,pares*2);
     botoes.forEach((b,i) => {
-      const acertou = certas.has(i), aberta = acertou || abertas.includes(i);
+      const acertou = certas.has(i), aberta = espiando || acertou || abertas.includes(i);
+      b.disabled=espiando;
       casa(b, `Carta ${i+1}, ${aberta ? cartas[i] : 'fechada'}${acertou ? ', par encontrado' : ''}`,
         aberta ? figura(figuras.indexOf(cartas[i])) : svg(rosa), acertou ? 'ok' : aberta ? 'aberta' : 'verso');
     });
   }
   mostrar();
   diz(`Encontre os ${pares} pares.`);
-  return { jogar(i) {
-    if (certas.has(i)) return;
+  return { jogar(i,a,b) {
+    if(a==='espiar'){
+      espiando=!espiando;
+      mostrar();
+      b.textContent=espiando?'Voltar a jogar':'Espiar as cartas';
+      return diz(espiando?'Observe as figuras. Volte a jogar quando quiser.':`${certas.size/2} de ${pares} pares.`);
+    }
+    if (certas.has(i) || espiando) return;
     if (abertas.length === 2) abertas = [];
     if (abertas.includes(i)) return;
     abertas.push(i);
     let aviso = cartas[i]+'.';
     if (abertas.length === 2) {
       if (cartas[abertas[0]] === cartas[i]) {
-        abertas.forEach(x => certas.add(x));
+        abertas.forEach(x => {certas.add(x); faiscas(botoes[x]);});
         abertas = [];
         aviso = `Par de ${cartas[i]}!`;
       } else aviso = `${cartas[abertas[0]]} e ${cartas[i]}. Escolha outra carta.`;
     }
     mostrar();
-    if (certas.size === pares*2) concluir(`Você encontrou os ${pares} pares.`);
+    if (certas.size === pares*2) {
+      palco.querySelector('[data-j=espiar]').hidden=true;
+      concluir(`Você encontrou os ${pares} pares.`);
+    }
     else diz(`${aviso} ${certas.size/2} de ${pares} pares.`);
   }};
 }
 
-function mosaico({palco,diz,concluir,nivel}) {
+function mosaico({palco,diz,concluir,nivel,progresso}) {
   const n=nivel+2, qtd=n*n, lado=180/n;
   const arte = serra(sorteio(3));
   const pecas = misturar(serie(qtd,i => i));
   if (pecas.every((x,i) => x === i)) [pecas[0],pecas[1]] = [1,0];
   let primeira = null;
-  palco.innerHTML = `<div class="j-modelo">${svg(arte,'0 0 180 180')}<p>Escolha duas peças para trocar de lugar e formar esta imagem.</p></div>${tabuleiro(qtd,n,'Paisagem')}<div class="j-linha">${botao('numeros','Ver números','liga')}${botao('dica','Encaixar uma peça','liga')}</div>`;
+  palco.innerHTML = `<div class="j-modelo">${svg(arte,'0 0 180 180')}<p>Arraste uma peça sobre outra ou toque em duas para trocar.</p></div>${tabuleiro(qtd,n,'Paisagem')}<div class="j-linha">${botao('numeros','Ver números','liga')}${botao('dica','Encaixar uma peça','liga')}</div>`;
   const botoes = palco.querySelectorAll('[data-casa]');
   function mostrar() {
     botoes.forEach((b,i) => {
       const x = pecas[i];
       casa(b,`${posicao(i,n)}. Peça ${x+1}, destino ${posicao(x,n)}`,svg(arte,`${x%n*lado} ${Math.floor(x/n)*lado} ${lado} ${lado}`)+`<span>${x+1}</span>`);
       b.setAttribute('aria-pressed', i === primeira);
+      b.classList.toggle('encaixada',i===x);
     });
     const certas = pecas.filter((x,i) => x===i).length;
+    progresso(certas,qtd);
     if (certas === qtd) {
       palco.querySelector('.j-linha').hidden = true;
       palco.classList.remove('j-numerada');
@@ -140,6 +156,34 @@ function mosaico({palco,diz,concluir,nivel}) {
     } else diz(primeira == null ? `${certas} de ${qtd} no lugar.` : 'Escolha a outra peça ou toque de novo para desmarcar.');
   }
   mostrar();
+  const grade=palco.querySelector('.j-grade');
+  let inicio, alvo;
+  grade.onpointerdown=e=>{
+    const b=e.target.closest('button');
+    if(!e.isPrimary || e.button!==0 || !b || b.disabled) return;
+    inicio=b;
+    grade.setPointerCapture(e.pointerId);
+  };
+  grade.onpointermove=e=>{
+    if(!inicio || !e.isPrimary) return;
+    alvo?.classList.remove('j-destino');
+    alvo=document.elementFromPoint(e.clientX,e.clientY)?.closest('button');
+    if(alvo && grade.contains(alvo) && alvo!==inicio) alvo.classList.add('j-destino');
+  };
+  const soltar=()=>{
+    alvo?.classList.remove('j-destino');
+    inicio=alvo=null;
+  };
+  grade.onlostpointercapture=soltar;
+  grade.onpointerup=e=>{
+    if(!inicio || !e.isPrimary) return;
+    const fim=document.elementFromPoint(e.clientX,e.clientY)?.closest('button');
+    if(fim && grade.contains(fim)) {
+      if(inicio!==fim) primeira=Number(inicio.dataset.casa);
+      fim.click();
+    }
+    soltar();
+  };
   return { jogar(i,acao,b) {
     if (acao === 'numeros') {
       b.textContent = palco.classList.toggle('j-numerada') ? 'Ocultar números' : 'Ver números';
@@ -151,7 +195,14 @@ function mosaico({palco,diz,concluir,nivel}) {
     }
     if (primeira == null) primeira = i;
     else {
+      const de=primeira;
+      if(animar() && i!==de) {
+        for(const [x,y] of [[i,de],[de,i]]) {
+          botoes[x].animate([{transform:`translate(${(y%n-x%n)*103}%,${(Math.floor(y/n)-Math.floor(x/n))*103}%) scale(.9)`,zIndex:2},{transform:'none',zIndex:1}],{duration:250,easing:'ease-out'});
+        }
+      }
       [pecas[i],pecas[primeira]] = [pecas[primeira],pecas[i]];
+      if(i!==de) for(const x of [i,de]) if(pecas[x]===x) faiscas(botoes[x]);
       primeira = null;
     }
     mostrar();
@@ -159,46 +210,76 @@ function mosaico({palco,diz,concluir,nivel}) {
 }
 
 const trincas = [[0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4,7],[2,5,8],[0,4,8],[2,4,6]];
-function velha({palco, diz, concluir}) {
-  palco.innerHTML = '<p>Você é o sol. Alinhe três sóis na horizontal, vertical ou diagonal. A lua joga depois de você.</p>'+tabuleiro(9,3,'Jogo da velha');
-  const botoes = palco.querySelectorAll('[data-casa]'), jogo = Array(9).fill(null);
-  const trio = n => trincas.find(t => t.every(i => jogo[i] === n));
-  function mostrar(linha = []) {
-    botoes.forEach((b,i) => {
-      const x = jogo[i];
-      casa(b, posicao(i,3)+', '+(figuras[x] ?? 'livre'), x ? figura(x) : '', linha.includes(i) ? 'ok' : '');
-      if (x) b.setAttribute('aria-disabled','true');
+function velha({palco, diz, concluir,nivel}) {
+  const dupla=nivel===2;
+  let turno=1;
+  palco.innerHTML='<p>'+(dupla?'Revezem no mesmo aparelho. O sol começa.':'Você é o sol. A lua joga depois.')+' Alinhe três na horizontal, vertical ou diagonal.</p>'+tabuleiro(9,3,'Jogo da velha');
+  const botoes=palco.querySelectorAll('[data-casa]'), jogo=Array(9).fill(null);
+  const trio=n=>trincas.find(t=>t.every(i=>jogo[i]===n));
+  function mostrar(linha=[]) {
+    botoes.forEach((b,i)=>{
+      const x=jogo[i];
+      casa(b,posicao(i,3)+', '+(figuras[x]??'livre'),x?figura(x):'',linha.includes(i)?'ok':'');
+      if(x) b.setAttribute('aria-disabled','true');
     });
   }
   function terminou(n) {
-    const linha = trio(n);
-    if (!linha && jogo.includes(null)) return false;
+    const linha=trio(n);
+    if(!linha && jogo.includes(null)) return false;
     mostrar(linha);
-    concluir(linha ? n === 1 ? 'Três sóis em linha. Você ganhou!' : 'A lua fez uma linha desta vez.' : 'Deu empate. O céu ficou cheio.');
+    linha?.forEach(i=>faiscas(botoes[i]));
+    concluir(!linha?'Deu empate. O céu ficou cheio.':n===1?'O sol fez uma linha!':'A lua fez uma linha!');
     return true;
   }
-  mostrar();
-  diz('Escolha onde colocar o sol.');
-  return { jogar(i) {
-    if (jogo[i]) return;
-    jogo[i] = 1;
-    if (terminou(1)) return;
-    const livres = misturar(jogo.map((_,k) => k).filter(k => !jogo[k]));
-    const fechar = n => livres.find(k => {
-      jogo[k] = n;
-      const ganha = !!trio(n);
-      jogo[k] = null;
-      return ganha;
+  const livres=()=>serie(9,i=>i).filter(i=>!jogo[i]);
+  // No modo estratégico, a lua antecipa ambas as jogadas até vitória ou empate.
+  function avaliar(n,profundidade) {
+    if(trio(3)) return 10-profundidade;
+    if(trio(1)) return profundidade-10;
+    const opcoes=livres();
+    if(!opcoes.length) return 0;
+    const notas=opcoes.map(i=>{
+      jogo[i]=n;
+      const valor=avaliar(4-n,profundidade+1);
+      jogo[i]=null;
+      return valor;
     });
-    const lua = fechar(3) ?? fechar(1) ?? livres[0];
-    jogo[lua] = 3;
-    if (terminou(3)) return;
+    return n===3?Math.max(...notas):Math.min(...notas);
+  }
+  function resposta() {
+    const casas=misturar(livres());
+    if(nivel===0) {
+      const ganha=casas.find(i=>{jogo[i]=3;const ok=trio(3);jogo[i]=null;return ok;});
+      return ganha??casas[0];
+    }
+    const notas=casas.map(i=>{
+      jogo[i]=3;
+      const nota=avaliar(1,1);
+      jogo[i]=null;
+      return nota;
+    });
+    return casas[notas.indexOf(Math.max(...notas))];
+  }
+  mostrar();
+  diz('Vez do sol.');
+  return {jogar(i){
+    if(jogo[i]) return;
+    jogo[i]=turno;
+    if(terminou(turno)) return;
+    if(dupla) {
+      turno=4-turno;
+      mostrar();
+      return diz(turno===1?'Vez do sol.':'Vez da lua.');
+    }
+    const lua=resposta();
+    jogo[lua]=3;
+    if(terminou(3)) return;
     mostrar();
     diz(`Lua na linha ${Math.floor(lua/3)+1}, coluna ${lua%3+1}. Sua vez.`);
   }};
 }
 
-function jardim({palco, diz, concluir, nivel}) {
+function jardim({palco, diz, concluir, nivel,progresso}) {
   const etapas=[2,3,5][nivel];
   const alvos = misturar(serie(figuras.length,i=>i)).slice(0,etapas);
   let etapa = 0, campo;
@@ -207,6 +288,7 @@ function jardim({palco, diz, concluir, nivel}) {
   const encontrados = new Set();
   function abrir() {
     encontrados.clear();
+    progresso(etapa,etapas);
     const alvo = alvos[etapa], outros = serie(figuras.length,i=>i).filter(i=>i!==alvo);
     campo = misturar([alvo,alvo,alvo,alvo,...serie(12,()=>outros[sorteio(outros.length)])]);
     palco.querySelector('.j-alvo').innerHTML = figura(alvo)+`<p>Encontre 4 figuras iguais a esta.<br><b>${figuras[alvo]}</b> · etapa ${etapa+1} de ${etapas}</p>`;
@@ -218,6 +300,8 @@ function jardim({palco, diz, concluir, nivel}) {
     if (encontrados.has(i)) return;
     if (campo[i] !== alvos[etapa]) return diz(`Essa figura é ${figuras[campo[i]]}. Procure “${figuras[alvos[etapa]]}”.`);
     encontrados.add(i);
+    progresso(etapa+encontrados.size/4,etapas);
+    faiscas(botoes[i],'#d4f691');
     casa(botoes[i],posicao(i,4)+', encontrada',figura(campo[i]),'ok');
     if (encontrados.size < 4) return diz(`${encontrados.size} de 4 encontradas.`);
     if (++etapa === etapas) return concluir('Você encontrou todas as figuras do jardim.');
@@ -225,7 +309,7 @@ function jardim({palco, diz, concluir, nivel}) {
   }};
 }
 
-function sentidos({palco, diz, concluir}) {
+function sentidos({palco, diz, concluir,progresso}) {
   const pistas = [
     ['Ache algo com uma curva.', 'Procure uma cor que lembra a natureza.', 'Perceba a luz em uma superfície.', 'Encontre duas coisas da mesma cor.', 'Procure algo bem pequeno.', 'Ache uma linha reta.'],
     ['Perceba o apoio dos pés ou das costas.', 'Note a textura de um tecido.', 'Sinta a temperatura do ar na pele.', 'Note onde suas mãos se apoiam.', 'Perceba o contato da roupa com os ombros.'],
@@ -237,7 +321,12 @@ function sentidos({palco, diz, concluir}) {
   palco.innerHTML = `<p>Olhe ao redor. A cada descoberta, veja o jardim mudar.</p><div class="j-canteiro" aria-hidden="true"></div>
   <p class="j-pista" role="status"></p>${botao('achei','Percebi','acao')}${botao('trocar','Outra pista')}`;
   function mostrar() {
-    palco.querySelector('.j-canteiro').innerHTML = svg(serie(3,i => `<path d="M${40+80*i} 91q-8-20 0-50" stroke="#89bc82" stroke-width="3" fill="none"/>${glifo(i<etapa ? [2,1,5][i] : 7,40+80*i,35,i<etapa?55:28)}`).join(''),'0 0 240 90');
+    progresso(etapa,3);
+    const jardim=serie(3,i => {
+      const x=44+i*76,y=[65,44,60][i];
+      return `<g class="j-caule"><path d="M${x} 138q-8-22 0 ${y-138}" stroke="#89bc82" stroke-width="3" fill="none"/>${glifo(7,x-2,y+38,32)}${glifo(i<etapa?[2,1,5][i]:7,x,y,i<etapa?52:28)}</g>`;
+    }).join('');
+    palco.querySelector('.j-canteiro').innerHTML=svg('<circle cx="180" cy="45" r="36" fill="#ffe691" opacity=".18"/><path d="M0 89Q40 27 116 86T240 58V140H0Z" fill="#2b6257"/>'+jardim+orla(240,133),'0 0 240 132');
     palco.querySelector('.j-pista').textContent = etapa === 3 ? 'Leve uma dessas descobertas com você.' : ordem[indice];
   }
   mostrar();
@@ -253,7 +342,7 @@ function sentidos({palco, diz, concluir}) {
   }};
 }
 
-function respirar({palco, diz, concluir}) {
+function respirar({palco, diz, concluir,progresso}) {
   palco.innerHTML = `<div class="j-ritmos" role="group" aria-label="Ritmo">
     <button aria-pressed="true" data-j="simples">4–6</button>
     <button aria-pressed="false" data-j="longo">4–7–8</button></div>
@@ -274,6 +363,7 @@ function respirar({palco, diz, concluir}) {
   function repousar(pausa) {
     limpar();
     fase = 0;
+    progresso(ciclo,total());
     texto.textContent = pausa ? 'Pausa' : 'No seu ritmo';
     conta.textContent = '';
     flor.style.removeProperty('transform');
@@ -308,7 +398,7 @@ function respirar({palco, diz, concluir}) {
   }
   function comecarFase() {
     desde = performance.now();
-    if (fase === 0) diz(`Ciclo ${ciclo+1} de ${total()}.`);
+    if (fase === 0) {progresso(ciclo,total()); diz(`Ciclo ${ciclo+1} de ${total()}.`);}
     texto.textContent = ['Puxe o ar','Se quiser, segure','Solte o ar'][fase];
     if (fase !== 1 && document.activeElement === pular) iniciar.focus({preventScroll:true});
     pular.hidden = !longo;
@@ -354,7 +444,10 @@ export function montarJogos(root) {
   const palco = jogo.querySelector('.j-palco'), status = jogo.querySelector('.j-status'), final = jogo.querySelector('.j-final');
   const titulo = jogo.querySelector('h2');
   const niveis=jogo.querySelector('.j-niveis');
-  const opcoes={pares:['4 pares','6 pares','8 pares'],serra:['2 × 2','3 × 3','4 × 4'],jardim:['2 etapas','3 etapas','5 etapas']};
+  const opcoes={
+    bolhas:['9 bolhas','16 bolhas','25 bolhas'],caminho:['3 × 3','4 × 4','5 × 5'],
+    colheita:['3 × 3','4 × 4','5 × 5'],velha:['Leve','Estratégico','Em dupla'],
+    pares:['4 pares','6 pares','8 pares'],serra:['2 × 2','3 × 3','4 × 4'],jardim:['2 etapas','3 etapas','5 etapas']};
   let atual, origem, retorno, rolagem, nivel, fila=[];
   function sortear() {
     const disponiveis=[...menu.querySelectorAll('.j-capa:not([hidden])')];
@@ -365,14 +458,61 @@ export function montarJogos(root) {
     abrir(fila.pop());
   }
   const diz = t => { status.textContent = t; };
+  // Efeitos breves de toque, independentes da voz e do vento do fluxo de ajuda.
+  let audio,ultimo=-1;
+  const efeitos=jogo.querySelector('.j-efeitos');
+  function silenciar(){
+    audio?.close().catch(()=>{});
+    audio=null;
+    ultimo=-1;
+    efeitos.setAttribute('aria-pressed','false');
+  }
+  function toque(fim=false) {
+    if(!audio || document.hidden) return;
+    const t=audio.currentTime;
+    if(!fim && t-ultimo<.055) return;
+    ultimo=t;
+    const gota=['bolhas','lago','barco'].includes(jogo.dataset.atividade);
+    const pulso=audio.createOscillator(), ganho=audio.createGain();
+    const duracao=fim ? .31 : gota ? .14 : .09;
+    pulso.frequency.setValueAtTime(fim?420:gota?310:245,t);
+    pulso.frequency.exponentialRampToValueAtTime(fim?710:gota?640+Math.random()*70:150,t+duracao*.62);
+    ganho.gain.setValueAtTime(.0001,t);
+    ganho.gain.exponentialRampToValueAtTime(.055,t+.007);
+    ganho.gain.exponentialRampToValueAtTime(.0001,t+duracao);
+    pulso.connect(ganho).connect(audio.destination);
+    pulso.start(t);pulso.stop(t+duracao);
+  }
+  function alternarSom() {
+    if(audio) return silenciar();
+    try {
+      audio=new (window.AudioContext??window.webkitAudioContext)();
+      const atual=audio;
+      audio.resume().catch(()=>{if(audio===atual) silenciar();});
+      efeitos.setAttribute('aria-pressed','true');
+      toque();
+    } catch {
+      silenciar();
+      diz('Som indisponível neste navegador.');
+    }
+  }
+  const marca=jogo.querySelector('.j-marca');
+  function progresso(n,total) {
+    marca.hidden=false;
+    marca.firstChild.style.width=Math.min(100,100*n/total)+'%';
+  }
   function concluir(t) {
+    if(!marca.hidden) progresso(1,1);
+    jogo.classList.add('j-completo');
+    toque(true);
     diz(t);
     final.hidden = false;
     palco.querySelectorAll('[data-casa]').forEach(b => b.disabled = true);
     final.querySelector('button').focus({preventScroll:true});
     final.scrollIntoView({block:'nearest'});
+    faiscas(status,'#ffb954',16);
   }
-  function abrir(b, tamanho=1) {
+  function abrir(b, tamanho=b.dataset.jogo==='velha'?0:1) {
     atual?.limpar?.();
     sala.classList.add('j-ativa');
     if (jogo.hidden) {
@@ -388,10 +528,14 @@ export function montarJogos(root) {
     const [nome,,,criar] = jogos[b.dataset.jogo];
     menu.hidden = final.hidden = true;
     jogo.hidden = false;
+    jogo.dataset.atividade=b.dataset.jogo;
+    jogo.classList.remove('j-completo');
+    marca.hidden=true;
     titulo.textContent = nome;
+    niveis.setAttribute('aria-label',b.dataset.jogo==='velha'?'Modo de jogo':'Tamanho do jogo');
     palco.className = 'j-palco j-'+b.dataset.jogo;
     palco.replaceChildren();
-    atual = criar({palco, diz, concluir, nivel});
+    atual = criar({palco, diz, concluir, nivel, progresso});
     titulo.focus({preventScroll:true});
     window.scrollTo(0,Math.max(0,window.scrollY+sala.getBoundingClientRect().top));
   }
@@ -409,6 +553,7 @@ export function montarJogos(root) {
     const b = e.target.closest('button');
     if (!b || !sala.contains(b)) return;
     const {jogo:k, filtro, casa, j} = b.dataset;
+    if (j==='efeitos') return alternarSom();
     if (b.dataset.nivel!=null) {
       if(Number(b.dataset.nivel)!==nivel) abrir(origem,Number(b.dataset.nivel));
     } else if (filtro) {
@@ -420,18 +565,36 @@ export function montarJogos(root) {
     else if (j === 'voltar') voltar();
     else if (j === 'repetir') abrir(origem,nivel);
     else if (j === 'sortear' || j === 'outro') sortear();
-    else if (final.hidden && (j || casa != null)) atual?.jogar(Number(casa), j, b);
+    else if (final.hidden && (j || casa != null)) {
+      const estava=marca.firstChild.style.width;
+      atual?.jogar(Number(casa), j, b);
+      if(final.hidden && (marca.firstChild.style.width!==estava || (casa!=null && ['velha','pares','serra'].includes(jogo.dataset.atividade)) || j==='petala')) toque();
+    }
   }
   function tecla(e) {
     if (e.key === 'Escape' && atual) { voltar(); return; }
+    if(atual?.tecla?.(e)) return;
     const b = e.target.closest('[data-casa]');
     if (!b || e.altKey || e.ctrlKey || e.metaKey) return;
+    if(jogo.dataset.atividade==='estrelas' && e.key.startsWith('Arrow')) {
+      const dx=Number(e.key==='ArrowRight')-Number(e.key==='ArrowLeft');
+      const dy=Number(e.key==='ArrowDown')-Number(e.key==='ArrowUp');
+      let melhor=Infinity, proxima;
+      for(const x of b.parentNode.children) {
+        const a=x.offsetLeft-b.offsetLeft, c=x.offsetTop-b.offsetTop;
+        if(a*dx+c*dy<=0) continue;
+        const custo=Math.hypot(a,c)+Math.abs(a*dy-c*dx);
+        if(custo<melhor){melhor=custo;proxima=x;}
+      }
+      e.preventDefault();
+      proxima?.focus();
+      return;
+    }
     const n = Number(b.parentNode.dataset.col), i = Number(b.dataset.casa);
     const passo = {ArrowUp:-n,ArrowDown:n,ArrowLeft:-1,ArrowRight:1}[e.key];
     if (!passo) return;
     e.preventDefault();
-    if (Math.abs(passo) === 1 && Math.floor((i+passo)/n) !== Math.floor(i/n)) return;
-    const casas=b.parentNode.children;
+    const casas = b.parentNode.children;
     for(let alvo=i+passo;casas[alvo];alvo+=passo) {
       if(Math.abs(passo)===1 && Math.floor(alvo/n)!==Math.floor(i/n)) break;
       if(!casas[alvo].disabled && !casas[alvo].hidden) { casas[alvo].focus(); break; }
@@ -443,6 +606,7 @@ export function montarJogos(root) {
   document.addEventListener('visibilitychange',ocultar);
   return () => {
     atual?.limpar?.();
+    silenciar();
     sala.removeEventListener('click',clicar);
     sala.removeEventListener('keydown',tecla);
     document.removeEventListener('visibilitychange',ocultar);

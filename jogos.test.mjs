@@ -27,7 +27,7 @@ test('Quinze jogos, variações, sorteio, desenho, gestos, teclado, ritmos, rein
   await p.route('**/*', r => {
     const nome = new URL(r.request().url()).pathname.slice(1);
     if (!nome) return r.fulfill({contentType:'text/html',body:'<meta charset="utf-8"><link rel="stylesheet" href="estilo.css"><link rel="stylesheet" href="jogos.css"><main></main>'});
-    if (['jogos.mjs','jogos-base.mjs','jogos-novos.mjs','estilo.css','jogos.css','fontes/news-normal.woff2','fontes/manrope.woff2'].includes(nome))
+    if (['jogos.mjs','mata.mjs','jogos-base.mjs','jogos-novos.mjs','estilo.css','jogos.css','fontes/news-normal.woff2','fontes/manrope.woff2'].includes(nome))
       return r.fulfill({path:fileURLToPath(new URL(nome,import.meta.url))});
     return r.abort();
   });
@@ -53,12 +53,19 @@ test('Quinze jogos, variações, sorteio, desenho, gestos, teclado, ritmos, rein
     await p.tap('[data-filtro='+f+']');
     assert.equal(await p.locator('.j-capa:visible').count(), f==='Todos'?15:5);
   }
-await abrir('barco');
+  await abrir('barco');
+  assert.equal(await p.getAttribute('[data-j=efeitos]','aria-pressed'),'false');
+  await acao('efeitos');
+  assert.equal(await p.getAttribute('[data-j=efeitos]','aria-pressed'),'true');
+  await acao('efeitos');
   for(let i=0;i<5;i++) await acao('soprar');
   await fim();
+  await p.emulateMedia({reducedMotion:'reduce'});
   await abrir('lago');
   for(let i=0;i<9;i++) await p.tap('[data-estado=broto]');
   await fim();
+  assert.equal(await p.locator('.j-faiscas').count(),0);
+  await p.emulateMedia({reducedMotion:'no-preference'});
   await abrir('bolhas');
   const caixa=await p.locator('.j-grade').boundingBox();
   await p.mouse.move(caixa.x+30,caixa.y+30);
@@ -72,6 +79,10 @@ await abrir('barco');
   await acao('petala');
   await acao('desfazer');
   assert.ok(await p.isDisabled('[data-j=pronta]'));
+  await acao('refazer');
+  assert.equal(await p.locator('.j-tinta-svg>g').count(),1);
+  await acao('desfazer');
+  await acao('traco');
   await p.tap('.j-tinta button:nth-child(2)');
   const papel=await p.locator('.j-papel').boundingBox();
   await p.mouse.move(papel.x+70,papel.y+100);
@@ -80,6 +91,10 @@ await abrir('barco');
   await p.mouse.up();
   assert.ok((await p.locator('.j-tinta-svg path').first().getAttribute('d')).includes('L'));
   await acao('pronta');
+  const arte=await p.locator('a[download]').evaluate(async a=>(await fetch(a.href)).text());
+  assert.match(arte,/svg xmlns=/);
+  assert.match(arte,/stroke-width="2.6"/);
+  assert.doesNotMatch(arte,/script|foreignObject|href=/i);
   await fim();
   await abrir('estrelas');
   await acao('dica');
@@ -149,6 +164,13 @@ await abrir('barco');
   });
   await fim();
   await abrir('serra');
+  const antes=await p.locator('[data-casa="0"]').getAttribute('aria-label');
+  const de=await p.locator('[data-casa="0"]').boundingBox(), para=await p.locator('[data-casa="8"]').boundingBox();
+  await p.mouse.move(de.x+20,de.y+20);
+  await p.mouse.down();
+  await p.mouse.move(para.x+20,para.y+20,{steps:9});
+  await p.mouse.up();
+  assert.ok((await p.locator('[data-casa="8"]').getAttribute('aria-label')).endsWith(antes.split('. ')[1]));
   await acao('numeros');
   await tocar(0);
   await tocar(1);
@@ -161,6 +183,22 @@ await abrir('barco');
   await abrir('velha');
   await p.evaluate(()=>document.querySelectorAll('[data-casa]').forEach(b=>b.click()));
   await fim();
+  await abrir('velha');
+  await p.tap('[data-nivel="2"]');
+  for(const i of [0,3,1,4,2]) await tocar(i);
+  assert.match(await p.textContent('.j-status'),/sol fez uma linha/);
+  await acao('voltar');
+  await abrir('velha');
+  await p.tap('[data-nivel="1"]');
+  await tocar(0);
+  assert.match(await p.locator('[data-casa="4"]').getAttribute('aria-label'),/lua/);
+  await acao('voltar');
+  await abrir('caminho');
+  await p.locator('[data-casa="0"]').focus();
+  const direita=(await p.textContent('.j-status')).includes('direita');
+  await p.keyboard.press(direita?'ArrowRight':'ArrowDown');
+  assert.match(await p.getAttribute('[data-casa="'+(direita?1:4)+'"]','aria-label'),/borboleta/);
+  await acao('voltar');
   await abrir('jardim');
   await p.evaluate(()=>{
     for(let i=0;i<3;i++){
