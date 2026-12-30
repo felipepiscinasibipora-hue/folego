@@ -8,7 +8,7 @@ import { jogosHTML } from './jogos.mjs';
 
 test('Galeria e referências locais', () => {
   const html = jogosHTML();
-  assert.equal(html.match(/data-jogo=/g).length, 6);
+  assert.equal(html.match(/data-jogo=/g).length, 15);
   for (const destino of ['socorro', 'pratica/galhos', 'pratica/rajada']) assert.ok(html.includes('#/'+destino));
   assert.doesNotMatch(html, /<script|onclick=|src=|data-faz=/);
   for (const id of ['36871835', '100895', '28150', '35822447', '39864026']) assert.ok(html.includes(id));
@@ -17,7 +17,7 @@ test('Galeria e referências locais', () => {
 let chromium;
 try { ({chromium} = createRequire(import.meta.url)('playwright')); }
 catch (e) { if (e.code !== 'MODULE_NOT_FOUND') throw e; }
-test('Seis partidas completas, teclado, ritmos, reinício e limpeza', {skip: !chromium && 'Instale Playwright para executar a suíte do navegador'}, async t => {
+test('Quinze jogos, variações, sorteio, desenho, gestos, teclado, ritmos, reinício e limpeza', {skip: !chromium && 'Instale Playwright para executar a suíte do navegador'}, async t => {
   const browser = await chromium.launch({executablePath: process.env.CHROME});
   t.after(() => browser.close());
   const p = await browser.newPage({viewport:{width:360,height:740},hasTouch:true});
@@ -27,7 +27,7 @@ test('Seis partidas completas, teclado, ritmos, reinício e limpeza', {skip: !ch
   await p.route('**/*', r => {
     const nome = new URL(r.request().url()).pathname.slice(1);
     if (!nome) return r.fulfill({contentType:'text/html',body:'<meta charset="utf-8"><link rel="stylesheet" href="estilo.css"><link rel="stylesheet" href="jogos.css"><main></main>'});
-    if (['jogos.mjs','estilo.css','jogos.css','fontes/news-normal.woff2','fontes/manrope.woff2'].includes(nome))
+    if (['jogos.mjs','jogos-base.mjs','jogos-novos.mjs','estilo.css','jogos.css','fontes/news-normal.woff2','fontes/manrope.woff2'].includes(nome))
       return r.fulfill({path:fileURLToPath(new URL(nome,import.meta.url))});
     return r.abort();
   });
@@ -51,8 +51,88 @@ test('Seis partidas completas, teclado, ritmos, reinício e limpeza', {skip: !ch
   };
   for (const f of ['Focar','Distrair','Acalmar','Todos']) {
     await p.tap('[data-filtro='+f+']');
-    assert.equal(await p.locator('.j-capa:visible').count(), f==='Todos'?6:2);
+    assert.equal(await p.locator('.j-capa:visible').count(), f==='Todos'?15:5);
   }
+await abrir('barco');
+  for(let i=0;i<5;i++) await acao('soprar');
+  await fim();
+  await abrir('lago');
+  for(let i=0;i<9;i++) await p.tap('[data-estado=broto]');
+  await fim();
+  await abrir('bolhas');
+  const caixa=await p.locator('.j-grade').boundingBox();
+  await p.mouse.move(caixa.x+30,caixa.y+30);
+  await p.mouse.down();
+  await p.mouse.move(caixa.x+caixa.width-30,caixa.y+30,{steps:15});
+  await p.mouse.up();
+  assert.equal(await p.locator('[data-estado=ok]').count(),4);
+  for(let i=4;i<16;i++) await tocar(i);
+  await fim();
+  await abrir('mandala');
+  await acao('petala');
+  await acao('desfazer');
+  assert.ok(await p.isDisabled('[data-j=pronta]'));
+  await p.tap('.j-tinta button:nth-child(2)');
+  const papel=await p.locator('.j-papel').boundingBox();
+  await p.mouse.move(papel.x+70,papel.y+100);
+  await p.mouse.down();
+  await p.mouse.move(papel.x+130,papel.y+190,{steps:14});
+  await p.mouse.up();
+  assert.ok((await p.locator('.j-tinta-svg path').first().getAttribute('d')).includes('L'));
+  await acao('pronta');
+  await fim();
+  await abrir('estrelas');
+  await acao('dica');
+  for(let i=1;i<=10;i++) await p.getByRole('button',{name:'Estrela '+i,exact:true}).tap();
+  await fim();
+  await abrir('luzes');
+  for(let i=2;i<6;i++){
+    const seq=await p.locator('.j-fila span').evaluateAll(l=>l.map(x=>x.ariaLabel));
+    assert.equal(seq.length,i);
+    await acao('ver');
+    for(const nome of seq) await p.getByRole('button',{name:nome,exact:true}).tap();
+  }
+  await fim();
+  for(const id of ['caminho','palavras','colheita']){
+    await abrir(id);
+    await p.evaluate(id=>{
+      const q=s=>document.querySelector(s);
+      for(let partida=0;partida<16;partida++){
+        for(let n=0;n<32 && q('.j-final').hidden;n++){
+          if(id!=='colheita') q('[data-j=dica]').click();
+          else {
+            const casas=[...document.querySelectorAll('[data-casa]')];
+            const nomes=casas.map(b=>b.ariaLabel.split(', ').at(-1));
+            const livre=i=>nomes[i]!=='vazio';
+            const grupo=nomes.findIndex((x,i)=>livre(i) && ((i%4!==3 && nomes[i+1]===x) || nomes[i+4]===x));
+            casas[grupo<0?nomes.findIndex((_,i)=>livre(i)):grupo].click();
+          }
+        }
+        if(q('.j-final').hidden) throw Error(id+': '+q('.j-status').textContent);
+        if(partida<15) q('[data-j=repetir]').click();
+      }
+    },id);
+    await fim();
+  }
+  for(const [id,total] of [['pares',16],['serra',16],['jardim',16]]){
+    await abrir(id);
+    await p.tap('[data-nivel="2"]');
+    assert.equal(await p.locator('[data-casa]').count(),total);
+    if(id==='serra'){
+      await p.evaluate(()=>{for(let i=0;i<16;i++) document.querySelector('[data-j=dica]').click()});
+      assert.ok(await p.isVisible('.j-final'));
+    }
+    await acao('voltar');
+  }
+  await p.tap('[data-filtro=Focar]');
+  const escolhidos=new Set();
+  for(let i=0;i<5;i++){
+    await acao('sortear');
+    escolhidos.add(await p.textContent('.j-partida h2'));
+    await acao('voltar');
+  }
+  assert.equal(escolhidos.size,5);
+  await p.tap('[data-filtro=Todos]');
   await abrir('pares');
   await p.locator('[data-casa]').first().focus();
   await p.keyboard.press('ArrowRight');

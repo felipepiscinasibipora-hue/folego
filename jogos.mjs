@@ -1,30 +1,6 @@
 // As partidas vivem só nesta tela. Não há placar, persistência ou chamadas de rede.
-const serie = (n, f) => Array.from({ length: n }, (_, i) => f(i));
-const figuras = ['folha', 'sol', 'flor', 'lua', 'gota', 'borboleta', 'estrela', 'broto'];
-const sorteio = n => Math.floor(Math.random() * n);
-function misturar(lista) {
-  const copia = lista.slice();
-  for (let i = copia.length - 1; i > 0; i--) {
-    const j = sorteio(i + 1);
-    [copia[i], copia[j]] = [copia[j], copia[i]];
-  }
-  return copia;
-}
-const svg = (corpo, caixa = '0 0 48 48') => `<svg viewBox="${caixa}" aria-hidden="true" focusable="false">${corpo}</svg>`;
-const flor = serie(10, i => `<ellipse rx="8" ry="13" cy="-9" transform="rotate(${i * 36})" fill="#d0ecab" stroke="#fef8c3" stroke-width=".35" fill-opacity=".25"/>`).join('');
-const desenhos = [
-  '<path fill="#cceba0" d="M9 36Q0 9 39 5Q45 47 9 36"/><path d="M5 43 33 13M15 32l-1-10m8 3 9 1" stroke="#2d6747" fill="none" stroke-width="2.5"/>',
-  `<circle cx="24" cy="24" r="11" fill="#ffd787"/><path stroke="#ffce71" stroke-width="3.5" stroke-linecap="round" d="${serie(8, i => `M${24+16*Math.cos(i*Math.PI/4)} ${24+16*Math.sin(i*Math.PI/4)}l${5*Math.cos(i*Math.PI/4)} ${5*Math.sin(i*Math.PI/4)}`).join('')}"/>`,
-  `<g transform="translate(24 24)">${serie(6, i => `<ellipse rx="7" ry="12" cy="-10" fill="#ffa18a" transform="rotate(${60*i})"/>`).join('')}<circle r="7" fill="#ffe8a9"/></g>`,
-  '<path fill="#fff0cb" d="M27 4a20 20 0 1 0 17 25A18 18 0 0 1 27 4"/><path fill="#ffe4a8" d="M35 7l2 6 6 2-6 2-2 6-2-6-6-2 6-2z"/>',
-  '<path fill="#90d8ff" d="M24 3Q-5 42 24 44Q53 42 24 3"/><path d="M14 29q0 6 6 8" stroke="#e3f7fa" stroke-width="3" fill="none"/>',
-  '<path fill="#ebc3fa" d="M24 23C-1-10-2 24 11 27C0 42 18 46 24 32C30 46 48 42 37 27C50 24 49-10 24 23"/><path d="M24 34V19L18 10M24 19L30 10" stroke="#734479" stroke-width="2" fill="none"/>',
-  '<path fill="#f5d8a7" d="M24 2Q27 21 46 24Q27 27 24 46Q21 27 2 24Q21 21 24 2"/>',
-  '<path fill="#79ddc4" d="M23 25Q3 26 4 10Q20 9 23 25M24 30Q21 5 44 5Q46 26 24 30"/><path d="M24 42V24" stroke="#79ddc4" stroke-width="3"/>'
-];
-const figura = i => svg(desenhos[i]);
-const glifo = (n, x, y, tam = 30, giro = 0) => `<g transform="translate(${x} ${y}) rotate(${giro}) scale(${tam/48}) translate(-24 -24)">${desenhos[n]}</g>`;
-const rosa = `<g transform="translate(24 24)">${flor}<circle r="4.5" fill="#fff4bf"/></g>`;
+import { serie, figuras, sorteio, misturar, svg, figura, glifo, rosa, botao, posicao, tabuleiro, casa } from "./jogos-base.mjs";
+import { novos, capaNova, bosque } from "./jogos-novos.mjs";
 
 // A paisagem inteira serve de referência. As peças recortam a mesma arte pelo viewBox.
 const paletas = [
@@ -46,6 +22,7 @@ function serra(n) {
   ${pinheiro(15,113,1.25)}${pinheiro(39,108,.65)}${pinheiro(153,147,.85)}${pinheiro(175,149,1.45)}${pinheiro(19,178,1.3)}${pinheiro(45,164,.64)}</g>`;
 }
 function previa(k) {
+  if(novos[k]) return capaNova(k);
   const linha = '<path d="M81 10v80m38-80v80M40 36h120M40 64h120" fill="none" stroke="#ededd1" stroke-opacity=".53" stroke-width="1.6"/>';
   const carta = (x, r, i) => `<g transform="translate(${x} 50) rotate(${r})"><rect x="-24" y="-33" width="48" height="66" rx="7" fill="#214e42" stroke="#b2cc9e" stroke-width="1.4"/>${glifo(i,0,0,34)}</g>`;
   const corpo = {
@@ -60,20 +37,26 @@ function previa(k) {
 }
 
 const jogos = {
+  ...novos,
   sopro: ['Flor de ar', 'Respire com a flor.', 'Acalmar', respirar],
-  pares: ['Pares da mata', 'Ache os pares.', 'Distrair', memoria],
+  pares: ['Pares da mata', 'Vire as cartas.', 'Distrair', memoria],
   serra: ['Serra em peças', 'Monte a vista.', 'Focar', mosaico],
-  trilha: ['Aqui e agora', 'Use os sentidos.', 'Acalmar', sentidos],
+  trilha: ['Aqui e agora', 'Explore seus sentidos.', 'Acalmar', sentidos],
   velha: ['Sol e lua', 'Jogo da velha.', 'Distrair', velha],
   jardim: ['No jardim', 'Ache as figuras.', 'Focar', jardim]
 };
 const fonte = (url, t) => `<a href="${url}" rel="noopener noreferrer" target="_blank">${t}</a>`;
 export function jogosHTML() {
-  return `<header class="ceu j-ceu"><h1 tabindex="-1">Jogos para uma pausa</h1><p>Escolha o que precisa agora. Jogue sem pressa e pare quando quiser.</p></header>
+  const total=Object.keys(jogos).length;
+  return `<header class="ceu j-ceu"><h1 tabindex="-1">Uma pausa pra jogar</h1><p>${total} jogos e práticas. Sem pressa, sem placar.</p></header>
   <section class="chao folha j-sala" aria-label="Jogos">
     <div class="j-menu">
+      <button class="j-sorte" data-j="sortear">
+        <span><small>PAUSA RÁPIDA</small><b>Escolha por mim</b><span>Jogar agora <span aria-hidden="true">→</span></span></span>
+        <span class="j-rio">${bosque()}</span>
+      </button>
       <div class="j-filtros" role="group" aria-label="O que você quer fazer?">${['Todos','Acalmar','Distrair','Focar'].map((f,i) => `<button data-filtro="${f}" aria-pressed="${i===0}">${f}</button>`).join('')}</div>
-      <div class="j-galeria">${Object.entries(jogos).map(([k,[titulo,desc,grupo]]) => `<button class="j-capa" data-jogo="${k}" data-grupo="${grupo}"><span class="j-arte">${previa(k)}</span><b>${titulo}</b><small>${desc}</small></button>`).join('')}</div>
+      <div class="j-galeria">${Object.entries(jogos).map(([k,[titulo,desc,grupo]]) => `<button class="j-capa" data-jogo="${k}" data-grupo="${grupo}"><span class="j-arte">${previa(k)}<span class="j-play" aria-hidden="true"></span></span><b>${titulo}</b><small>${desc}</small></button>`).join('')}</div>
       <p class="mini">Jogue em um lugar seguro. Nunca ao dirigir.</p>
       <h2>Outras práticas</h2>
       <ul class="lista"><li><a class="vai" href="#/pratica/galhos">Ligar os galhos</a></li><li><a class="vai" href="#/pratica/rajada">Atravessar a rajada</a></li></ul>
@@ -82,40 +65,30 @@ export function jogosHTML() {
         <p>Para conhecer outras maneiras de voltar a atenção ao presente, consulte o ${fonte('https://www.paho.org/pt/documentos/faca-que-importa-em-tempos-estresse-guia-ilustrado-versao-adaptada-para-brasil','guia da OPAS e da OMS adaptado para o Brasil')}.</p>
         <p>${fonte('https://pubmed.ncbi.nlm.nih.gov/36871835/', 'Birdee e colegas (2023)')} estudaram respiração lenta e estresse. Não encontraram vantagem clara em prolongar a saída do ar. ${fonte('https://doi.org/10.1016/j.xcrm.2022.100895','Balban e colegas (2023)')} estudaram outros exercícios de respiração por cinco minutos diários durante um mês e observaram melhora no humor.</p>
         <p>Um ${fonte('https://pubmed.ncbi.nlm.nih.gov/35822447/','estudo sobre 4-7-8')} avaliou adultos jovens saudáveis. Uma ${fonte('https://pubmed.ncbi.nlm.nih.gov/39864026/','comparação de três ritmos')} não encontrou mudanças relevantes no humor durante o teste.</p>
-        <p>Essas fontes não testaram os jogos do Fôlego nem demonstram que estes ritmos de respiração reduzam a vontade de fumar. O ${fonte('https://health.clevelandclinic.org/4-7-8-breathing','ritmo 4-7-8')} é opcional. Os jogos não substituem o <a href="#/tratamento">tratamento</a>.</p>
+        <p>O ${fonte("https://smokefree.gov/challenges-when-quitting/cravings-triggers/how-manage-cravings","Smokefree")} sugere jogos para desviar a atenção durante a vontade. Siga a orientação do ${fonte("https://www.nhs.uk/mental-health/self-help/guides-tools-and-activities/breathing-exercises-for-stress/","NHS")} de respirar sem forçar.</p>
+        <p>Essas fontes não testaram os jogos do Fôlego nem demonstram que estes ritmos de respiração reduzam a vontade de fumar. O ${fonte('https://health.clevelandclinic.org/4-7-8-breathing','ritmo 4-7-8')} é opcional. Não sabemos se jogar aqui reduz o cortisol. Os jogos não substituem o <a href="#/tratamento">tratamento</a>.</p>
         <p class="mini">As fontes externas abrem em outra aba e precisam de internet.</p>
       </details>
     </div>
     <div class="j-partida" hidden>
       <div class="j-linha"><button class="liga" data-j="voltar">‹ Voltar aos jogos</button><a class="liga" href="#/hoje">Sair</a></div>
       <h2 tabindex="-1"></h2>
+      <div class="j-niveis j-ritmos" role="group" aria-label="Tamanho do jogo" hidden></div>
       <div class="j-palco"></div>
       <p class="j-status" role="status" aria-atomic="true"></p>
-      <div class="j-final" hidden><a class="acao" href="#/hoje">Seguir meu dia</a><button class="segunda" data-j="repetir">Jogar de novo</button></div>
+      <div class="j-final" hidden><button class="acao" data-j="repetir">Jogar de novo</button><button class="segunda" data-j="outro">Experimentar outro</button><a class="liga centro" href="#/hoje">Seguir meu dia</a></div>
     </div>
     <a class="liga" href="#/socorro">Preciso de ajuda com a vontade</a>
   </section>`;
 }
 
-const botao = (k, t, classe = 'segunda') => `<button class="${classe}" data-j="${k}">${t}</button>`;
-const posicao = (i, n) => `Linha ${Math.floor(i/n)+1}, coluna ${i%n+1}`;
-function tabuleiro(qtd, col, titulo) {
-  return `<div role="group" aria-label="${titulo}" class="j-grade" data-col="${col}" style="--col:${col}">${serie(qtd, i => `<button data-casa="${i}"></button>`).join('')}</div>`;
-}
-function casa(b, nome, conteudo, estado = '') {
-  b.setAttribute('aria-label', nome);
-  b.dataset.estado = estado;
-  if (estado === 'ok') b.setAttribute('aria-disabled', 'true');
-  else b.removeAttribute('aria-disabled');
-  b.innerHTML = conteudo;
-}
-
-function memoria({palco, diz, concluir}) {
-  const caras = misturar(figuras).slice(0,6);
+function memoria({palco, diz, concluir, nivel}) {
+  const pares = [4,6,8][nivel];
+  const caras = misturar(figuras).slice(0,pares);
   const cartas = misturar([...caras, ...caras]);
   const certas = new Set();
   let abertas = [];
-  palco.innerHTML = '<p>Vire duas cartas. Se forem diferentes, escolha outra para continuar.</p>'+tabuleiro(12,4,'Cartas');
+  palco.innerHTML = '<p>Vire duas cartas. Se forem diferentes, escolha outra para continuar.</p>'+tabuleiro(pares*2,4,'Cartas');
   const botoes = palco.querySelectorAll('[data-casa]');
   function mostrar() {
     botoes.forEach((b,i) => {
@@ -125,7 +98,7 @@ function memoria({palco, diz, concluir}) {
     });
   }
   mostrar();
-  diz('Encontre os 6 pares.');
+  diz(`Encontre os ${pares} pares.`);
   return { jogar(i) {
     if (certas.has(i)) return;
     if (abertas.length === 2) abertas = [];
@@ -140,30 +113,31 @@ function memoria({palco, diz, concluir}) {
       } else aviso = `${cartas[abertas[0]]} e ${cartas[i]}. Escolha outra carta.`;
     }
     mostrar();
-    if (certas.size === 12) concluir('Você encontrou os seis pares.');
-    else diz(`${aviso} ${certas.size/2} de 6 pares.`);
+    if (certas.size === pares*2) concluir(`Você encontrou os ${pares} pares.`);
+    else diz(`${aviso} ${certas.size/2} de ${pares} pares.`);
   }};
 }
 
-function mosaico({palco,diz,concluir}) {
+function mosaico({palco,diz,concluir,nivel}) {
+  const n=nivel+2, qtd=n*n, lado=180/n;
   const arte = serra(sorteio(3));
-  const pecas = misturar(serie(9,i => i));
-  if (pecas.every((x,i) => x === i)) [pecas[0],pecas[8]] = [8,0];
+  const pecas = misturar(serie(qtd,i => i));
+  if (pecas.every((x,i) => x === i)) [pecas[0],pecas[1]] = [1,0];
   let primeira = null;
-  palco.innerHTML = `<div class="j-modelo">${svg(arte,'0 0 180 180')}<p>Escolha duas peças para trocar de lugar e formar esta imagem.</p></div>${tabuleiro(9,3,'Paisagem')}<div class="j-linha">${botao('numeros','Ver números','liga')}${botao('dica','Encaixar uma peça','liga')}</div>`;
+  palco.innerHTML = `<div class="j-modelo">${svg(arte,'0 0 180 180')}<p>Escolha duas peças para trocar de lugar e formar esta imagem.</p></div>${tabuleiro(qtd,n,'Paisagem')}<div class="j-linha">${botao('numeros','Ver números','liga')}${botao('dica','Encaixar uma peça','liga')}</div>`;
   const botoes = palco.querySelectorAll('[data-casa]');
   function mostrar() {
     botoes.forEach((b,i) => {
       const x = pecas[i];
-      casa(b,`${posicao(i,3)}. Peça ${x+1}, destino ${posicao(x,3)}`,svg(arte,`${x%3*60} ${Math.floor(x/3)*60} 60 60`)+`<span>${x+1}</span>`);
+      casa(b,`${posicao(i,n)}. Peça ${x+1}, destino ${posicao(x,n)}`,svg(arte,`${x%n*lado} ${Math.floor(x/n)*lado} ${lado} ${lado}`)+`<span>${x+1}</span>`);
       b.setAttribute('aria-pressed', i === primeira);
     });
     const certas = pecas.filter((x,i) => x===i).length;
-    if (certas === 9) {
+    if (certas === qtd) {
       palco.querySelector('.j-linha').hidden = true;
       palco.classList.remove('j-numerada');
       concluir('A paisagem ficou inteira.');
-    } else diz(primeira == null ? `${certas} de 9 no lugar.` : 'Escolha a outra peça ou toque de novo para desmarcar.');
+    } else diz(primeira == null ? `${certas} de ${qtd} no lugar.` : 'Escolha a outra peça ou toque de novo para desmarcar.');
   }
   mostrar();
   return { jogar(i,acao,b) {
@@ -224,8 +198,9 @@ function velha({palco, diz, concluir}) {
   }};
 }
 
-function jardim({palco, diz, concluir}) {
-  const alvos = misturar(serie(figuras.length,i=>i)).slice(0,3);
+function jardim({palco, diz, concluir, nivel}) {
+  const etapas=[2,3,5][nivel];
+  const alvos = misturar(serie(figuras.length,i=>i)).slice(0,etapas);
   let etapa = 0, campo;
   palco.innerHTML = '<div class="j-alvo"></div>'+tabuleiro(16,4,'Jardim');
   const botoes = palco.querySelectorAll('[data-casa]');
@@ -234,7 +209,7 @@ function jardim({palco, diz, concluir}) {
     encontrados.clear();
     const alvo = alvos[etapa], outros = serie(figuras.length,i=>i).filter(i=>i!==alvo);
     campo = misturar([alvo,alvo,alvo,alvo,...serie(12,()=>outros[sorteio(outros.length)])]);
-    palco.querySelector('.j-alvo').innerHTML = figura(alvo)+`<p>Encontre 4 figuras iguais a esta.<br><b>${figuras[alvo]}</b> · etapa ${etapa+1} de 3</p>`;
+    palco.querySelector('.j-alvo').innerHTML = figura(alvo)+`<p>Encontre 4 figuras iguais a esta.<br><b>${figuras[alvo]}</b> · etapa ${etapa+1} de ${etapas}</p>`;
     botoes.forEach((b,i) => casa(b,`${posicao(i,4)}, ${figuras[campo[i]]}`,figura(campo[i])));
     diz(`Procure a figura “${figuras[alvo]}”. 0 de 4.`);
   }
@@ -245,18 +220,18 @@ function jardim({palco, diz, concluir}) {
     encontrados.add(i);
     casa(botoes[i],posicao(i,4)+', encontrada',figura(campo[i]),'ok');
     if (encontrados.size < 4) return diz(`${encontrados.size} de 4 encontradas.`);
-    if (++etapa === 3) return concluir('Você encontrou todas as figuras do jardim.');
+    if (++etapa === etapas) return concluir('Você encontrou todas as figuras do jardim.');
     abrir();
   }};
 }
 
 function sentidos({palco, diz, concluir}) {
   const pistas = [
-    ['Ache algo com uma curva.', 'Procure uma cor que lembra a natureza.', 'Perceba a luz em uma superfície.'],
-    ['Perceba o apoio dos pés ou das costas.', 'Note a textura de um tecido.', 'Sinta a temperatura do ar na pele.'],
-    ['Perceba o som mais distante.', 'Escute um som que se repete.', 'Note um som que vem de perto.']
+    ['Ache algo com uma curva.', 'Procure uma cor que lembra a natureza.', 'Perceba a luz em uma superfície.', 'Encontre duas coisas da mesma cor.', 'Procure algo bem pequeno.', 'Ache uma linha reta.'],
+    ['Perceba o apoio dos pés ou das costas.', 'Note a textura de um tecido.', 'Sinta a temperatura do ar na pele.', 'Note onde suas mãos se apoiam.', 'Perceba o contato da roupa com os ombros.'],
+    ['Perceba o som mais distante.', 'Escute um som que se repete.', 'Note um som que vem de perto.', 'Escute o silêncio entre dois sons.', 'Perceba um som bem baixo.']
   ].map(misturar);
-  const ordem = serie(9,i => pistas[i%3][Math.floor(i/3)]);
+  const ordem = serie(5,j => pistas.map(p=>p[j])).flat();
   let etapa = 0, indice = 0;
 
   palco.innerHTML = `<p>Olhe ao redor. A cada descoberta, veja o jardim mudar.</p><div class="j-canteiro" aria-hidden="true"></div>
@@ -378,26 +353,45 @@ export function montarJogos(root) {
   const menu = sala.querySelector('.j-menu'), jogo = sala.querySelector('.j-partida');
   const palco = jogo.querySelector('.j-palco'), status = jogo.querySelector('.j-status'), final = jogo.querySelector('.j-final');
   const titulo = jogo.querySelector('h2');
-  let atual, origem, rolagem;
+  const niveis=jogo.querySelector('.j-niveis');
+  const opcoes={pares:['4 pares','6 pares','8 pares'],serra:['2 × 2','3 × 3','4 × 4'],jardim:['2 etapas','3 etapas','5 etapas']};
+  let atual, origem, retorno, rolagem, nivel, fila=[];
+  function sortear() {
+    const disponiveis=[...menu.querySelectorAll('.j-capa:not([hidden])')];
+    if (!fila.length) {
+      fila=misturar(disponiveis);
+      if(fila.at(-1)===origem) fila.unshift(fila.pop());
+    }
+    abrir(fila.pop());
+  }
   const diz = t => { status.textContent = t; };
   function concluir(t) {
     diz(t);
     final.hidden = false;
     palco.querySelectorAll('[data-casa]').forEach(b => b.disabled = true);
-    final.querySelector('a').focus();
+    final.querySelector('button').focus({preventScroll:true});
+    final.scrollIntoView({block:'nearest'});
   }
-  function abrir(b) {
+  function abrir(b, tamanho=1) {
     atual?.limpar?.();
     sala.classList.add('j-ativa');
-    if (jogo.hidden) rolagem = window.scrollY;
+    if (jogo.hidden) {
+      rolagem = window.scrollY;
+      retorno = document.activeElement?.dataset.j==='sortear' ? document.activeElement : b;
+    }
     origem = b;
+    fila=fila.filter(x=>x!==b);
+    nivel=tamanho;
+    const tamanhos=opcoes[b.dataset.jogo];
+    niveis.hidden=!tamanhos;
+    niveis.innerHTML=tamanhos?.map((t,i)=>`<button data-nivel="${i}" aria-pressed="${i===nivel}">${t}</button>`).join('') ?? '';
     const [nome,,,criar] = jogos[b.dataset.jogo];
     menu.hidden = final.hidden = true;
     jogo.hidden = false;
     titulo.textContent = nome;
     palco.className = 'j-palco j-'+b.dataset.jogo;
     palco.replaceChildren();
-    atual = criar({palco, diz, concluir});
+    atual = criar({palco, diz, concluir, nivel});
     titulo.focus({preventScroll:true});
     window.scrollTo(0,Math.max(0,window.scrollY+sala.getBoundingClientRect().top));
   }
@@ -408,19 +402,24 @@ export function montarJogos(root) {
     jogo.hidden = true;
     menu.hidden = false;
     palco.replaceChildren();
-    origem.focus({preventScroll:true});
+    retorno.focus({preventScroll:true});
     window.scrollTo(0,rolagem);
   }
   function clicar(e) {
     const b = e.target.closest('button');
     if (!b || !sala.contains(b)) return;
     const {jogo:k, filtro, casa, j} = b.dataset;
-    if (filtro) {
+    if (b.dataset.nivel!=null) {
+      if(Number(b.dataset.nivel)!==nivel) abrir(origem,Number(b.dataset.nivel));
+    } else if (filtro) {
+      fila=[];
+      menu.querySelector('.j-sorte small').textContent=filtro==='Todos'?'PAUSA RÁPIDA':'PARA '+filtro.toUpperCase();
       menu.querySelectorAll('[data-filtro]').forEach(x => x.setAttribute('aria-pressed', x === b));
       menu.querySelectorAll('[data-grupo]').forEach(x => x.hidden = filtro !== 'Todos' && filtro !== x.dataset.grupo);
     } else if (k) abrir(b);
     else if (j === 'voltar') voltar();
-    else if (j === 'repetir') abrir(origem);
+    else if (j === 'repetir') abrir(origem,nivel);
+    else if (j === 'sortear' || j === 'outro') sortear();
     else if (final.hidden && (j || casa != null)) atual?.jogar(Number(casa), j, b);
   }
   function tecla(e) {
@@ -432,7 +431,11 @@ export function montarJogos(root) {
     if (!passo) return;
     e.preventDefault();
     if (Math.abs(passo) === 1 && Math.floor((i+passo)/n) !== Math.floor(i/n)) return;
-    b.parentNode.children[i+passo]?.focus();
+    const casas=b.parentNode.children;
+    for(let alvo=i+passo;casas[alvo];alvo+=passo) {
+      if(Math.abs(passo)===1 && Math.floor(alvo/n)!==Math.floor(i/n)) break;
+      if(!casas[alvo].disabled && !casas[alvo].hidden) { casas[alvo].focus(); break; }
+    }
   }
   const ocultar = () => { if (document.hidden) atual?.pausar?.(); };
   sala.addEventListener('click',clicar);
