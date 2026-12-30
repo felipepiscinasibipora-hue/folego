@@ -1,0 +1,53 @@
+/* Apoio voluntário: acompanha a paleta e as variáveis do Fôlego. */
+.apoio-capa{padding-bottom:76px;min-height:0}
+.apoio-capa h1{font-size:clamp(2.4rem,9vw,3.9rem);max-width:12ch;margin-top:18px}
+.apoio-capa .apoio-selo{font-size:.78rem;font-weight:800;letter-spacing:.04em;max-width:none}
+.apoio-area{padding-top:28px}
+.apoio-intro{display:flex;align-items:flex-start;gap:13px}
+.apoio-intro p{margin-top:12px;color:var(--tinta2)}
+.apoio-ramo{font-size:2.2rem;color:var(--marca);line-height:1}
+.apoio-pagamento{background:var(--papel2);border:1px solid var(--traco);border-radius:25px;padding:clamp(15px,4vw,24px);box-shadow:0 12px 36px #06101413}
+.apoio-pag-top{display:flex;align-items:flex-start;justify-content:space-between;gap:6px;flex-wrap:wrap}
+.apoio-caption{font-size:.68rem;font-weight:800;letter-spacing:.05em;color:var(--tinta2);display:block}
+.apoio-pix-marca{background:var(--papel);border-radius:20px;padding:5px 10px;font-size:.73rem;font-weight:800}
+.apoio-valores{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;margin-top:16px}
+.apoio-valores button{border:1px solid var(--borda);border-radius:12px;background:var(--papel);color:var(--tinta);font-weight:750;font-size:.86rem;min-height:48px;padding:5px}
+.apoio-valores button[aria-pressed="true"]{border:2px solid var(--marca);background:var(--escolhido);color:var(--tinta)}
+.apoio-custom{font-size:.88rem}
+.apoio-custom input{background:var(--papel)}
+.apoio-custom input[aria-invalid="true"]{border:2px solid var(--fuga)}
+.apoio-qr-bloco{display:flex;flex-wrap:wrap;gap:16px;align-items:center;padding:15px 0}
+.apoio-qr{width:min(100%,235px);margin-inline:auto;border-radius:15px;padding:7px;background:white;flex:none}
+.apoio-qr img{display:block;width:100%;height:auto;image-rendering:pixelated}
+.apoio-qr-text{flex:1 1 160px;min-width:0}
+.apoio-qr-text p{margin-top:8px;font-size:.86rem;color:var(--tinta2)}
+.apoio-copiar{background:var(--bt);color:var(--btt);min-height:58px}
+.apoio-chave{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:7px;padding:12px 0 6px;border-bottom:1px solid var(--traco)}
+.apoio-chave strong{font-size:.88rem;overflow-wrap:anywhere;display:block;user-select:text}
+.apoio-chave .segunda{width:auto;min-height:44px;padding:6px 10px;font-size:.82rem}
+.apoio-manual{font-size:.88rem}.apoio-manual summary{cursor:pointer;padding-block:8px}.apoio-manual textarea{font:500 .8rem/1.5 monospace;overflow-wrap:anywhere}
+.apoio-destino{display:flex;align-items:flex-start;gap:12px;padding:15px 0;border-bottom:1px solid var(--traco)}
+.apoio-destino-icone{display:grid;place-items:center;width:46px;height:46px;border-radius:14px;background:var(--papel2);color:var(--marca);font-size:1.6rem;flex:none}
+.apoio-destino p{margin-top:4px;color:var(--tinta2);font-size:.94rem}
+.apoio-futuro{padding:22px;background:var(--papel2);border-radius:22px}
+.apoio-compromisso p{color:var(--tinta2)}
+.apoio-atalho{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:17px;background:var(--papel2);border:1px solid var(--traco);border-radius:18px;text-decoration:none}
+.apoio-atalho b{display:block}.apoio-atalho small{display:block;color:var(--tinta2);margin-top:4px;font-size:.84rem}
+.apoio-atalho span:last-child{color:var(--marca);font-size:1.4rem}
+.apoio-entrada{display:flex;justify-content:center;min-height:44px;align-items:center;font-size:.88rem;color:var(--luz);text-decoration-color:var(--acento)}
+#topo nav{gap:clamp(8px,2.3vw,20px)}
+#topo nav .atalho-jogos{font-size:.92rem}
+#topo nav .atalho-jogos[aria-current=page]{color:var(--acento)}
+@media(max-width:360px){#topo{padding-inline:12px}#topo nav{gap:7px}#topo nav a{min-width:42px;font-size:.88rem}.marca{gap:6px}.marca svg{width:27px}}
+#topo nav a.atalho-apoiar{font-size:.88rem;color:var(--acento);font-weight:750}
+#topo nav a.atalho-apoiar[aria-current=page]{text-decoration:underline;text-underline-offset:5px}
+#topo nav{gap:clamp(5px,1.4vw,11px)}
+.apoio-capa{padding-bottom:58px}
+@media (orientation:landscape) and (max-height:520px) and (max-width:820px){
+  #topo nav a.atalho-apoiar{display:none}
+  #topo{padding-inline:12px}
+  #topo nav{gap:4px}
+  #topo nav a{min-width:38px;font-size:.84rem}
+  .apoio-capa h1{font-size:clamp(1.7rem,4.2vw,2.7rem)}
+  .apoio-capa .apoio-selo{font-size:.68rem}
+}
