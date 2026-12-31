@@ -9,25 +9,101 @@ export function dataValida(s) {
     dia(new Date(s + 'T12:00:00')) === s;
 }
 const vazio = () => ({ v: 1, inicio: null, quer: true, tipo: 'cigarro', cig: null, primeiro: null, anos: null, preco: null, data: null, reduzir: false, remedios: [], situacoes: [], cuidado: false, falou: false, planos: [], razoes: [], razao: '', pessoa: null, marcas: [], ondas: [], notas: {}, dias: {}, produtos: {}, feitos: {}, visto: null, anda: null, andaEm: null, frase: null, som: false, voz: false, tremer: true, giro: !/iP(hone|ad|od)/.test(globalThis.navigator?.userAgent ?? ''), avisoInstalar: false });
-export let e = ler(); export let guardou = true;
-function ler() { try { return limpar(JSON.parse(localStorage.getItem(CHAVE))) ?? vazio(); } catch { return vazio(); } }
-/** Aceita só o formato conhecido. Uma cópia estragada ou alterada nunca entra. */
+let versaoLocal = null;
+export let falha = null, guardou = true, e = ler();
+function ler() {
+  try {
+    versaoLocal = localStorage.getItem(CHAVE);
+    const novo = versaoLocal === null ? vazio() : limpar(JSON.parse(versaoLocal));
+    if (!novo || versaoLocal && !copiaValida(JSON.parse(versaoLocal))) throw new Error();
+    falha = null;
+    return novo;
+  } catch {
+    falha = versaoLocal == null ? 'indisponivel' : 'ilegivel';
+    guardou = false;
+    return vazio();
+  }
+}
 export function limpar(x) {
   if (!x || typeof x !== 'object' || Array.isArray(x) || x.v !== 1) return null; const r = vazio(), t = (s, n = 200) => typeof s === 'string' ? s.slice(0, n) : '', num = (n, a, b) => Number.isFinite(n) && n >= a && n <= b ? n : null, lista = (l, f, n) => (Array.isArray(l) ? l : []).map(f).filter(q => q != null && q !== '').slice(-n), de = o => s => typeof s === 'string' && Object.hasOwn(o, s) ? s : null, chaves = o => o && typeof o === 'object' && !Array.isArray(o) ? Object.entries(o) : [];
   r.inicio = dataValida(x.inicio) ? x.inicio : null; r.data = dataValida(x.data) ? x.data : null; r.visto = dataValida(x.visto) ? x.visto : null; r.anda = typeof x.anda === 'boolean' ? x.anda : null; r.andaEm = dataValida(x.andaEm) ? x.andaEm : null; r.tipo = ['cigarro', 'vape', 'ambos'].includes(x.tipo) ? x.tipo : 'cigarro'; r.cig = num(x.cig, 0, 200); r.anos = num(x.anos, 0, 100); r.preco = num(x.preco, 0, 1000); r.primeiro = ['5', '30', '60', 'mais'].includes(x.primeiro) ? x.primeiro : null;
   for (const k of ['reduzir', 'cuidado', 'falou', 'som', 'voz', 'avisoInstalar']) r[k] = x[k] === true; r.tremer = x.tremer !== false; if (typeof x.giro === 'boolean') r.giro = x.giro; r.quer = x.quer !== false; r.remedios = lista(x.remedios, de(REMEDIOS), 10); r.situacoes = lista(x.situacoes, de(SITUACOES), 10); r.razoes = lista(x.razoes, s => t(s, 60), 10); r.razao = t(x.razao, 300); r.frase = t(x.frase, 120) || null;
   r.pessoa = x.pessoa && t(x.pessoa.nome, 60) ? { nome: t(x.pessoa.nome, 60), tel: t(x.pessoa.tel, 24).replace(/[^\d+]/g, '') } : null; r.planos = lista(x.planos, q => q && de(MOMENTOS)(q.m) && t(q.entao) ? { m: q.m, entao: t(q.entao) } : null, 9);
-  r.marcas = lista(x.marcas, q => q && num(q.t, 1e12, 9e12) ? { t: q.t, m: lista(q.m, de(MOTIVOS), 4), s: de(MOMENTOS)(q.s), f: q.f === true } : null, 4000); r.ondas = lista(x.ondas, q => q && num(q.t, 1e12, 9e12) ? { t: q.t, a: num(q.a, 0, 10), d: num(q.d, 0, 10), m: de(MOTIVOS)(q.m), p: de(PRATICAS)(q.p), l: Array.isArray(q.l) && q.l.length === 60 && q.l.every(n => Number.isFinite(n) && Math.abs(n) < 200) ? q.l : null, tr: q.tr === true, relato: ['aliviou', 'adiei', 'igual', 'piorou'].includes(q.relato) ? q.relato : null } : null, 1500);
+  r.marcas = lista(x.marcas, q => q && num(q.t, 1e12, 9e12) ? { t: q.t, m: lista(q.m, de(MOTIVOS), 4), s: de(MOMENTOS)(q.s), f: q.f === true } : null, 50000); r.ondas = lista(x.ondas, q => q && num(q.t, 1e12, 9e12) ? { t: q.t, a: num(q.a, 0, 10), d: num(q.d, 0, 10), m: de(MOTIVOS)(q.m), p: de(PRATICAS)(q.p), l: Array.isArray(q.l) && q.l.length === 60 && q.l.every(n => Number.isFinite(n) && Math.abs(n) < 200) ? q.l : null, tr: q.tr === true, relato: ['aliviou', 'adiei', 'igual', 'piorou'].includes(q.relato) ? q.relato : null } : null, 12000);
   for (const [k, v] of chaves(x.notas)) if (['rajada', 'segurar', 'agua', 'onda', 'galhos', 'respirar', 'andar'].includes(k) && Array.isArray(v) && Number.isInteger(v[0]) && Number.isInteger(v[1]) && v[1] >= 0 && v[1] <= v[0] && v[0] < 1e5) r.notas[k] = [v[0], v[1]];
   for (const [k, v] of chaves(x.dias)) if (dataValida(k) && k <= dia() && !(k === dia() && v === 'livre') && ['livre', 'fumei'].includes(v)) r.dias[k] = v;
   for (const k of Object.keys(r.dias)) r.produtos[k] = tipos.includes(x.produtos?.[k]) ? x.produtos[k] : r.tipo;
-  for (const [k, v] of chaves(x.feitos)) if (/^[a-z0-9]{2,8}$/.test(k) && dataValida(v)) r.feitos[k] = v; if (travado(r) && r.data && r.data > dia()) Object.assign(r, { data: null, reduzir: false }); return r;
+  for (const [k, v] of chaves(x.feitos)) if (/^[a-z0-9]{1,32}$/.test(k) && dataValida(v)) r.feitos[k] = v; if (travado(r) && r.data && r.data > dia()) Object.assign(r, { data: null, reduzir: false }); return r;
 }
 /** Outra aba gravou ou apagou: vale o que está guardado, não a cópia velha desta aba. */
-export function reler() { if (guardou) e = ler(); }
-export function salvar(m) { Object.assign(e, m); try { localStorage.setItem(CHAVE, JSON.stringify(e)); guardou = true; if (!salvar.pediu) { salvar.pediu = true; navigator.storage?.persist?.().catch(() => { }); } } catch { guardou = false; } }
-export function trocar(x) { const n = limpar(x); if (!n) return false; e = n; salvar({}); return true; }
-export function apagar() { try { for (const k of [CHAVE, 'folego.demo', 'folego.parecer']) localStorage.removeItem(k); } catch { /* sem armazenamento */ } e = vazio(); }
+export function reler(excluido = false) {
+  if (guardou || excluido) { guardou = true; e = ler(); }
+}
+function gravar(n, substituir = false) {
+  try {
+    if (falha === 'ilegivel' && !substituir) return false;
+    if (localStorage.getItem(CHAVE) !== versaoLocal) {
+      falha = 'conflito';
+      return false;
+    }
+    const texto = JSON.stringify(n);
+    localStorage.setItem(CHAVE, texto);
+    versaoLocal = texto;
+    falha = null;
+    return true;
+  } catch {
+    falha = 'indisponivel';
+    return false;
+  }
+}
+export function salvar(m) {
+  Object.assign(e, m);
+  guardou = gravar(e);
+  if (guardou && !salvar.pediu) {
+    salvar.pediu = true;
+    globalThis.navigator?.storage?.persist?.().catch(() => {});
+  }
+  return guardou;
+}
+export function trocar(x) {
+  const n = limpar(x);
+  if (!n) return false;
+  e = n;
+  salvar({});
+  return true;
+}
+// A leitura local tolera campos opcionais ausentes. Na importação,
+// exigimos uma cópia completa e rejeitamos perdas por normalização.
+export function copiaValida(x) {
+  const n = limpar(x);
+  if (!n || !['inicio', 'data', 'tipo', 'marcas', 'ondas', 'dias', 'feitos',
+    'situacoes', 'remedios', 'planos', 'notas', 'razoes', 'cuidado'].every(k => Object.hasOwn(x, k))) return false;
+  function preserva(a, b) {
+    if (a === b) return true;
+    if (!a || !b || typeof a !== 'object' || typeof b !== 'object') return false;
+    if (Array.isArray(a) !== Array.isArray(b) || Array.isArray(a) && a.length !== b.length) return false;
+    return Object.keys(a).every(k => Object.hasOwn(b,k) && preserva(a[k], b[k]));
+  }
+  return preserva(x,n);
+}
+export function restaurar(x) {
+  if (!copiaValida(x)) return false;
+  const n = limpar(x);
+  if (!gravar(n, true)) return false;
+  e = n;
+  guardou = true;
+  return true;
+}
+export function apagar() {
+  try {
+    for (const k of [CHAVE, 'folego.demo', 'folego.parecer']) localStorage.removeItem(k);
+    versaoLocal = null;
+    falha = null;
+    guardou = true;
+    e = vazio();
+    return true;
+  } catch { return false; }
+}
 
 function dois(n) { return String(n).padStart(2, '0'); }
 /** Função declarada, e não constante: a leitura dos dados guardados já precisa dela enquanto este arquivo abre. */
