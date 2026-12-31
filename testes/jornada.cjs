@@ -69,5 +69,19 @@ let updated=false;
     assert.equal(await p.locator('#tela a').first().getAttribute('href'),'tel:192');
     assert.deepEqual(errors,[]);
     console.log('OK ajuda imediata');
+    await p.goto(url+'#/jogos');await p.reload();
+    await p.waitForSelector('.j-menu');
+    const jogos=await p.locator('[data-jogo]').evaluateAll(lista=>lista.map(el=>el.dataset.jogo));
+    assert.equal(new Set(jogos).size,15);
+    for(const jogo of jogos) {
+      await p.locator('[data-jogo="'+jogo+'"]').click();
+      await p.locator('.j-menu').waitFor({state:'hidden'});
+      await p.locator('[data-j=voltar]').click();
+      await p.waitForSelector('.j-menu');
+    }
+    await p.goto(url+'#/apoiar');
+    await p.waitForFunction(()=>[...document.images].some(x=>x.src.includes('pix-folego.png') && x.naturalWidth>0));
+    assert.deepEqual(errors,[]);
+    console.log('OK abertura e saída de 15 jogos, QR Pix local e nenhuma exceção offline');
   } finally {await browser.close()}
 })().catch(e=>{console.error(e);process.exitCode=1}).finally(()=>server.close());
