@@ -328,3 +328,16 @@ body{background:#071d23}
 .apoio-area .apoio-convite{padding:22px;background:var(--papel2);border:1px solid var(--traco)}
 .apoio-convite .segunda{border-radius:15px;background:var(--bt);color:var(--btt)}
 }
+
+/* Deixe valor e legenda juntos acima das abas nas telas curtas. */
+@media screen and (min-height:521px) and (max-height:800px) and (max-width:699px){
+ [data-tela=progresso] .ceu.alto{min-height:clamp(250px,calc(100svh - 316px - var(--baixo)),60svh);padding-bottom:80px}
+}
+@media screen and (min-height:521px) and (max-height:630px) and (max-width:699px){
+ [data-tela=progresso] .ceu.alto p,[data-tela=quais] .ceu.baixo p{font-size:1rem;line-height:1.4}
+ [data-tela=progresso] .dado div{padding-block:11px}
+ [data-tela=quais] .ceu.baixo{padding-bottom:70px}
+ [data-tela=ajuda] .ceu.baixo{padding-bottom:68px}
+ [data-tela=ajuda] .chao>.nota:first-child{padding:10px 12px}
+ [data-tela=ajuda] .chao>.nota+section{margin-top:16px}
+}
