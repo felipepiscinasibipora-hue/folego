@@ -4,25 +4,43 @@
 /** Ações que o condutor sabe conduzir e quanto cada uma dura, em segundos. */
 export const DURA = { rajada: 60, segurar: 56, agua: 0, onda: 50, galhos: 0, respirar: 60, andar: 180 };
 /** A ordem alterna o que se usa: olhos, músculos, boca, atenção ao corpo, raciocínio, ar. */
-const CALMAS = ['rajada', 'segurar', 'agua', 'onda', 'galhos', 'respirar'];
+const CALMAS = ['rajada', 'onda', 'respirar', 'galhos', 'agua', 'segurar'];
 /** As que já começam na mão, sem buscar nada: servem para abrir. */
-const ABREM = ['rajada', 'segurar', 'onda', 'galhos'];
-const pode = f => k => !(k === 'rajada' && f.semVoo) && !(k === 'segurar' && f.semForca);
+export const ABREM = ['onda', 'rajada', 'respirar', 'galhos'];
+const pode = f => k => !(k === 'rajada' && f.semVoo) && !(k === 'segurar' && f.semForca) && !(k === 'andar' && !f.podeAndar);
 
-/** f: { podeAndar, semForca, motivo, sabeEsforco, insulina, noite, semVoo, vezes, ultima, notas } */
 export function comecar(f) {
   const v = { crise: true, no: 'entra', feitas: [], fortes: 0, trocas: 0 };
-  if (f.insulina) { v.no = 'acucar'; return v; } // tremor pode ser açúcar baixo: vem antes de tudo
+  if (f.insulina) { v.no = 'acucar'; return v; }
   return abrir(v, f);
 }
-function abrir(v, f) {
-  v.no = 'entra';
-  // no desespero, nada de pergunta: a primeira tela já é algo para fazer. O que mais ajudou esta pessoa vem primeiro; a cada três vezes, tenta-se outra coisa
-  const boa = f.vezes % 3 && melhor(f); if (boa === 'andar') { v.andei = true; return v; } if (boa) return ir(v, boa);
-  const l = ABREM.filter(pode(f)), i = (f.vezes ?? 0) % l.length; return ir(v, l[i] === f.ultima ? l[(i + 1) % l.length] : l[i]);
+const periodo = t => Math.floor(new Date(t).getHours() / 6);
+// Só compara declarações explícitas sobre uma única prática. A nota é
+// uma preferência suavizada, não uma probabilidade clínica.
+export function sugestao(f, agora = Date.now()) {
+  const candidatas = ABREM.filter(pode(f));
+  if (candidatas.includes(f.fixa)) return { k: f.fixa, motivo: 'escolha' };
+  const recentes = f.aprender ? (f.historico ?? []).filter(o =>
+    !o.tr && !o.mista && o.t <= agora && o.t > Math.max(f.desde ?? 0, agora - 90 * 864e5)
+    && ['aliviou','igual','piorou'].includes(o.relato) && candidatas.includes(o.p)
+  ).slice(-30) : [];
+  const faixa = recentes.filter(o => periodo(o.t) === periodo(agora));
+  const lista = candidatas.map(k => {
+    const local = faixa.filter(o => o.p === k), horario = local.length >= 3;
+    const l = horario ? local : recentes.filter(o => o.p === k);
+    const n = l.length, ok = l.filter(o => o.relato === 'aliviou').length;
+    const evitar = recentes.filter(o => o.p === k).at(-1)?.relato === 'piorou' || n >= 3 && ok * 2 <= n;
+    return { k, n, ok, horario, evitar, valor: (ok + 1) / (n + 2), motivo: 'relatos' };
+  });
+  const melhor = lista.filter(x => !x.evitar && x.n >= 3 && x.valor > .5)
+    .sort((a,b) => b.valor - a.valor)[0];
+  if (melhor) return melhor;
+  const opcoes = lista.filter(x => !x.evitar);
+  if (!opcoes.length) return {k:'agua',motivo:'alternativa'};
+  const i = (f.vezes ?? 0) % opcoes.length;
+  return { k: opcoes[i].k, motivo: 'alternar' };
 }
-/** A ação que mais vezes deixou a pessoa seguir, com pelo menos três usos. Uma lembrança, não uma prova: a vontade também cai sozinha. */
-export function melhor(f) { const l = Object.entries(f.notas ?? {}).filter(([k, [n, ok]]) => DURA[k] != null && n >= 3 && ok * 2 > n && pode(f)(k) && (k !== 'andar' || f.podeAndar)); return l.sort((a, b) => (b[1][1] + 1) / (b[1][0] + 2) - (a[1][1] + 1) / (a[1][0] + 2))[0]?.[0] ?? null; }
+function abrir(v, f) { return ir(v, sugestao(f).k); }
 function ir(v, no) { if (DURA[no] != null && no !== v.no) v.feitas.push(no); v.no = no; return v; }
 /** A primeira que ainda não foi usada; depois, a que foi usada há mais tempo. */
 export function proxima(v, f) { const l = CALMAS.filter(pode(f)); return l.find(k => !v.feitas.includes(k)) ?? [...l].sort((a, b) => v.feitas.lastIndexOf(a) - v.feitas.lastIndexOf(b))[0]; }
@@ -38,9 +56,9 @@ export function responder(v, r, f) {
   switch (v.no) {
     case 'entra': if (r === 'sim') ir(v, f.podeAndar ? 'dor' : proxima(v, f)); else if (r === 'nao') ir(v, proxima(v, f)); return {};
     case 'volante': if (r === 'parei') { v.andei = true; ir(v, proxima(v, f)); } return {}; // na beira da estrada não se anda
-    case 'dor': if (r === 'nao') ir(v, f.sabeEsforco ? 'andar' : 'corpo'); else { v.sentiu = true; ir(v, 'mal'); } return {};
+    case 'dor': if (r === 'nao') ir(v, f.podeAndar ? 'corpo' : proxima(v, f)); else { v.sentiu = true; ir(v, 'mal'); } return {};
     case 'acucar': if (r === 'nao') abrir(v, f); else ir(v, 'mal'); return {};
-    case 'corpo': if (r === 'nao') { ir(v, 'andar'); return { esforco: true }; } ir(v, proxima(v, f)); return { esforco: false };
+    case 'corpo': if (r === 'nao' && f.podeAndar) { ir(v, 'andar'); return { esforco: true }; } ir(v, proxima(v, f)); return { esforco: false };
     case 'pergunta': v.fortes++; if (r === 'piorou') ir(v, 'checar'); else segue(); return { nota: r };
     case 'longe': ir(v, f.motivo ? 'motivo' : proxima(v, f)); return {};
     case 'motivo': ir(v, proxima(v, f)); return {};
@@ -58,15 +76,15 @@ export const cuidado = f => ['Na dúvida, ligue 192. Não dirija.', ...(f.insuli
 /** O que aparece em cada passo: uma frase e as respostas. */
 export function mostrar(v, f) {
   const N = {
-    entra: { fala: melhor(f) === 'andar' || f.vezes >= 3 && f.ultima === 'andar' ? 'Da outra vez, andar ajudou. Consegue agora?' : 'Estou aqui. Consegue andar agora?', botoes: [['sim', 'Consigo'], ['nao', 'Fico aqui']] },
-    volante: { fala: 'Largue o celular. Pare num lugar seguro.', botoes: [['parei', 'Já parei o carro']] },
+    entra: { fala: 'Em lugar seguro, quer caminhar um pouco?', botoes: [['sim', 'Consigo'], ['nao', 'Fico aqui']] },
+    volante: { fala: 'Guarde o celular. Só volte depois de parar em segurança.', botoes: [['parei', 'Já parei o carro']] },
     dor: { fala: 'Agora: dor no peito, falta de ar ou tontura?', botoes: [['nao', 'Não, nada disso'], ['sim', 'Sim ou não sei']] },
     acucar: { fala: 'Tremendo ou suando frio?', botoes: [['nao', 'Não'], ['sim', 'Sim ou não sei']] },
     corpo: { fala: 'Problema no coração, pressão descontrolada ou repouso médico?', botoes: [['nao', 'Não, nada disso'], ['sim', 'Sim ou não sei']] },
     andar: { botoes: [['baixou', 'Dá para seguir'], ['outra', 'Outra coisa']] },
     rajada: { botoes: [['baixou', 'Dá para seguir'], ['outra', 'Outra coisa']] },
-    segurar: { fala: 'Segure a tela e feche a outra mão.', botoes: [['baixou', 'Dá para seguir'], ['outra', 'Outra coisa']] },
-    onda: { fala: 'Onde a vontade aperta? Toque ali.', botoes: [['baixou', 'Dá para seguir'], ['outra', 'Outra coisa']] },
+    segurar: { fala: 'Feche a mão de leve, sem prender o ar.', botoes: [['baixou', 'Dá para seguir'], ['outra', 'Outra coisa']] },
+    onda: { fala: 'Afaste o cigarro. Toque onde sente a vontade.', botoes: [['baixou', 'Dá para seguir'], ['outra', 'Outra coisa']] },
     agua: { fala: 'Pegue um copo de água.', botoes: [['baixou', 'Dá para seguir'], ['outra', 'Outra coisa']] },
     longe: { fala: 'O que você fuma está perto? Deixe longe de você.', botoes: [['feito', 'Deixei longe'], ['nao', 'Não está aqui']] },
     motivo: { fala: 'Leia em voz alta o que importa para você.', botoes: [['li', 'Já li']] },
@@ -82,7 +100,7 @@ export function mostrar(v, f) {
 }
 
 /** O que se ouve durante cada exercício novo. */
-export const APERTO = { firme: 'Firme. Sem prender o ar.', solte: 'Agora, solte tudo.', sinta: 'Sinta a mão descansar.', denovo: 'De novo. Feche a mão.' };
+export const APERTO = { firme: 'De leve. Respire normalmente.', solte: 'Agora, solte tudo.', sinta: 'Sinta a mão descansar.', denovo: 'De novo. Feche a mão.' };
 export const ONDA = [[0, 'Suba ou desça o dedo junto com a vontade.'], [13, 'Só observe. Não precisa brigar com ela.'], [32, 'Ela muda. Você continua aqui.']];
 export const GOLE = ['Beba um gole, bem devagar.', 'Mais um gole, sem pressa.'];
 

@@ -39,7 +39,7 @@ export const FALAS_RAJADA = [
 
 export const PRATICAS = {
   rajada: { nome: 'Atravessar a rajada', tempo: '3 minutos', texto: 'Leve uma folha pelo vento com o dedo. Ele sobe, chega no alto e desce, como a vontade.' },
-  segurar: { nome: 'Apertar e soltar', tempo: '1 minuto', texto: 'Feche a mão com firmeza e solte. Dá trabalho ao corpo enquanto a vontade muda.' },
+  segurar: { nome: 'Apertar e soltar', tempo: '1 minuto', texto: 'Feche a mão de leve e solte. Dá trabalho ao corpo enquanto a vontade muda.' },
   onda: { nome: 'Acompanhar a vontade', tempo: '1 minuto', texto: 'Veja onde ela aperta no corpo e siga com o dedo, sem brigar.' },
   agua: { nome: 'Um copo de água', tempo: '1 minuto', texto: 'Cinco goles devagar. Ocupa a boca e as mãos.' },
   respirar: { nome: 'Soltar o ar', tempo: '2 minutos', texto: 'Respiração lenta, com a saída do ar mais comprida.' },
@@ -102,46 +102,39 @@ export const DESLIZE = ['Apague e jogue o resto fora.', 'Beba água e saia de on
 /** [dia, passo]. Vale o último passo cujo dia já chegou. Maior intensidade nos primeiros oito dias, quando a recaída é mais comum. */
 export const PASSOS_TRAVESSIA = [
   [0, p('t0', 'Hoje é o dia', 'Pense só na próxima hora. Tenha água por perto. Quando a vontade vier, abra a rajada antes de decidir qualquer coisa.', 'Estou com vontade agora', 'socorro')],
-  [1, p('t1', 'O corpo está se ajustando', 'Irritação, fome, sono ruim e cabeça lenta são comuns nos primeiros dias e costumam diminuir. O café pode pesar mais agora: tome menos.', 'Soltar o ar', 'pratica/respirar')],
+  [1, p('t1', 'O corpo está se ajustando', 'Irritação, fome, sono ruim e cabeça lenta são comuns nos primeiros dias e costumam diminuir. Se algo preocupar, procure a UBS.', 'Soltar o ar', 'pratica/respirar')],
   [2, p('t2', 'Mude a cena de sempre', 'Café e fim de refeição puxam cigarro porque andaram juntos por muito tempo. Hoje, mude o lugar ou a ordem.', 'Rever meu plano', 'planos')],
   [3, p('t3', 'Quando a cabeça negocia', '“Só um” é um dos pensamentos mais comuns de quem está parando. Dá para ouvir sem obedecer.', 'Olhar um pensamento', 'pratica/pensamento')],
-  [4, p('t4', 'O que o cigarro cobria', 'Agora que ele saiu, alguma emoção pode aparecer mais. Ela pode ficar um pouco, e você também. Tristeza quase o dia todo? Procure a UBS. Risco imediato? SAMU 192. Para conversar, CVV 188.', 'Dar nome ao que sinto', 'pratica/emocao')],
+  [4, p('t4', 'O que o cigarro cobria', 'Ao mudar o hábito, alguma emoção pode aparecer mais. Ela pode ficar um pouco, e você também. Tristeza quase o dia todo? Procure a UBS. Risco imediato? SAMU 192. Para conversar, CVV 188.', 'Dar nome ao que sinto', 'pratica/emocao')],
   [5, p('t5', 'Bebida e festa', 'O álcool abre a porta para o cigarro. Se puder, evite nas primeiras semanas. ' + AVISO_ALCOOL, 'Rever meu plano', 'planos')],
   [6, p('t6', 'Mãos ocupadas', 'Uma parte da falta é do gesto. Dê outra coisa para as mãos fazerem.', 'Ligar os galhos', 'pratica/galhos')],
   [7, p('t7', 'Uma semana de plano', 'Veja seus registros no plano. A primeira semana costuma ser a mais dura.', 'Ver minha travessia', 'progresso')],
   [9, p('t9', 'Alguém vai oferecer', 'Tenha uma frase pronta, curta e sem explicação.', 'Escolher uma frase', 'pratica/frase')],
-  [12, p('t12', 'Café e sono', 'Sem a fumaça, o café pode durar mais no corpo. Se estiver agitado ou dormindo mal, tome menos e mais cedo.', 'Soltar o ar', 'pratica/respirar')],
-  [15, p('t15', 'Fome ou vontade?', 'As duas se parecem. Beba água, espere alguns minutos e coma se for fome. Dieta rígida agora atrapalha. E o humor? Se a tristeza não sai, procure a UBS. Risco imediato? SAMU 192. Para conversar, CVV 188.', 'Andar um pouco', 'pratica/andar')],
+  [12, p('t12', 'Café e sono', 'O café pode lembrar o hábito. Experimente mudar o horário ou o lugar.', 'Soltar o ar', 'pratica/respirar')],
+  [15, p('t15', 'Fome ou vontade?', 'As duas se parecem. Se usa insulina e suspeita de açúcar baixo, siga já o plano da equipe. E o humor? Se a tristeza não sai, procure a UBS. Risco imediato? SAMU 192. Para conversar, CVV 188.', 'Andar um pouco', 'pratica/andar')],
   [18, p('t18', 'Um dia ruim', 'Ele vai chegar. Decida hoje o que fará nesse dia, enquanto está tranquilo.', 'Rever meu plano', 'planos')],
   [21, p('t21', 'E se eu fumar um?', 'Acontece com muita gente. O que mais importa é o que vem logo depois: apagar, jogar o resto fora e retomar.', 'Ver o que fazer', 'deslize')],
   [24, p('t24', 'Seu motivo ainda é este?', 'Releia o que você escreveu. Mude, se a vida mudou.', 'Ver meus motivos', 'motivos')],
   [27, p('t27', 'Ainda em tratamento?', 'Se usa adesivo, goma ou remédio, siga até a data combinada com a equipe, mesmo que esteja bem.', 'Ver tratamento', 'tratamento')],
-  [30, p('t30', 'Um mês de plano', 'O caminho agora é outro: menos vontade por dia, mais surpresas de vez em quando.', 'Ver minha travessia', 'progresso')],
+  [30, p('t30', 'Um mês de plano', 'Como tem sido para você? Mesmo depois de um tempo, a vontade pode surpreender.', 'Ver minha travessia', 'progresso')],
   [37, p('t37', 'A vontade fora de hora', 'Um cheiro, uma música, um lugar antigo. Ela pode aparecer forte e do nada. Continua sendo só uma rajada.', 'Treinar de novo', 'treino')],
   [44, p('t44', 'Ajuste o plano', 'Os momentos difíceis de hoje são os mesmos do começo?', 'Rever meu plano', 'planos')],
   [51, p('t51', 'Cansaço e briga', 'São portas de volta muito comuns. Cuide do descanso como parte do plano.', 'Dar nome ao que sinto', 'pratica/emocao')],
   [60, p('t60', '“Já posso fumar só um”', 'A confiança cresce e esse pensamento volta mais bonito. É o mesmo de antes.', 'Olhar um pensamento', 'pratica/pensamento')],
   [72, p('t72', 'O que entrou no lugar', 'Que coisa boa ocupa hoje o tempo que era do cigarro? Se ainda nada, escolha uma.', 'Ver minha travessia', 'progresso')],
-  [90, p('t90', 'Três meses de plano', 'Guarde este app. Volte uma vez por mês até completar um ano, ou sempre que o vento apertar.', 'Ver minha travessia', 'progresso')],
+  [90, p('t90', 'Três meses de plano', 'O que já funciona sem o celular? Leve isso com você. Volte quando precisar.', 'Ver minha travessia', 'progresso')],
 ];
 
 /** Fonte: Organização Mundial da Saúde, "Tobacco: Health benefits of smoking cessation". [horas desde a parada, texto] */
-export const CORPO = [
-  [1 / 3, '20 minutos', 'O coração desacelera e a pressão baixa.'],
-  [12, '12 horas', 'O monóxido de carbono no sangue volta ao normal.'],
-  [24 * 14, '2 a 12 semanas', 'A circulação melhora e o pulmão trabalha melhor.'],
-  [24 * 30, '1 a 9 meses', 'A tosse e a falta de ar diminuem.'],
-  [24 * 365, '1 ano', 'O risco de doença do coração cai para cerca da metade do de quem fuma.'],
-];
-
 /** Quem usa só vape lê estas palavras no lugar das do cigarro. Vale a primeira que casar. */
 const VAPE = [['cigarro, isqueiro e cinzeiro', 'vape, refil e carregador'], ['no lugar do maço', 'no lugar do vape'], ['Apague e jogue o resto fora', 'Largue e tire o vape de perto'], ['Apague, jogue o resto fora', 'Largue, tire o vape de perto'], ['apagar, jogar o resto fora', 'largar, tirar o vape de perto'], ['cada cigarro', 'cada uso'], ['seus cigarros', 'seus usos'], ['os cigarros', 'os usos'], ['Um cigarro', 'Um uso'], ['um cigarro', 'um uso'], ['Primeiro cigarro', 'Primeiro uso'], ['próximo cigarro', 'próximo uso'], ['este cigarro', 'este uso'], ['cigarros', 'usos'], ['cigarro', 'vape'], ['quem fuma', 'quem usa'], ['fumarem', 'usarem'], ['fumar', 'usar'], ['Fumar', 'Usar'], ['fumando', 'usando'], ['Fumando', 'Usando'], ['fumei', 'usei'], ['Fumei', 'Usei'], ['fumou', 'usou'], ['fumam', 'usam'], ['Fumo ', 'Uso '], ['fuma', 'usa']];
 const RV = new RegExp(VAPE.map(x => x[0]).join('|') + '(?!ç)', 'g'), MV = Object.fromEntries(VAPE);
 export const paraVape = s => s.replace(/fumaça/g, '\u0001').replace(RV, x => MV[x]).replace(/\u0001/g, 'fumaça');
 
 /** O 136 é a ouvidoria do SUS e tem horário. De madrugada, mandar ligar para lá deixaria a pessoa sozinha. Fonte: gov.br/saude, OuvSUS. */
-export const HORAS_136 = 'O 136 atende de segunda a sexta, das 8h às 20h, e no sábado, das 8h às 18h.';
-export const aberto136 = (d = new Date()) => { const s = d.getDay(), h = d.getHours(); return s > 0 && h >= 8 && h < (s === 6 ? 18 : 20); };
+export const HORAS_136 = 'O 136 atende de segunda a sexta, das 8h às 20h, e no sábado, das 8h às 18h, no horário de Brasília.';
+export const aberto136 = (d = new Date()) => { const local = new Intl.DateTimeFormat('en-US', {timeZone:'America/Sao_Paulo',weekday:'short',hour:'2-digit',hourCycle:'h23'}).formatToParts(d);
+  const s = ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'].indexOf(local.find(x=>x.type==='weekday').value), h = +local.find(x=>x.type==='hour').value; return s > 0 && h >= 8 && h < (s === 6 ? 18 : 20); };
 export const FONTES = [
   ['Ministério da Saúde e INCA, Protocolo do Tabagismo', 'https://ninho.inca.gov.br/jspui/bitstream/123456789/4842/1/Protocolo%20Cl%c3%adnico%20e%20Diretrizes%20Terap%c3%aauticas%20do%20Tabagismo.pdf'],
   ['OMS, benefícios de parar de fumar', 'https://www.who.int/news-room/q-a-detail/health-benefits-of-smoking-cessation'],

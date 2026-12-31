@@ -236,3 +236,18 @@ h1{font-size:1.75rem}.numero{font-size:3.6rem}
 .guia-corpo p+p{margin-top:12px}
 .campo .resposta-dia{font:inherit;color:var(--tinta);background:var(--papel2);cursor:pointer}
 .campo .resposta-dia:disabled{opacity:.84;cursor:default}
+
+.relato > *+*, .notas-sos > *+*, #pref > *+*{margin-top:14px}
+.relato{border-top:1px solid var(--linha);padding-bottom:8px}
+.relato .dupla{display:flex;gap:14px}
+.relato .dupla>*{flex:1;min-width:0}
+.relato select,#pref select{font:inherit;color:var(--tinta);background:var(--papel2)}
+.relato .plano-sos:empty{display:none}
+.resumo-dias{background:var(--papel2);padding:14px;border-radius:18px}
+.resumo-dias ol{list-style:none;display:flex;gap:5px;margin:10px 0;justify-content:space-between}
+.resumo-dias li{text-align:center;min-width:0;flex:1}
+.resumo-dias b{display:grid;place-items:center;margin:4px auto;width:100%;max-width:38px;aspect-ratio:1;border-radius:50%;background:var(--papel)}
+.resumo-dias .livre{background:#d8f4a0;color:#132c21}
+.resumo-dias .uso{background:#f6c78b;color:#262012}
+.resumo-dias .mini{font-size:.9rem}
+#fg .dupla{align-items:end}

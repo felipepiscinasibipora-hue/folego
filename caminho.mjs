@@ -8,18 +8,18 @@ export const PARADAS = {
   m1: P('m1', 'A vontade passa', 4, 'rajada', 'Você treina, com calma, o que fazer quando a vontade apertar.', 'Você já sabe o que fazer quando a vontade vier.', 'rajada'),
   m2: P('m2', 'O que puxa o cigarro', 2, 'marcar', 'Você descobre os quatro tipos de vontade e o que ajuda em cada um.', 'Agora você sabe reconhecer o que puxa.', 'marcar'),
   m3: P('m3', 'O seu mapa', 3, 'mapa', 'Suas marcas viram um desenho e mostram onde está o momento mais difícil.', 'Você achou seu momento mais difícil e já tem uma saída para ele.', 'mapa'),
-  cuidado: P('cuidado', 'Sua segurança', 1, 'cuidado', 'Três perguntas rápidas. Alguns remédios mudam de força quando a pessoa para de fumar.', 'Sua segurança está conferida.', 'cuidado'),
+  cuidado: P('cuidado', 'Sua segurança', 1, 'cuidado', 'Três perguntas rápidas. Alguns remédios mudam de força quando a pessoa para de fumar.', 'Reveja as respostas se algo mudar.', 'cuidado'),
   data: P('data', 'O seu dia', 1, 'dia', 'Você escolhe o dia de parar e como chegar até ele.', 'Seu dia está marcado.', 'dia'),
   planos: P('planos', 'Três saídas prontas', 3, 'saidas', 'Você decide hoje o que fazer nos três momentos mais difíceis.', 'Na hora difícil, você já sabe por onde sair.', 'saidas'),
   pessoa: P('pessoa', 'Alguém por perto', 1, 'pessoa', 'Você escolhe uma pessoa para ligar na hora do aperto.', 'Você não está só nisso.', 'pessoa'),
   ubs: P('ubs', 'O tratamento gratuito', 3, 'ubs', 'Você sai com um cartão pronto para levar ao posto de saúde.', 'Seu cartão está pronto. Leve à UBS.', 'ubs'),
-  alarmes: P('alarmes', 'Três chamados por dia', 2, 'alarmes', 'O celular te chama nos horários em que você mais precisa.', 'Agora alguém te chama na hora certa.', null),
+  alarmes: P('alarmes', 'Lembrete opcional', 1, 'alarmes', 'Decida se quer um lembrete para um momento difícil.', 'Você pode rever essa escolha.', null),
   casa: P('casa', 'A véspera', 2, 'casa', 'Você tira do caminho o que facilita voltar a fumar.', 'O caminho está limpo para amanhã.', null),
 };
 const IC = { treino: 'rajada', socorro: 'rajada', planos: 'saidas', progresso: 'travessia', motivos: 'motivos', tratamento: 'ubs', deslize: 'saidas' };
 for (const [d, s] of PASSOS_TRAVESSIA) PARADAS[s.id] = { ...P(s.id, s.titulo, s.ir.startsWith('pratica') ? 3 : 2, s.ir.startsWith('pratica/') ? s.ir.slice(8) : IC[s.ir] ?? 'travessia', s.texto, null, s.ir.startsWith('pratica/') ? s.ir.slice(8) : null), dia: d, passo: s };
 /** Quem tem problema no coração não recebe caminhada: a prática vira respiração. */
-for (const p of Object.values(PARADAS)) if (p.guarda === 'andar') { const peito = () => (e.situacoes.includes('coracao') || e.anda === false); Object.defineProperties(p, { ic: { get: () => peito() ? 'respirar' : 'andar' }, guarda: { get: () => peito() ? 'respirar' : 'andar' } }); }
+for (const p of Object.values(PARADAS)) if (p.guarda === 'andar') { const peito = () => (e.sentado || e.situacoes.includes('coracao') || e.anda === false); Object.defineProperties(p, { ic: { get: () => peito() ? 'respirar' : 'andar' }, guarda: { get: () => peito() ? 'respirar' : 'andar' } }); }
 export const CONHECER = ['m1', 'm2', 'm3'], PREPARAR = ['cuidado', 'data', 'ubs', 'planos', 'pessoa', 'alarmes', 'casa'];
 
 export const feita = id => id === 'cuidado' ? e.cuidado : id === 'data' ? !!e.data : !!e.feitos[id] || (id === 'planos' && e.planos.length >= 3) || (id === 'pessoa' && !!e.pessoa);

@@ -8,7 +8,7 @@ export function dataValida(s) {
   return typeof s === 'string' && DIA.test(s) && s >= '1900-01-01' &&
     dia(new Date(s + 'T12:00:00')) === s;
 }
-const vazio = () => ({ v: 1, inicio: null, quer: true, tipo: 'cigarro', cig: null, primeiro: null, anos: null, preco: null, data: null, reduzir: false, remedios: [], situacoes: [], cuidado: false, falou: false, planos: [], razoes: [], razao: '', pessoa: null, marcas: [], ondas: [], notas: {}, dias: {}, produtos: {}, feitos: {}, visto: null, anda: null, andaEm: null, frase: null, som: false, voz: false, tremer: true, giro: !/iP(hone|ad|od)/.test(globalThis.navigator?.userAgent ?? ''), avisoInstalar: false });
+const vazio = () => ({ v: 1, inicio: null, quer: true, tipo: 'cigarro', cig: null, primeiro: null, anos: null, preco: null, data: null, reduzir: false, remedios: [], situacoes: [], cuidado: false, falou: false, planos: [], razoes: [], razao: '', pessoa: null, marcas: [], ondas: [], notas: {}, aprender: false, fixa: null, desde: 0, sentado: false, registrar: true, dias: {}, produtos: {}, feitos: {}, visto: null, anda: null, andaEm: null, frase: null, som: false, voz: false, tremer: true, giro: !/iP(hone|ad|od)/.test(globalThis.navigator?.userAgent ?? ''), avisoInstalar: false });
 let versaoLocal = null;
 export let falha = null, guardou = true, e = ler();
 function ler() {
@@ -29,7 +29,16 @@ export function limpar(x) {
   r.inicio = dataValida(x.inicio) ? x.inicio : null; r.data = dataValida(x.data) ? x.data : null; r.visto = dataValida(x.visto) ? x.visto : null; r.anda = typeof x.anda === 'boolean' ? x.anda : null; r.andaEm = dataValida(x.andaEm) ? x.andaEm : null; r.tipo = ['cigarro', 'vape', 'ambos'].includes(x.tipo) ? x.tipo : 'cigarro'; r.cig = num(x.cig, 0, 200); r.anos = num(x.anos, 0, 100); r.preco = num(x.preco, 0, 1000); r.primeiro = ['5', '30', '60', 'mais'].includes(x.primeiro) ? x.primeiro : null;
   for (const k of ['reduzir', 'cuidado', 'falou', 'som', 'voz', 'avisoInstalar']) r[k] = x[k] === true; r.tremer = x.tremer !== false; if (typeof x.giro === 'boolean') r.giro = x.giro; r.quer = x.quer !== false; r.remedios = lista(x.remedios, de(REMEDIOS), 10); r.situacoes = lista(x.situacoes, de(SITUACOES), 10); r.razoes = lista(x.razoes, s => t(s, 60), 10); r.razao = t(x.razao, 300); r.frase = t(x.frase, 120) || null;
   r.pessoa = x.pessoa && t(x.pessoa.nome, 60) ? { nome: t(x.pessoa.nome, 60), tel: t(x.pessoa.tel, 24).replace(/[^\d+]/g, '') } : null; r.planos = lista(x.planos, q => q && de(MOMENTOS)(q.m) && t(q.entao) ? { m: q.m, entao: t(q.entao) } : null, 9);
-  r.marcas = lista(x.marcas, q => q && num(q.t, 1e12, 9e12) ? { t: q.t, m: lista(q.m, de(MOTIVOS), 4), s: de(MOMENTOS)(q.s), f: q.f === true } : null, 50000); r.ondas = lista(x.ondas, q => q && num(q.t, 1e12, 9e12) ? { t: q.t, a: num(q.a, 0, 10), d: num(q.d, 0, 10), m: de(MOTIVOS)(q.m), p: de(PRATICAS)(q.p), l: Array.isArray(q.l) && q.l.length === 60 && q.l.every(n => Number.isFinite(n) && Math.abs(n) < 200) ? q.l : null, tr: q.tr === true, relato: ['aliviou', 'adiei', 'igual', 'piorou'].includes(q.relato) ? q.relato : null } : null, 12000);
+  r.aprender = x.aprender === true;
+  r.registrar = x.registrar !== false;
+  r.sentado = x.sentado === true;
+  r.fixa = ['onda','galhos','rajada','respirar'].includes(x.fixa) ? x.fixa : null;
+  r.desde = num(x.desde,0,9e12) ?? 0;
+  r.marcas = lista(x.marcas, q => q && num(q.t, 1e12, 9e12) ? { t: q.t, m: lista(q.m, de(MOTIVOS), 4), s: de(MOMENTOS)(q.s), produto: tipos.includes(q.produto) ? q.produto : null, f: q.f === true } : null, 50000); r.ondas = lista(x.ondas, q => q && num(q.t, 1e12, 9e12) ? { t: q.t, a: num(q.a, 0, 10), d: num(q.d, 0, 10), m: de(MOTIVOS)(q.m), p: de(PRATICAS)(q.p), l: Array.isArray(q.l) && q.l.length === 60 && q.l.every(n => Number.isFinite(n) && Math.abs(n) < 200) ? q.l : null, tr: q.tr === true,
+    mista: q.mista === true, adiado: q.adiado === true,
+    gatilho: de(MOMENTOS)(q.gatilho),
+    passos: lista(q.passos, z => z && de(PRATICAS)(z.p) && ['concluiu','trocou','saiu','interrompeu'].includes(z.fim) ? { p:z.p, fim:z.fim } : null, 20),
+    relato: ['aliviou', 'adiei', 'igual', 'piorou'].includes(q.relato) ? q.relato : null } : null, 12000);
   for (const [k, v] of chaves(x.notas)) if (['rajada', 'segurar', 'agua', 'onda', 'galhos', 'respirar', 'andar'].includes(k) && Array.isArray(v) && Number.isInteger(v[0]) && Number.isInteger(v[1]) && v[1] >= 0 && v[1] <= v[0] && v[0] < 1e5) r.notas[k] = [v[0], v[1]];
   for (const [k, v] of chaves(x.dias)) if (dataValida(k) && k <= dia() && !(k === dia() && v === 'livre') && ['livre', 'fumei'].includes(v)) r.dias[k] = v;
   for (const k of Object.keys(r.dias)) r.produtos[k] = tipos.includes(x.produtos?.[k]) ? x.produtos[k] : r.tipo;
