@@ -49,3 +49,7 @@ foreach ($toque in '0','1') {
 }
 Remove-Item Env:RAJADA, Env:TOQUE
 ```
+
+### Atualização segura do PWA
+
+Depois de editar os arquivos públicos, rode `node ferramentas/versao.mjs` e `node ferramentas/versao.mjs --check`. O teste `pacote.mjs` confere a correspondência na suíte Node. Com o mesmo ambiente externo Playwright e Chromium, rode também `node testes/atualizacao.cjs`. Ele cria uma segunda versão em pasta temporária e simula falhas sem tocar no perfil real. Para regressão, rode `testes/jornada.cjs` duas vezes, com BASELINE apontando para árvores separadas de `24b12b1` e `16c767b`. Consulte [as proteções, limites e evidências](../docs/ATUALIZACAO-PWA.md).

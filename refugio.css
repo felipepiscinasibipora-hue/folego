@@ -341,3 +341,14 @@ body{background:#071d23}
  [data-tela=ajuda] .chao>.nota:first-child{padding:10px 12px}
  [data-tela=ajuda] .chao>.nota+section{margin-top:16px}
 }
+
+/* Dentro da página, sem cobrir o SOS nem deslocar o foco. */
+@media screen {
+  .nova-versao {grid-column:1/-1;padding:14px 16px;border-radius:18px;background:var(--papel2);color:var(--tinta);border:1px solid var(--borda);text-align:left}
+  .nova-versao p {font-weight:700;line-height:1.4;font-size:.96rem}
+  .nova-versao>div {display:flex;align-items:center;gap:4px 12px;flex-wrap:wrap;margin-top:10px}
+  .nova-versao .acao,.nova-versao .liga {width:auto;min-height:44px;margin:0;padding:8px 12px;font-size:.9rem}
+  .nova-versao .acao {background:var(--ouro);color:#102f2b}
+  .nova-versao .liga {color:inherit}
+  #verificar-versao+p:empty {display:none}
+}
