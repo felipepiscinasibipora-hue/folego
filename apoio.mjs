@@ -15,7 +15,7 @@ const desenhos = {
 const icone = k=>`<svg viewBox="0 0 24 24" aria-hidden="true" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">${desenhos[k]}</svg>`;
 const destinos = [
   ['folha','Ajuda na hora da vontade','Manter o app leve e disponível sem internet. Criar jogos e exercícios para os minutos em que a vontade aperta.'],
-  ['lupa','Cuidado com a ciência','Buscar especialistas independentes para revisar as atividades e estudar o que funciona para quem quer parar de fumar.'],
+  ['lupa','Cuidado com a ciência','Financiar uma revisão científica independente das práticas, das orientações de segurança e das evidências sobre parar de fumar.'],
   ['sol','Mais gente com acesso','Produzir materiais gratuitos e levar o Fôlego a quem ainda não conhece essa ajuda.']
 ];
 const livre = 'Você escolhe o valor no banco. Qualquer quantia é bem-vinda.';
@@ -74,7 +74,7 @@ export function apoioHTML() {
     <details class="apoio-manual"><summary>Sobre o Universo Muriqui</summary>
       <p>O Fôlego é um projeto para quem quer deixar o cigarro ou o vape. As contribuições voluntárias sustentam esse trabalho. Todo mundo tem acesso às mesmas atividades.</p>
       <p>Também estamos criando uma experiência gratuita para casais, voltada ao diálogo e ao cuidado mútuo.</p>
-      <p>O Fôlego não substitui tratamento profissional e ainda precisa de avaliação independente.</p><a class="liga" href="#/sobre">Fundamentos e privacidade</a>
+      <p>O Fôlego oferece apoio prático e gratuito e não substitui tratamento profissional. As contribuições vão ajudar a financiar a revisão independente. A eficácia do aplicativo ainda não foi demonstrada.</p><a class="liga" href="#/sobre">Fundamentos e privacidade</a>
     </details>
     <a class="liga centro" href="#/hoje">Voltar ao Fôlego</a>
   </section>`;

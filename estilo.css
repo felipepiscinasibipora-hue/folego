@@ -251,3 +251,37 @@ h1{font-size:1.75rem}.numero{font-size:3.6rem}
 .resumo-dias .uso{background:#f6c78b;color:#262012}
 .resumo-dias .mini{font-size:.9rem}
 #fg .dupla{align-items:end}
+
+/* Escala opcional do SOS e lembretes pessoais */
+.nota-vontade{width:100%;min-width:0;grid-column:1/-1}
+.nota-vontade .mini{font-size:.875rem;margin:0 0 6px}
+.notas-toque{display:grid;grid-template-columns:repeat(11,minmax(0,1fr));gap:clamp(1px,.7vw,5px)}
+.notas-toque button{min-width:0;min-height:44px;padding:0;border:1px solid var(--borda);border-radius:10px;background:var(--papel2);color:var(--tinta);font-size:clamp(.875rem,4vw,1rem);font-weight:750;cursor:pointer}
+.notas-toque button[aria-pressed=true],.notas-toque button:active{background:var(--bt);color:var(--btt);box-shadow:inset 0 0 0 2px var(--marca)}
+.notas-toque button:focus-visible{outline:3px solid var(--marca);outline-offset:1px;z-index:1}
+.fonte,.minha-forca{overflow-wrap:anywhere;border-radius:16px;background:var(--papel2);padding:16px}
+.fonte .minha-forca{padding:0}
+.minha-forca>*+*{margin-top:8px}
+.minha-forca [data-meu]{white-space:pre-wrap}
+.crise .minha-forca{color:var(--luz);max-width:32em;max-height:38svh;overflow:auto;touch-action:pan-y}
+.crise .controles:has([data-faz="crise:forca"]){gap:8px}
+.crise .controles:has([data-faz="crise:forca"]) .liga{min-width:0;line-height:1.2}
+#ff :is(input,textarea)::placeholder{color:var(--tinta2);opacity:1}
+@media(max-height:720px) and (orientation:portrait){
+  .cheia.crise{gap:8px;padding-bottom:calc(6px + var(--baixo))}
+  .crise .fala{min-height:1.2em}
+  .crise>.pe{gap:4px;min-height:0}
+  .crise .liga{min-height:44px}
+  .crise .ar{width:min(52vw,24svh)}
+  .crise .galhos.tres{width:min(65vw,30svh)}
+  .crise .mini{font-size:.875rem}
+  .crise .controles{gap:6px}
+}
+@media(orientation:landscape) and (max-height:520px){
+  .crise>.pe{gap:4px}
+  .crise .liga{min-height:40px}
+  .crise .mini{font-size:.875rem}
+  .crise .minha-forca{max-width:45vw;max-height:70svh}
+}
+@media(max-width:360px){.crise .controles .liga{font-size:.875rem}.notas-toque{gap:1px}}
+@media(max-width:314px){.notas-toque{grid-template-columns:repeat(6,minmax(0,1fr))}}

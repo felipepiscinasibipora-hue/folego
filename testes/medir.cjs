@@ -17,7 +17,7 @@ p.on("pageerror",e=>console.log(e.message)); p.setDefaultTimeout(5000)
 await p.addInitScript(()=>{window.__teste=1;window.__parada=true});
 await p.goto(url+"#/inicio");await p.evaluate(require('axe-core').source);
 async function medir(r){
-await p.waitForTimeout(330);await p.screenshot({path:path.join(pasta,id+'-'+r+'.png'),fullPage:!['sos','inicio'].includes(r)});
+await p.waitForTimeout(330);await p.screenshot({path:path.join(pasta,id+'-'+r.replaceAll('/','-')+'.png'),fullPage:!['sos','inicio'].includes(r)});
 if(r==='progresso'){
   await p.evaluate(()=>window.scrollTo(0,document.querySelector('.chao').offsetTop-65));
   await p.waitForTimeout(350);
@@ -37,7 +37,7 @@ return Math.round(performance.now()-ini)}))
 if(!i)await medir("sos")
 }
 console.log(tempos);
-await p.evaluate(async()=>{const E=await import('./estado.mjs'),d=n=>E.somar(E.dia(),n);E.trocar({v:1,inicio:d(-8),data:d(-7),visto:d(0),cuidado:true,cig:20,preco:10})})
-for(let r of ['hoje','progresso','cuidados','jogos','apoiar',...(id==='antes'?[]:['quais','preferencias'])]){await p.goto(url+'#/'+r);await medir(r)}
+await p.evaluate(async()=>{const E=await import('./estado.mjs'),d=n=>E.somar(E.dia(),n);E.trocar({v:1,inicio:d(-8),data:d(-7),visto:d(0),cuidado:true,cig:20,preco:10,forcas:[{motivo:'Família',objeto:'Pulseira',se:'terminar o café',entao:'vou pegar água'}]})})
+for(let r of ['hoje','progresso','cuidados','jogos','apoiar',...(id==='antes'?[]:['quais','preferencias','motivos','fonte','ensaio/0'])]){await p.goto(url+'#/'+r);await medir(r)}
 }finally{await browser.close();s.close()}
 });

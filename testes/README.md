@@ -33,3 +33,19 @@ node testes/medir.cjs depois
 - `fluxos.cjs` percorre entrada, plano para hoje, retorno, correções, perfis, exclusão, restrições e SOS offline. WebKit no Windows não substitui Safari em iPhone.
 - `medir.cjs` produz capturas e amostras do tempo da ação programática até a saída da chegada e o próximo quadro. Usa movimento reduzido, sem instalação e com exceção local de CSP para instrumentar axe. Os outros ensaios usam a política normal do site. A auditoria percorre regras WCAG 2.0/2.1 A e AA selecionadas por tags. Violações automáticas ou sua ausência não medem compreensão.
 - Para inspecionar a prévia em qualquer clone, sirva uma pasta contendo apenas os arquivos públicos de raiz e `fontes` em localhost, com MIME JavaScript para `.mjs`. Neste ambiente há um servidor local documentado no [relatório](../docs/RELATORIO-INTEGRIDADE.md). Não exponha a pasta `.git`. Antes de uma futura entrega, gerar uma versão de cache diferente sempre que mudar o pacote ou o worker e repetir a atualização a partir da produção real.
+
+### Verificações desta entrega
+
+- `conclusao.mjs` compara perfis, dias, preços, exclusões antigas, preferências, notas iniciais, índice de áudio, duração dos FLAC e o [roteiro complementar](../docs/NARRACOES-COMPLEMENTARES.md). O [manifesto](rajada.json) traz os limites dos cortes no WAV original em milissegundos. O fim é exclusivo. Cada SHA-256 de PCM corresponde a amostras sem cabeçalho, mono, 24 kHz, 16 bits com sinal em ordem little-endian. A gravação bruta permanece com seu proprietário.
+- `fluxos.cjs` também verifica as fontes de força, a ativação explícita de lembrete, o ensaio, as notas zero e dez, a edição de dias com uso combinado, o modo sem registro e a recuperação sem sobrescrita.
+- A jornada já decodifica os 15 arquivos offline. Para observar o início dos trechos via Web Audio durante os três minutos, execute também os comandos abaixo após preparar o ambiente anterior. Cada passagem usa uma sessão isolada. O teste mede a diferença em relação ao primeiro trecho e confere a ordem, o texto e a duração. Não mede a latência acústica do aparelho.
+
+```powershell
+$env:RAJADA = '1'
+foreach ($toque in '0','1') {
+  $env:TOQUE = $toque
+  node testes/jornada.cjs
+  if ($LASTEXITCODE -ne 0) {throw 'Falha na Rajada'}
+}
+Remove-Item Env:RAJADA, Env:TOQUE
+```

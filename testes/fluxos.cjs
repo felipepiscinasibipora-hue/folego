@@ -64,6 +64,21 @@ const server=http.createServer((req,res)=>{
     await p.selectOption('#produto','vape');
     await clique('[data-faz="marcou:1"]');
     assert.equal((await dados()).marcas.at(-1).produto,'vape');
+    await rota('mapa');
+    await clique('[data-faz^="desmarcar:"]');
+    await p.reload();
+    assert.equal((await dados()).marcas.length,0);
+    assert.ok(await p.evaluate(async()=>{const E=await import('./estado.mjs');return E.guardou&&!E.usou(E.dia())}));
+    for(const valor of ['vape','cigarro+vape','fumei','']){
+      await rota('quais');
+      await p.locator('#fv select').nth(1).selectOption(valor);
+      await clique('#fv button');
+      await p.reload();
+      const ontem=await p.evaluate(async()=>{const E=await import('./estado.mjs');return E.somar(E.dia(),-1)});
+      const x=await dados();
+      assert.equal(x.produtos[ontem],valor==='fumei'?'ambos':valor||undefined);
+      assert.equal(x.dias[ontem],valor?'fumei':undefined);
+    }
     await rota('preferencias');
     await p.selectOption('#pref select','respirar');
     for(const k of ['sentado','aprender']) await p.locator('#pref input[name='+k+']').evaluate(el=>el.click());
@@ -101,6 +116,52 @@ const server=http.createServer((req,res)=>{
     await p.locator('#arquivo').setInputFiles(file);
     await p.waitForURL('**/#/hoje');
     assert.equal((await dados()).ondas.length,1);
+    await rota('motivos');
+    await clique('[href="#/fonte"]');
+    const frase='Meu cigarro <b>texto</b> & minha escolha';
+    for(const [k,x] of Object.entries({frase,motivo:'Família',objeto:'Pulseira',se:'eu tomar café'}))await p.fill('#ff [name='+k+']',x);
+    await clique('#ff button');
+    assert.equal((await dados()).forcas.length,0);
+    await p.fill('#ff [name=entao]','vou beber água');
+    await clique('#ff button');
+    assert.equal((await dados()).mostrarForca,false);
+    await clique('[href="#/ensaio/0"]');
+    assert.ok((await p.locator('.minha-forca').innerText()).includes(frase));
+    await clique('.chao .acao');
+    await acao('usarFonte:0');
+    await p.reload();
+    await rota('hoje');
+    await acao('nivel:abrir-0');
+    await p.waitForSelector('.passo-respirar');
+    await crise('forca');
+    assert.ok((await p.locator('.minha-forca').innerText()).includes(frase));
+    assert.equal(await p.locator('.minha-forca b').count(),0);
+    await crise('baixou');
+    await acao('nivel:fim-10');
+    const fim=async()=>(await dados()).ondas.at(-1);
+    let ult=await fim();
+    assert.ok(ult.durante && ult.apos && ult.a===0 && ult.d===10 && ult.mista && !ult.relato && !ult.adiado);
+    await acao('nivel:fim-10');
+    assert.equal((await fim()).d,null);
+    await rota('motivos');
+    await acao('usarFonte:0');
+    await rota('socorro');
+    assert.equal(await p.locator('[data-faz="crise:forca"]').count(),0);
+    await acao('nivel:inicio-9');
+    await crise('baixou');
+    assert.equal((await fim()).a,9);
+    assert.equal((await fim()).d,null);
+    await rota('preferencias');
+    await p.locator('#pref input[name=registrar]').evaluate(el=>el.click());
+    await clique('#pref button');
+    const quantos=(await dados()).ondas.length;
+    await rota('hoje');await acao('nivel:abrir-7');await crise('baixou');await acao('nivel:fim-5');
+    assert.equal((await dados()).ondas.length,quantos);
+    assert.equal(await p.evaluate(()=>sessionStorage.getItem('folego.v')),null);
+    await rota('motivos');
+    await acao('excluirFonte:0');
+    assert.deepEqual((await dados()).forcas,[]);
+    console.log('OK lembrete, plano, ensaio, privacidade, intensidade zero, omissão e correção');
     const q=await ctx.newPage();await q.goto(url+'#/progresso');await q.waitForSelector('.dado');
     await rota('mais');await clique('[data-faz=apagarTudo]');
     await q.waitForURL('**/#/inicio',{timeout:5000});await q.close();
@@ -119,10 +180,17 @@ const server=http.createServer((req,res)=>{
     await ctx.setOffline(true);
     await rota('socorro');await p.reload();await p.waitForSelector('.crise');
     await p.setViewportSize({width:320,height:568});
-    for(const r of ['preferencias','progresso','tratamento','ajuda','quais','socorro']){
+    for(const r of ['preferencias','progresso','tratamento','ajuda','quais','socorro','motivos','fonte','hoje']){
       await rota(r);
       assert.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),r);
     }
+    const bruto='{"v":1,"interrompido":';
+    await p.evaluate(x=>localStorage.setItem('folego.1',x),bruto);
+    await p.reload();
+    await rota('mais');
+    const [original]=await Promise.all([p.waitForEvent('download'),acao('original')]);
+    assert.equal(fs.readFileSync(await original.path(),'utf8'),bruto);
+    assert.equal(await p.evaluate(()=>localStorage.getItem('folego.1')),bruto);
     assert.deepEqual(errors,[]);
     console.log('OK perfil vape, clozapina, restrição de esforço, sessão inválida, SOS offline e largura de 320 px');
   } finally {await browser.close()}

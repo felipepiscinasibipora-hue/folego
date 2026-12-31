@@ -21,21 +21,31 @@ export const MOMENTOS = {
 };
 
 export const FALAS_RAJADA = [
-  [0, 'Deslize o dedo em qualquer lugar. A folha vai com você.'],
+  [0, 'Deslize o dedo pela tela. A folha acompanha você.'],
   [9, 'Leve a folha até as luzes. Não tem como errar.'],
-  [18, 'O vento está chegando.'],
-  [26, 'Onde a vontade aparece no corpo? Boca, garganta, mãos?'],
-  [38, 'Ela cresce. Você não precisa empurrar nem obedecer.'],
-  [50, 'Se quiser, respire com a folha: sobe, puxe o ar. Desce, solte.'],
-  [64, 'Está forte. Solte os ombros.'],
-  [74, 'Solte o ar devagar.'],
-  [88, 'Este é o alto do vento. Continue com a folha.'],
-  [102, 'Repare se alguma coisa mudou, mesmo pouco.'],
-  [118, 'Você não precisa decidir nada agora.'],
-  [130, 'O vento está baixando. A vontade pode baixar junto.'],
-  [144, 'Ou demorar mais um pouco. As duas coisas são normais.'],
-  [162, 'Você ficou aqui com a vontade, sem obedecer.'],
+  [18, 'Continue acompanhando a folha. Sem pressa.'],
+  [26, 'Perceba como você se sente agora. Sem precisar mudar nada.'],
+  [38, 'O que você sente não precisa decidir o que você faz.'],
+  [50, 'Respire naturalmente. Continue acompanhando a folha.'],
+  [64, 'Se estiver confortável, relaxe os ombros.'],
+  [74, 'Solte o ar devagar. Sem forçar.'],
+  [88, 'O vento muda. Continue no seu ritmo.'],
+  [102, 'Perceba como você se sente agora.'],
+  [118, 'Você não precisa decidir nada neste momento.'],
+  [130, 'O vento está ficando mais tranquilo.'],
+  [144, 'Cada sensação tem seu próprio tempo.'],
+  [162, 'Você dedicou este momento a cuidar de si.'],
 ];
+export const RAJADA_MOUSE = 'A folha acompanha você.';
+// O treino curto usa o começo do roteiro, sem acelerar a voz.
+// No modo estático, evitamos instruções que dependem de ver a folha em movimento.
+export function roteiroRajada(dura, estatica = false, mouse = false) {
+  const falas = FALAS_RAJADA.filter(([t]) => (dura === 180 || t <= 45) &&
+    !(estatica && [9,18,50].includes(t)));
+  if (estatica) falas[0] = [0, 'Acompanhe com calma. Aqui a mata fica parada e as frases conduzem.'];
+  else if (mouse) falas[0] = [0, RAJADA_MOUSE];
+  return falas;
+}
 
 export const PRATICAS = {
   rajada: { nome: 'Atravessar a rajada', tempo: '3 minutos', texto: 'Leve uma folha pelo vento com o dedo. Ele sobe, chega no alto e desce, como a vontade.' },
@@ -60,16 +70,16 @@ export const PENSAMENTOS = [
   ['Preciso fumar para me acalmar', 'Parte dessa calma pode ser só o fim da falta de nicotina. É uma hipótese: observe se acontece com você.', 'Estou com um problema. Fumando, eu teria o problema e o cigarro.'],
   ['Eu mereço um', 'Você merece um descanso, sim. Qual seria bom de verdade agora?', 'Mereço uma pausa. A pausa não precisa de cigarro.'],
   ['Já estraguei tudo', 'Um cigarro não apaga o que você já fez. A próxima escolha ainda é sua.', 'Posso retomar agora, sem esperar segunda-feira.'],
-  ['Nunca consegui parar', 'Muita gente tenta várias vezes antes de parar. As tentativas mostram onde o caminho aperta. Desta vez, o tratamento gratuito pode ir junto.', 'Agora eu sei coisas que antes não sabia.'],
+  ['Nunca consegui parar', 'Muita gente tenta várias vezes antes de parar. As tentativas mostram onde o caminho aperta. Desta vez, o tratamento gratuito pode ir junto.', 'Posso pensar no que aprendi e pedir apoio.'],
   ['Vou engordar', 'Pode acontecer, e varia de pessoa para pessoa. Dá para cuidar disso com calma, com ajuda da UBS.', 'Uma coisa de cada vez. Primeiro, o cigarro.'],
 ];
 
 export const EMOCOES = [
-  ['raiva', 'A raiva aponta um limite. Ela não precisa ser resolvida agora.', 'Afaste-se por alguns minutos antes de responder a alguém.'],
-  ['ansiedade', 'O corpo se preparou para um perigo, mesmo que ele não esteja aqui.', 'Sinta os pés no chão. Diga em voz baixa três coisas que você está vendo.'],
-  ['tristeza', 'A tristeza pede companhia, não pressa.', 'Mande uma mensagem simples para alguém: “Hoje está difícil. Pode falar?”'],
-  ['tédio', 'O tédio quer novidade. O cigarro só repete.', 'Escolha uma coisa de cinco minutos e comece pela parte mais fácil.'],
-  ['cansaço', 'O cansaço pode se confundir com vontade de fumar.', 'Sente, feche os olhos por um minuto, beba água.'],
+  ['raiva', 'Se quiser, reconheça a raiva antes de escolher o que fazer.', 'Afaste-se por alguns minutos antes de responder a alguém.'],
+  ['ansiedade', 'Perceba o que está à sua volta.', 'Sinta os pés no chão. Diga em voz baixa três coisas que você está vendo.'],
+  ['tristeza', 'Gostaria de conversar com alguém?', 'Mande uma mensagem simples para alguém: “Hoje está difícil. Pode falar?”'],
+  ['tédio', 'Que atividade breve faria sentido agora?', 'Escolha uma coisa de cinco minutos e comece pela parte mais fácil.'],
+  ['cansaço', 'O cansaço pode se confundir com vontade de fumar.', 'Se puder, faça uma pausa em um lugar seguro.'],
   ['solidão', 'Sentir falta de gente é humano.', 'Vá para perto de pessoas ou ligue para alguém, nem que seja por dois minutos.'],
 ];
 
@@ -129,7 +139,9 @@ export const PASSOS_TRAVESSIA = [
 /** Quem usa só vape lê estas palavras no lugar das do cigarro. Vale a primeira que casar. */
 const VAPE = [['cigarro, isqueiro e cinzeiro', 'vape, refil e carregador'], ['no lugar do maço', 'no lugar do vape'], ['Apague e jogue o resto fora', 'Largue e tire o vape de perto'], ['Apague, jogue o resto fora', 'Largue, tire o vape de perto'], ['apagar, jogar o resto fora', 'largar, tirar o vape de perto'], ['cada cigarro', 'cada uso'], ['seus cigarros', 'seus usos'], ['os cigarros', 'os usos'], ['Um cigarro', 'Um uso'], ['um cigarro', 'um uso'], ['Primeiro cigarro', 'Primeiro uso'], ['próximo cigarro', 'próximo uso'], ['este cigarro', 'este uso'], ['cigarros', 'usos'], ['cigarro', 'vape'], ['quem fuma', 'quem usa'], ['fumarem', 'usarem'], ['fumar', 'usar'], ['Fumar', 'Usar'], ['fumando', 'usando'], ['Fumando', 'Usando'], ['fumei', 'usei'], ['Fumei', 'Usei'], ['fumou', 'usou'], ['fumam', 'usam'], ['Fumo ', 'Uso '], ['fuma', 'usa']];
 const RV = new RegExp(VAPE.map(x => x[0]).join('|') + '(?!ç)', 'g'), MV = Object.fromEntries(VAPE);
-export const paraVape = s => s.replace(/fumaça/g, '\u0001').replace(RV, x => MV[x]).replace(/\u0001/g, 'fumaça');
+export const paraVape = s => s === PENSAMENTOS[0][1]
+  ? 'Um uso pode levar a outro. Posso fazer uma pausa antes de decidir.'
+  : s.replace(/fumaça/g, '\u0001').replace(RV, x => MV[x]).replace(/\u0001/g, 'fumaça');
 
 /** O 136 é a ouvidoria do SUS e tem horário. De madrugada, mandar ligar para lá deixaria a pessoa sozinha. Fonte: gov.br/saude, OuvSUS. */
 export const HORAS_136 = 'O 136 atende de segunda a sexta, das 8h às 20h, e no sábado, das 8h às 18h, no horário de Brasília.';

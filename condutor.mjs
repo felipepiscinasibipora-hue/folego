@@ -24,13 +24,22 @@ export function sugestao(f, agora = Date.now()) {
     !o.tr && !o.mista && o.t <= agora && o.t > Math.max(f.desde ?? 0, agora - 90 * 864e5)
     && ['aliviou','igual','piorou'].includes(o.relato) && candidatas.includes(o.p)
   ).slice(-30) : [];
-  const faixa = recentes.filter(o => periodo(o.t) === periodo(agora));
   const lista = candidatas.map(k => {
-    const local = faixa.filter(o => o.p === k), horario = local.length >= 3;
-    const l = horario ? local : recentes.filter(o => o.p === k);
+    const geral = recentes.filter(o => o.p === k);
+    const gatilho = o => f.gatilho && o.gatilho === f.gatilho;
+    const proximaNota = o => Number.isFinite(f.intensidade) && Number.isFinite(o.a) &&
+      o.durante && Math.abs(o.a - f.intensidade) <= 2;
+    const grupos = [
+      ['situação e intensidade parecidas', geral.filter(o => gatilho(o) && proximaNota(o))],
+      ['mesma situação', geral.filter(gatilho)],
+      ['intensidade parecida', geral.filter(proximaNota)],
+      ['mesmo período do dia', geral.filter(o => periodo(o.t) === periodo(agora))]
+    ];
+    const [recorte,l] = grupos.find(([,grupo]) => grupo.length >= 3) ?? ['',geral];
+    const horario = recorte === 'mesmo período do dia';
     const n = l.length, ok = l.filter(o => o.relato === 'aliviou').length;
     const evitar = recentes.filter(o => o.p === k).at(-1)?.relato === 'piorou' || n >= 3 && ok * 2 <= n;
-    return { k, n, ok, horario, evitar, valor: (ok + 1) / (n + 2), motivo: 'relatos' };
+    return { k, n, ok, horario, recorte, evitar, valor: (ok + 1) / (n + 2), motivo: 'relatos' };
   });
   const melhor = lista.filter(x => !x.evitar && x.n >= 3 && x.valor > .5)
     .sort((a,b) => b.valor - a.valor)[0];
@@ -43,11 +52,19 @@ export function sugestao(f, agora = Date.now()) {
 function abrir(v, f) { return ir(v, sugestao(f).k); }
 function ir(v, no) { if (DURA[no] != null && no !== v.no) v.feitas.push(no); v.no = no; return v; }
 /** A primeira que ainda não foi usada; depois, a que foi usada há mais tempo. */
-export function proxima(v, f) { const l = CALMAS.filter(pode(f)); return l.find(k => !v.feitas.includes(k)) ?? [...l].sort((a, b) => v.feitas.lastIndexOf(a) - v.feitas.lastIndexOf(b))[0]; }
+export function proxima(v, f) {
+  const l = CALMAS.filter(pode(f));
+  if (f.aprender && (f.gatilho || f.intensidade != null)) {
+    const s = sugestao({ ...f, fixa:null, historico:f.historico?.filter(o => !v.feitas.includes(o.p)) });
+    if (s.motivo === 'relatos' && !v.feitas.includes(s.k)) return s.k;
+  }
+  return l.find(k => !v.feitas.includes(k)) ?? [...l].sort((a,b) => v.feitas.lastIndexOf(a) - v.feitas.lastIndexOf(b))[0];
+}
 
 /** Recebe a resposta da pessoa e leva ao próximo passo. Devolve o que o app precisa guardar, se houver. */
 export function responder(v, r, f) {
   const convida = () => f.podeAndar && !v.andei && (v.andei = true), segue = () => { if (v.fortes >= 3) return ir(v, 'gente'); if (!v.longe && (v.piorou || v.fortes >= 2)) { v.longe = true; return ir(v, 'longe'); } ir(v, convida() ? 'entra' : proxima(v, f)); };
+  if (r === 'forca' && f.motivo && Object.hasOwn(DURA,v.no)) { ir(v,'motivo'); return {}; }
   if (r === 'mal') { v.sentiu = false; ir(v, 'mal'); return {}; }
   if (r === 'dirigindo') { ir(v, 'volante'); return {}; }
   if (r === 'baixou') { ir(v, 'fim'); return { fim: 'baixou' }; }
@@ -84,10 +101,10 @@ export function mostrar(v, f) {
     andar: { botoes: [['baixou', 'Dá para seguir'], ['outra', 'Outra coisa']] },
     rajada: { botoes: [['baixou', 'Dá para seguir'], ['outra', 'Outra coisa']] },
     segurar: { fala: 'Feche a mão de leve, sem prender o ar.', botoes: [['baixou', 'Dá para seguir'], ['outra', 'Outra coisa']] },
-    onda: { fala: 'Afaste o cigarro. Toque onde sente a vontade.', botoes: [['baixou', 'Dá para seguir'], ['outra', 'Outra coisa']] },
+    onda: { fala: 'Se quiser, toque onde percebe a vontade.', botoes: [['baixou', 'Dá para seguir'], ['outra', 'Outra coisa']] },
     agua: { fala: 'Pegue um copo de água.', botoes: [['baixou', 'Dá para seguir'], ['outra', 'Outra coisa']] },
-    longe: { fala: 'O que você fuma está perto? Deixe longe de você.', botoes: [['feito', 'Deixei longe'], ['nao', 'Não está aqui']] },
-    motivo: { fala: 'Leia em voz alta o que importa para você.', botoes: [['li', 'Já li']] },
+    longe: { fala: 'Se puder, deixe o produto longe de você.', botoes: [['feito', 'Deixei longe'], ['nao', 'Não está aqui']] },
+    motivo: { fala: 'Lembre do que importa para você.', botoes: [['li', 'Outra prática'], ['baixou', 'Dá para seguir']] },
     galhos: { fala: 'Toque nas peças e ligue os galhos.', botoes: [['baixou', 'Dá para seguir'], ['outra', 'Outra coisa']] },
     respirar: { fala: 'Puxe o ar.', botoes: [['baixou', 'Dá para seguir'], ['outra', 'Outra coisa']] },
     pergunta: { fala: 'E a vontade?', botoes: [['baixou', 'Dá para seguir'], ['igual', 'Igual'], ['piorou', 'Aumentou']] },
@@ -101,7 +118,7 @@ export function mostrar(v, f) {
 
 /** O que se ouve durante cada exercício novo. */
 export const APERTO = { firme: 'De leve. Respire normalmente.', solte: 'Agora, solte tudo.', sinta: 'Sinta a mão descansar.', denovo: 'De novo. Feche a mão.' };
-export const ONDA = [[0, 'Suba ou desça o dedo junto com a vontade.'], [13, 'Só observe. Não precisa brigar com ela.'], [32, 'Ela muda. Você continua aqui.']];
+export const ONDA = [[0, 'Suba ou desça o dedo junto com a vontade.'], [13, 'Só observe. Não precisa brigar com ela.'], [32, 'Perceba como você se sente agora.']];
 export const GOLE = ['Beba um gole, bem devagar.', 'Mais um gole, sem pressa.'];
 
 const COISAS = ['três coisas verdes', 'uma coisa redonda', 'uma coisa azul', 'duas coisas de madeira', 'uma letra A', 'uma coisa mais velha que você', 'algo com cheiro bom', 'uma coisa feita de vidro', 'três coisas com quatro cantos', 'uma sombra', 'uma coisa amarela', 'algo que veio da natureza', 'uma coisa menor que o seu dedo', 'dois números', 'uma coisa macia', 'algo que alguém fez à mão', 'uma coisa vermelha', 'uma textura áspera', 'três tons de branco', 'uma coisa que brilha', 'algo que você nunca tinha reparado', 'uma linha torta', 'uma coisa listrada', 'algo bem pesado'];

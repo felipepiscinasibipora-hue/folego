@@ -1,4 +1,4 @@
-// Vento gerado no próprio aparelho. Voz: as frases do app já vêm gravadas (voz criada por computador) e ficam guardadas para tocar sem internet.
+// Vento gerado no próprio aparelho. Voz: as frases do app já vêm gravadas e ficam guardadas para tocar sem internet.
 // A voz do celular é só a reserva enquanto o áudio não chegou. Nada do que a pessoa escreveu é falado.
 import { ARQUIVO, TAMANHO, ONDE } from './vozes.mjs';
 let pedido = 0, ctx, baixa, ganho, corpo, chiado, filtro, agudo;
@@ -60,9 +60,16 @@ export const voz = { ligada: false, ocupada: false,
       ctx ??= montar(); if (naHora) sessao('playback');
       if (ctx.state !== 'running') { const r = ctx.resume(); await Promise.race([r, espera(400)]); if (n !== vez) return; if (ctx.state !== 'running') { this.ocupada = false; pendente = { l: [t, ...segue], em: performance.now() }; r.then(() => this.atrasada()).catch(() => { }); return; } }
       const a = await (this.daqui() ? Promise.race([trecho(k), espera(paciencia)]) : trecho(k)); if (!a) paciencia = 120; if (n !== vez) return;
-      if (a) { const f = ctx.createBufferSource(), g = ctx.createGain(); f.buffer = a; f.connect(g).connect(ctx.destination); f.onended = () => { if (fonte?.f !== f) return; fonte = null; if (segue.length) return this.falar(...segue); this.ocupada = false; abaixar(false); dormir(); }; fonte = { f, g }; this.disse = k; abaixar(true); f.start(); return; }
+      if (a) { const f = ctx.createBufferSource(), g = ctx.createGain(); f.buffer = a;
+        // A gravação começa no primeiro fonema. Suavize só a borda de reprodução.
+        g.gain.setValueAtTime(0, ctx.currentTime);
+        g.gain.linearRampToValueAtTime(1, ctx.currentTime + .002);
+        f.connect(g).connect(ctx.destination); f.onended = () => { if (fonte?.f !== f) return; fonte = null; if (segue.length) return this.falar(...segue); this.ocupada = false; abaixar(false); dormir(); }; fonte = { f, g }; this.disse = k; abaixar(true); f.start(); return; }
     } catch { if (n !== vez) return; }
-    this.ocupada = false; dormir(); const v = this.daqui(); if (!v) return; const u = fala([t, ...segue].join(' ').replace(/[“”]/g, '')); u.lang = v.lang; u.voice = v; u.rate = .92; speechSynthesis.speak(u);
+    this.ocupada = false; dormir(); const v = this.daqui();
+    // Se uma frase não tiver voz disponível, preserve a próxima gravação da sequência.
+    if (!v) return segue.length ? this.falar(...segue) : undefined;
+    const u = fala([t, ...segue].join(' ').replace(/[“”]/g, '')); u.lang = v.lang; u.voice = v; u.rate = .92; speechSynthesis.speak(u);
   },
   calar() {
     vez++; pendente = null; this.ocupada = false; if (fonte) { const { f, g } = fonte; fonte = null; g.gain.setTargetAtTime(0, ctx.currentTime, .03); f.stop(ctx.currentTime + .15); abaixar(false); }

@@ -65,24 +65,46 @@ function sessao(chave) {
     }
     if (x.volta && (typeof x.volta !== 'string' || !/^[a-z0-9/]+$/.test(x.volta))) return null;
     if (x.traco && (!Array.isArray(x.traco) || x.traco.length !== 60 || !x.traco.every(Number.isFinite))) return null;
-    if (x.fim) return e.ondas.some(o=>o.t === x.t) ? {fim:true,t:x.t,traco:x.traco} : null;
+    if (x.fim) return e.ondas.some(o=>o.t === x.t) ? {fim:true,t:x.t,traco:x.traco,a:e.ondas.find(o=>o.t===x.t).a} : null;
     if (!x.crise || x.avulsa || typeof x.no !== 'string' ||
         !Array.isArray(x.feitas) || !x.feitas.every(k=>Object.hasOwn(K.DURA,k)) ||
         !Number.isFinite(x.t) || !Number.isInteger(x.trocas) || !Number.isInteger(x.fortes) ||
         !Object.hasOwn({entra:1,acucar:1,checar:1,longe:1,volante:1,motivo:1,gente:1,mal:1,pergunta:1,...K.DURA},x.no)) return null;
-    return {crise:true, no:x.no, t:x.t, feitas:x.feitas, trocas:x.trocas, fortes:x.fortes, ini:x.t, traco:x.traco};
+    return {crise:true, no:x.no, t:x.t, feitas:x.feitas, trocas:x.trocas, fortes:x.fortes, ini:Number.isFinite(x.ini) ? x.ini : x.t, traco:x.traco,
+      a:Number.isInteger(x.a) && x.a >= 0 && x.a <= 10 ? x.a : null,
+      lembrou:x.lembrou===true, passos:E.limpar({v:1,ondas:[x]})?.ondas[0]?.passos ?? [],
+      gatilho:Object.hasOwn(T.MOMENTOS,x.gatilho) ? x.gatilho : null};
   } catch { return null; }
 }
 let v = sessao('v'); // a travessia em curso, guardada só até fechar a aba
-const lembrarV = () => { try { v ? sessionStorage.setItem(E.SESSAO + '.v', JSON.stringify(v)) : sessionStorage.removeItem(E.SESSAO + '.v'); enc ? sessionStorage.setItem(E.SESSAO + '.p', JSON.stringify(enc)) : sessionStorage.removeItem(E.SESSAO + '.p'); } catch { /* sem sessão */ } };
+const lembrarV = () => { try { v && (e.registrar || !(v.crise || v.fim)) ? sessionStorage.setItem(E.SESSAO + '.v', JSON.stringify(v)) : sessionStorage.removeItem(E.SESSAO + '.v'); enc ? sessionStorage.setItem(E.SESSAO + '.p', JSON.stringify(enc)) : sessionStorage.removeItem(E.SESSAO + '.p'); } catch { /* sem sessão */ } };
 /** Quem tem problema no coração não recebe esforço por nenhum caminho: sugestão, lista, mochila ou endereço direto. */
 const podeAndar = () => !e.sentado && !e.situacoes.includes('coracao') && e.anda !== false;
 const comoSom = () => h`<button class="liga" data-faz="som" aria-pressed="${e.som}">${e.som ? 'Desligar som' : 'Ligar som do vento'}</button>${voz.existe() ? h`<button class="liga" data-faz="voz" aria-pressed="${e.voz}">${e.voz ? 'Desligar voz' : 'Ouvir as frases'}</button>` : ''}`;
 // ---------- a hora da vontade: uma tela só, que troca a frase e os botões. Quem decide o próximo passo é o condutor.
-const contexto = () => {
+// Só o botão que a pessoa toca fornece uma nota. Zero é uma resposta válida.
+function escala(fase, texto, nota = null) {
+  return h`<div class="nota-vontade" role="group" aria-label="${texto}">
+    <p class="mini">${texto}</p>
+    <div class="notas-toque">${Array.from({length:11},(_,n) =>
+      h`<button type="button" data-faz="nivel:${fase}-${n}" aria-label="${n} de 10${n === 0 ? ', nenhuma vontade' : n === 10 ? ', vontade máxima' : ''}" aria-pressed="${nota === n}">${n}</button>`)}</div>
+  </div>`;
+}
+let entrada = null;
+function abrirSOS(a, gatilho) {
+  if (e.som) som.ligar();
+  entrada = { a, gatilho };
+  ir('socorro');
+}
+function pressionarNota(botao, nota) {
+  if (!botao) return;
+  for (const el of $$('button',botao.closest('.notas-toque'))) el.setAttribute('aria-pressed',String(nota !== null && +el.textContent === nota));
+}
+const contexto = (dados = v) => {
   const hora = new Date().getHours(), historico = episodios();
   return {
-    podeAndar: podeAndar(), semForca: !podeAndar(), motivo: e.razao || e.razoes[0] || null,
+    podeAndar: podeAndar(), semForca: !podeAndar(), motivo: fonteAtiva() || e.razao || e.razoes[0] || null,
+    intensidade:dados?.a, gatilho:dados?.gatilho,
     insulina: e.remedios.includes('insulina'), noite: hora >= 22 || hora < 6,
     semVoo: parado || !temCena, vezes: historico.length, historico,
     fixa: e.fixa, aprender: e.aprender, desde: e.desde
@@ -98,9 +120,11 @@ function maos(s, puxou) {
 }
 telas.socorro = () => {
   const recente = v?.crise && !v.avulsa && Date.now() >= v.t && Date.now() - v.t < 12e4;
-  if (!recente || ['andar','segurar','dor','corpo'].includes(v.no) ||
+  if (entrada || !recente || ['andar','segurar','dor','corpo'].includes(v.no) ||
       e.remedios.includes('insulina') && !['mal','volante'].includes(v.no)) {
-    v = { ...K.comecar(contexto()), ini: Date.now() };
+    const dados = entrada ?? {};
+    entrada = null;
+    v = { ...K.comecar(contexto(dados)), ...dados, ini: Date.now() };
   }
   return moldura();
 };
@@ -108,6 +132,7 @@ let parar = null, trocou = 0, vaga = null; // vaga: a linha que a pessoa desenho
 const moldura = () => { queueMicrotask(() => { if (!$('.crise')) return; acordado(); aoSair(() => { parar?.(); parar = null; cena.largarTrilha(); }); maos($('.crise')); passo(true); }); return h`<section class="cheia crise"><div class="dizer"><h1 class="fala" tabindex="-1" aria-live="${e.voz ? 'off' : 'polite'}">${pal(K.mostrar(v, contexto()).fala ?? K.falas(v.no, contexto())[0]?.[1] ?? '')}</h1></div><div class="meio"></div><div class="pe"></div></section>`; };
 function responde(r) {
   if (!v?.crise) return ir('socorro'); if (!$('.crise')) return; if (v.no === 'rajada') guardarTraco();
+  if (r === 'forca' || v.no === 'motivo') v.lembrou = true;
   const anterior = v.no, x = K.responder(v, r, contexto());
   if (!v.avulsa && Object.hasOwn(K.DURA, anterior)) {
     const fim = r === 'acabou' ? 'concluiu' : r === 'outra' ? 'trocou' : x.fim ? 'saiu' : 'interrompeu';
@@ -115,7 +140,8 @@ function responde(r) {
   }
   if ('esforco' in x) salvar({ anda: x.esforco, andaEm: dia() });
   if (v.avulsa && (x.fim || v.no === 'pergunta')) return terminar();
-  if (x.fim) { const t = Date.now(); if (e.registrar) salvar({ ondas: [...e.ondas, { t, passos: v.passos ?? [], mista: v.feitas.length !== 1, relato: null, a: null, d: null, m: null, p: v.feitas.at(-1) ?? null, l: v.traco ?? null }] }); v = { fim: true, t, traco: v.traco, guiou: v.guiou }; return location.replace('#/passou'); }
+  if (x.fim) { const t = Date.now(); if (e.registrar) salvar({ ondas: [...e.ondas, { t, passos: v.passos ?? [], mista: v.feitas.length !== 1 || !!v.lembrou, relato: null,
+      a: v.a ?? null, durante: v.a != null, d: null, gatilho: v.gatilho ?? null, m: null, p: v.feitas.at(-1) ?? null, l: v.traco ?? null }] }); v = { fim: true, t, a:v.a ?? null, traco: v.traco, guiou: v.guiou }; return location.replace('#/passou'); }
   passo();
 }
 const ACOES = {
@@ -144,15 +170,22 @@ const alo = (n, t, c = 'segunda') => h`<a class="${c}" href="tel:${n}">${t}</a>`
 function passo(abriu) {
   parar?.(); parar = null; trocou = performance.now(); v.t = Date.now(); const f = contexto(), n = v.no, { fala, botoes } = K.mostrar(v, f), acao = K.DURA[n] != null, voa = !f.semVoo && n === 'rajada', s = $('.crise'), B = botoes.filter(b => !(v.avulsa && b[0] === 'outra')).map(([k, t]) => [k, v.avulsa && k === 'baixou' ? 'Parar' : t]);
   if (!voa) cena.largarTrilha(); else if (!cena.trilha || n === 'rajada' && cena.trilha.alvo > 15) cena.comecarTrilha(60);
-  s.className = 'cheia crise passo-' + n + (voa ? ' tocar' : ''); $('.meio').innerHTML = n === 'motivo' ? h`<p class="importa">${meu(f.motivo)}</p>` : n === 'pergunta' && vaga || ''; if (n !== 'pergunta') vaga = null; if (n === 'mal' || n === 'volante') { som.pausar(); voz.calar(); }
+  s.className = 'cheia crise passo-' + n + (voa ? ' tocar' : ''); $('.meio').innerHTML = n === 'motivo' ? (fonteAtiva() ? verFonte(fonteAtiva(),true) : h`<p class="importa">${meu(f.motivo)}</p>`) : n === 'pergunta' && vaga || ''; if (n !== 'pergunta') vaga = null; if (n === 'mal' || n === 'volante') { som.pausar(); voz.calar(); }
   const cheio = (b, i) => h`<button class="${i || ['dor', 'acucar', 'corpo', 'checar'].includes(n) ? 'segunda' : 'acao viva'}" data-faz="crise:${b[0]}">${b[1]}</button>`, leve = b => h`<button class="liga" data-faz="crise:${b[0]}">${b[1]}</button>`;
   $('.pe', s).innerHTML = h`${n === 'mal' ? h`<p class="mini">${K.cuidado(f).join(' ')}</p><div class="escolhas">${alo(192, 'Ligar 192', 'acao viva')}${alo(188, 'Apoio emocional: CVV 188')}${cheio(B[0], 1)}</div>`
     : n === 'gente' ? h`<div class="escolhas">${e.pessoa?.tel ? alo(e.pessoa.tel, h`<span>Ligar para ${meu(e.pessoa.nome)}</span>`, 'acao viva') : ''}${e.pessoa?.tel ? '' : h`<a class="acao viva" href="sms:?&body=${encodeURIComponent(pal('Estou com muita vontade de fumar. Fala comigo cinco minutos?'))}">Escrever para alguém</a>`}${alo(192, 'Risco imediato: SAMU 192')}${T.aberto136() ? alo(136, 'Tratamento grátis: 136') : ''}${alo(188, 'Apoio emocional: CVV 188')}</div><div class="controles">${leve(B[0])}<a class="liga" href="#/fumei">Acabei fumando</a></div>`
-    : acao ? h`${n === 'respirar' && h`<p class="mini">Sem forçar. Se sentir tontura, pare e respire normalmente.</p>`}${n === 'andar' ? h`<p class="mini">Dor, falta de ar ou tontura: pare. <a href="tel:192">Ligar 192</a></p><button class="acao" id="achei" hidden>Achei</button>` : n === 'agua' ? h`<button class="acao" id="gole">Já peguei</button>` : ''}${['galhos', 'segurar', 'agua'].includes(n) ? '' : h`<div class="andamento"><i></i></div>`}<div class="controles">${B.map(leve)}</div>`
+    : acao ? h`${!v.avulsa && n !== 'andar' && v.feitas.length === 1 && !v.passos?.length && v.a == null && escala('inicio','Vontade no início · opcional')}${n === 'respirar' && h`<p class="mini">Sem forçar. Se sentir tontura, pare e respire normalmente.</p>`}${n === 'andar' ? h`<p class="mini">Dor, falta de ar ou tontura: pare. <a href="tel:192">Ligar 192</a></p><button class="acao" id="achei" hidden>Achei</button>` : n === 'agua' ? h`<button class="acao" id="gole">Já peguei</button>` : ''}${['galhos', 'segurar', 'agua'].includes(n) ? '' : h`<div class="andamento"><i></i></div>`}<div class="controles">${B.map(leve)}${!v.avulsa && n !== 'andar' && fonteAtiva() && leve(['forca','Minha força'])}</div>`
     : h`${n === 'pergunta' && v.ini && Date.now() - v.ini > 6e4 ? h`<p class="mini">Você já ficou ${plural(Math.floor((Date.now() - v.ini) / 6e4), 'minuto', 'minutos')} aqui.</p>` : ''}<div class="escolhas ${B.length > 2 ? 'tres' : ''}">${B.map(cheio)}</div>`}${n === 'mal' || n === 'volante' ? '' : h`<div class="controles">${leve(['mal', 'Passando mal'])}${n === 'entra' || acao && n !== 'andar' && !v.avulsa ? leve(['dirigindo', 'Dirigindo']) : ''}<button class="liga" data-faz="ouvir">${e.som || e.voz ? 'Sem som' : 'Som'}</button></div>`}`;
-  if (vape()) emVape(s); if (fala) falar(fala, ...(n === 'mal' ? K.cuidado(f) : [])); else $('.fala').textContent = pal(K.falas(n, f)[0][1]); enquadrar(); lembrarV(); if (!abriu) $('.fala').focus({ preventScroll: true });
+  if (vape()) emVape(s); if (fala) falar(fala, ...(n === 'mal' ? K.cuidado(f) : [])); else $('.fala').textContent = pal(K.falas(n, f)[0][1]); enquadrar(); lembrarV(); if (!abriu) { scrollTo(0,0); $('.fala').focus({ preventScroll: true }); }
   s.style.touchAction = document.documentElement.scrollHeight > innerHeight + 4 ? 'pan-y' : ''; // letra muito grande: dá para rolar até os botões
-  if (acao) parar = ACOES[n](); else cena.soprar(n === 'mal' || n === 'volante' ? .06 : .4);
+  if (acao) {
+    const area = $('.nota-vontade', s);
+    const tempo = area && setTimeout(() => {
+      if (!area.contains(document.activeElement) && v?.a == null) area.hidden = true;
+    }, 12000);
+    const fim = ACOES[n]();
+    parar = () => { clearTimeout(tempo); fim?.(); };
+  } else cena.soprar(n === 'mal' || n === 'volante' ? .06 : .4);
 }
 telas.treino = () => { v = { treino: true, passo: 3 }; return telas.pratica('rajada'); };
 
@@ -166,11 +199,38 @@ function contar(total, cada, acabou, { de = 0, sempre } = {}) { let t = de, u = 
 /** A tela não apaga durante a prática, nem depois de a pessoa sair e voltar. */
 function acordado() { let w, fim = false; const pede = async () => { if (document.hidden || fim) return; try { w = await navigator.wakeLock?.request('screen'); if (fim) w?.release(); } catch { /* segue sem */ } }; pede(); document.addEventListener('visibilitychange', pede); aoSair(() => { fim = true; document.removeEventListener('visibilitychange', pede); w?.release(); }); }
 
-praticas.rajada = () => { queueMicrotask(() => {
-  const dura = v?.dura ?? 180, m = 180 / dura; cena.comecarTrilha(dura); aoSair(() => cena.largarTrilha()); let k = -1; maos($('.cheia'));  cena.aoAcender = alto => { som.nota(alto); if (e.tremer) tremer(12); }; const mouse = matchMedia('(hover:hover) and (pointer:fine)').matches;
-  contar(dura, t => { if (v) v.seg = t; const f = rajada(t * m); cena.soprar(f); cena.guiar(t); som.soprar(f); const j = T.FALAS_RAJADA.findLastIndex((q, i) => q[0] <= t && (m === 1 || i < 2 || q[0] <= 45)); if (j !== k) { k = j; if (!(parado && j === 1)) falar(j ? T.FALAS_RAJADA[j][1] : parado ? 'Acompanhe com calma. Aqui a mata fica parada e as frases conduzem.' : mouse ? 'Mova o mouse. A folha vai com você.' : T.FALAS_RAJADA[0][1]); } }, () => { guardarTraco(); terminar(); });
-}); return h`<section class="cheia tocar"><p class="fala" role="status"></p><h1 class="lido" tabindex="-1">Atravessar a rajada</h1><div class="pe"><div class="andamento"><i></i></div><div class="controles">${comoSom()}</div><div class="controles">${v.treino ? '' : h`<button class="liga" data-faz="terminar">Já baixou</button>`}${trocarPratica()}</div></div></section>`; };
-/** Menos de 20 segundos não vira desenho. */
+praticas.rajada = () => {
+  const dura = v?.dura ?? 180, m = 180 / dura;
+  const estatica = parado || !temCena, mouse = !estatica && matchMedia('(hover:hover) and (pointer:fine)').matches;
+  const roteiro = T.roteiroRajada(dura, estatica, mouse);
+  queueMicrotask(() => {
+    cena.comecarTrilha(dura);
+    aoSair(() => cena.largarTrilha());
+    maos($('.cheia'));
+    cena.aoAcender = alto => { som.nota(alto); if (e.tremer) tremer(12); };
+    let k = -1;
+    const atualizar = t => {
+      if (v) v.seg = t;
+      const f = rajada(t * m);
+      cena.soprar(f); cena.guiar(t); som.soprar(f);
+      const j = roteiro.findLastIndex(([inicio]) => inicio <= t);
+      if (j === k) return;
+      k = j;
+      const dica = $('#dica-mouse');
+      if (dica) dica.hidden = k !== 0;
+      falar(roteiro[k][1]);
+      enquadrar();
+    };
+    atualizar(0);
+    contar(dura, atualizar, () => { guardarTraco(); terminar(); });
+  });
+  return h`<section class="cheia tocar"><div><p class="fala" role="status"></p>
+    ${mouse && h`<p id="dica-mouse" class="mini">Mova o mouse para cima ou para baixo, ou use as setas ↑ ↓.</p>`}
+    <h1 class="lido" tabindex="-1">Atravessar a rajada</h1></div>
+    <div class="pe"><div class="andamento"><i></i></div><div class="controles">${comoSom()}</div>
+      <div class="controles">${v.treino ? '' : h`<button class="liga" data-faz="terminar">Já baixou</button>`}${trocarPratica()}</div>
+    </div></section>`;
+};
 const guardarTraco = () => { const l = cena.resumo(); if (l && v && v.seg >= 20) { v.traco = l; v.guiou = cena.acompanhou?.() === true; } };
 
 praticas.respirar = () => { queueMicrotask(() => { let k = -1; const c = $('.ar'); contar(120, t => { const m = Math.floor(t / 10) * 2 + (t % 10 >= 4 ? 1 : 0), entra = m % 2 === 0; cena.soprar(entra ? .5 : .16); som.soprar(entra ? .5 : .2); if (m !== k) { k = m; c.style.setProperty('--dura', entra ? '4s' : '6s'); c.classList.toggle('cheio', entra); $('#ar').textContent = entra ? 'Puxe o ar' : 'Solte devagar'; if (k < 6) voz.falar(entra ? 'Puxe o ar' : 'Solte devagar'); if (e.tremer && entra) tremer(18); } }, terminar); }); return h`<section class="cheia"><div class="dizer"><h1 tabindex="-1">Solte o ar mais devagar do que puxou.</h1></div><div class="ar"><i></i></div><div class="pe"><p class="grande" id="ar" role="status">Puxe o ar</p><p class="mini">Sem forçar ou prender o ar. Se ficar tonto, pare e respire do seu jeito.</p><div class="andamento"><i></i></div><div class="controles"><button class="liga" data-faz="terminar">Já baixou</button>${comoSom()}${trocarPratica()}</div></div></section>`; };
@@ -193,7 +253,7 @@ function avaliacao(t, rever = false) {
   const escolha = (k, texto) => h`<button class="ficha" type="button" aria-pressed="${k === 'adiei' ? !!o.adiado || o.relato === k : o.relato === k}" data-faz="relato:${k}">${texto}</button>`;
   const intensidade = (k, nome) => h`<label class="campo">${nome}<select name="${k}"><option value="">—</option>${Array.from({length:11},(_,i) => h`<option ${o[k] === i && cru('selected')}>${i}</option>`)}</select></label>`;
   return h`<details class="relato" data-t="${t}"><summary>${rever ? new Date(t).toLocaleString('pt-BR',{dateStyle:'short',timeStyle:'short'}) : 'Como foi? (opcional)'}</summary>
-    <p>${o.mista ? 'Mais de uma prática' : T.PRATICAS[o.p]?.nome ?? 'SOS'} · Como ficou a vontade?</p>
+    <p>${o.mista ? 'Práticas ou lembretes combinados' : T.PRATICAS[o.p]?.nome ?? 'SOS'} · Como ficou a vontade?</p>
     <div class="fichas">${escolha('aliviou','Diminuiu')}${escolha('igual','Igual')}${escolha('piorou','Aumentou')}</div>
     <div class="fichas">${escolha('adiei','Consegui adiar o uso')}</div>
     <p class="mini">Toque novamente para desfazer. O adiamento é independente do alívio.</p>
@@ -224,9 +284,9 @@ function anotar(o, dados, b) {
   avisar(E.guardou ? 'Relato atualizado.' : avisoDados());
 }
 telas.preferencias = () => {
-  const f = contexto(), s = K.sugestao(f);
+  const f = contexto(null), s = K.sugestao(f);
   const razao = s.motivo === 'escolha' ? 'Foi sua escolha.' : s.motivo === 'relatos'
-    ? `Você relatou alívio em ${s.ok} de ${s.n} registros com essa prática${s.horario ? ' neste período do dia' : ''}. A vontade também pode mudar sozinha.`
+    ? `Você relatou alívio em ${s.ok} de ${s.n} registros com essa prática${s.recorte ? ' (' + s.recorte + ')' : ''}. A vontade também pode mudar sozinha.`
     : s.motivo === 'alternativa' ? 'Vamos variar depois dos seus últimos relatos.' : 'As práticas se alternam a cada episódio registrado.';
   return pagina('Meu SOS', 'Escolha como começar. Dá para trocar na hora.', h`
     <section class="nota"><h2>${T.PRATICAS[s.k].nome}</h2><p>${razao}</p>${f.insulina && h`<p>Antes, vamos checar sinais de açúcar baixo.</p>`}</section>
@@ -235,14 +295,16 @@ telas.preferencias = () => {
       ${K.ABREM.filter(k => k !== 'rajada' || !f.semVoo).map(k => h`<option value="${k}" ${e.fixa === k && cru('selected')}>${T.PRATICAS[k].nome}</option>`)}</select></label>
       ${marcar('sentado','sim','Evitar esforço','Sem caminhada nem aperto de mão.',e.sentado)}
       ${marcar('registrar','sim','Guardar episódios de SOS','Apenas neste aparelho, ao encerrar o SOS.',e.registrar)}
-      ${marcar('aprender','sim','Usar meus relatos para sugerir','Até 30 respostas dos últimos 90 dias. Pelo menos 3 por prática, dando preferência ao mesmo período do dia. Sua escolha manual vem primeiro.',e.aprender)}
+      ${marcar('aprender','sim','Usar meus relatos para sugerir','Até 30 respostas dos últimos 90 dias. Com pelo menos 3 respostas por prática, considera a situação, a intensidade inicial e o horário, quando disponíveis. Sua escolha manual vem primeiro.',e.aprender)}
       <button class="acao" type="submit">Guardar preferências</button>
     </form>
     <button class="liga" data-faz="reiniciarSOS">Recomeçar sugestões sem apagar registros</button>
     ${f.historico.length > 0 && h`<section><h2>Rever os últimos episódios</h2>${f.historico.slice(-10).reverse().map(o=>avaliacao(o.t,true))}</section>`}
   `);
 };
-telas.passou = () => { if (!v?.fim) return telas.hoje(); queueMicrotask(() => voz.falar('Pronto. Guarde o celular. Apertou de novo, volte.')); mostrarLinhas(true, v.traco); cena.soprar(.12); const novo = fase().f === 'novo', hj = episodios().filter(o => dia(new Date(o.t)) === dia()).length, tel = matchMedia('(pointer:coarse)').matches && !instalado; return h`${ceu('Pronto. Guarde o celular.', (hj > 1 ? `Hoje você registrou ${hj} episódios. ` : v.traco && v.guiou ? 'Essa linha foi a sua mão. ' : '') + 'Apertou de novo, volte.', 'alto')}<section class="chao folha">${novo ? h`<button class="acao" data-faz="comecar:quero">Quero parar de fumar</button>` : h`<a class="acao" href="#/hoje">Seguir meu dia</a>`}${e.registrar && avaliacao(v.t)}${!E.guardou && h`<p class="mini">${avisoDados()}</p>`}${tel ? convite ? h`<button class="segunda" data-faz="instalar">Deixar na tela do celular</button>` : h`<a class="segunda" href="#/instalar">Deixar na tela do celular</a>` : ''}${v.traco ? h`<button class="liga centro" data-faz="mostrar">Guardar meu desenho</button>` : ''}<a class="liga centro" href="#/fumei">Acabei fumando</a>${e.cuidado && !e.remedios.length || e.feitos.avisei ? '' : h`<p class="${e.remedios.length ? 'nota' : 'mini'}">${e.remedios.length ? 'Fumando menos? Avise quem receitou seu remédio.' : 'Toma clozapina, olanzapina, teofilina, varfarina ou insulina? Avise quem receitou antes de fumar menos ou parar.'}</p>`}</section>`; };
+telas.passou = () => { if (!v?.fim) return telas.hoje(); queueMicrotask(() => voz.falar('Pronto. Guarde o celular. Apertou de novo, volte.')); mostrarLinhas(true, v.traco); cena.soprar(.12); const novo = fase().f === 'novo', hj = episodios().filter(o => dia(new Date(o.t)) === dia()).length, tel = matchMedia('(pointer:coarse)').matches && !instalado; return h`${ceu('Pronto. Guarde o celular.', (hj > 1 ? `Hoje você registrou ${hj} episódios. ` : v.traco && v.guiou ? 'Essa linha foi a sua mão. ' : '') + 'Apertou de novo, volte.')}<section class="chao folha">
+    ${escala('fim','Vontade depois · opcional',episodios().find(o=>o.t===v.t)?.d ?? null)}
+    <p class="mini" id="par-sos" role="status">${v.a != null ? `No início: ${v.a}/10.` : '0 = nenhuma · 10 = máxima'}</p>${novo ? h`<button class="acao" data-faz="comecar:quero">Quero parar de fumar</button>` : h`<a class="acao" href="#/hoje">Seguir meu dia</a>`}${e.registrar && avaliacao(v.t)}${!E.guardou && h`<p class="mini">${avisoDados()}</p>`}${tel ? convite ? h`<button class="segunda" data-faz="instalar">Deixar na tela do celular</button>` : h`<a class="segunda" href="#/instalar">Deixar na tela do celular</a>` : ''}${v.traco ? h`<button class="liga centro" data-faz="mostrar">Guardar meu desenho</button>` : ''}<a class="liga centro" href="#/fumei">Acabei fumando</a>${e.cuidado && !e.remedios.length || e.feitos.avisei ? '' : h`<p class="${e.remedios.length ? 'nota' : 'mini'}">${e.remedios.length ? 'Fumando menos? Avise quem receitou seu remédio.' : 'Toma clozapina, olanzapina, teofilina, varfarina ou insulina? Avise quem receitou antes de fumar menos ou parar.'}</p>`}</section>`; };
 const mostrarLinhas = (vivas = false, destaque = null) => cena.mostrarAntigas(e.ondas.filter(o => o.l).map(o => o.l), vivas, destaque ?? null);
 
 telas.fumei = () => pagina('Aconteceu. O que você construiu continua aqui.', null, h`<p>Afaste o cigarro ou o aparelho.</p><p class="nota">Se usa medicamento, avise a equipe. Não altere o tratamento por conta própria.</p>${qualProduto()}<button class="acao" data-faz="fumei:">Registrar uso</button><details><summary class="liga">O que deu vontade?</summary><div class="opcoes">${Object.entries(T.MOTIVOS).map(([k, m]) => h`<button class="opcao" data-faz="fumei:${k}">${sinal(k)}<span><b>${m.nome}</b><small>${m.pista}</small></span></button>`)}</div></details><section class="passo"><h2>Voltei a fumar todo dia</h2><p>Acontece com muita gente, e parar costuma levar mais de uma tentativa. Vale marcar outro dia e, desta vez, ir com o tratamento.</p>${e.remedios.length ? h`<p class="nota">Você marcou remédio que muda com o cigarro. Se voltou a fumar todo dia, avise quem receitou.</p>` : ''}<button class="segunda" data-faz="recomecar">Escolher outro dia</button></section>`);
@@ -259,10 +321,11 @@ telas.quais = (arg) => {
     <p class="mini">Hoje ainda está em andamento. Para corrigir uma marca de uso, apague a marca em <a href="#/mapa">Meu mapa</a> primeiro.</p>
     <form id="fv">${Array.from({ length: n + 1 }, (_, i) => somar(hoje, -base - i)).map((d, i) => h`
       <label class="campo">${!base && i === 0 ? 'Hoje' : !base && i === 1 ? 'Ontem' : porExtenso(d)}
-        <select name="${d}" class="resposta-dia" ${(E.marcado(d) || (e.dias[d] === 'livre' && !E.compativel(d))) && cru('disabled')}>
+        <select name="${d}" class="resposta-dia" ${(E.marcado(d) || (e.dias[d] === 'livre' && !E.compativel(d)) || (e.dias[d] === 'fumei' && !E.declarado(d))) && cru('disabled')}>
           <option value="">Não informado</option>
-          ${d < hoje && h`<option value="livre" ${e.dias[d] === 'livre' && cru('selected')}>${E.compativel(d) ? 'Sem uso' : 'Outro produto'}</option>`}
-          <option value="fumei" ${(E.marcado(d) || e.dias[d] === 'fumei') && cru('selected')}>Houve uso</option>
+          ${d < hoje && h`<option value="livre" ${e.dias[d] === 'livre' && !E.marcado(d) && cru('selected')}>${E.compativel(d) ? 'Sem uso' : 'Outro produto'}</option>`}
+          ${e.tipo === 'ambos' && ['cigarro','vape','cigarro+vape'].map(p=>h`<option value="${p}" ${!E.marcado(d) && e.dias[d] === 'fumei' && e.produtos[d] === p && cru('selected')}>${p === 'cigarro' ? 'Usei cigarro' : p === 'vape' ? 'Usei vape' : 'Usei os dois'}</option>`)}
+          <option value="fumei" ${(E.marcado(d) || e.dias[d] === 'fumei' && (e.tipo !== 'ambos' || !e.produtos[d] || e.produtos[d] === 'ambos')) && cru('selected')}>${E.marcado(d) ? 'Uso no mapa' : e.dias[d] === 'fumei' && !E.declarado(d) ? 'Uso de outro produto' : e.tipo === 'ambos' ? 'Uso sem especificar' : 'Houve uso'}</option>
         </select>
       </label>`)}
       <button class="acao" type="submit">Guardar</button>
@@ -301,10 +364,83 @@ function marcarDia(cig) { const { data, menos } = enc.r; if (travado() || !e.cui
 function guardarCuidado(rem, sit, hum) { salvar({ remedios: rem, situacoes: sit, cuidado: hum !== 'sim', anda: e.anda === false ? null : e.anda, falou: rem.includes('clozapina') && e.falou, feitos: { ...e.feitos, cuidado: dia() } }); if (fase().f === 'preparo' && (hum === 'sim' || travado())) salvar({ data: null, reduzir: false }); ir(hum === 'sim' ? 'primeiro' : 'cuidados'); }
 function guardarPlano(m, t) { const p = [...e.planos.filter(x => x.m !== m), { m, entao: t.trim().replace(/\.$/, '') }]; salvar({ planos: p }); }
 let pl = null;
-telas.planos = () => { const q = contarPor(e.marcas, x => x.s).map(x => x[0]), k = [...q, ...Object.keys(T.MOMENTOS).filter(x => !q.includes(x))]; return pagina('Três momentos, três saídas', 'Escolha um momento difícil e o que vai fazer nele.', h`${e.planos.length ? h`<ul class="lista">${e.planos.map((x, i) => h`<li class="linha"><span><b>Se ${T.MOMENTOS[x.m]?.se ?? 'a vontade vier'},</b> ${meu(x.entao)}.</span><button class="liga" data-faz="tirar:${i}" aria-label="Apagar este plano">Apagar</button></li>`)}</ul>` : ''}${e.planos.length >= 3 ? h`<a class="acao" href="#/${origem ?? 'hoje'}">Pronto</a>` : ''}<section><h2>${e.planos.length ? 'Mais um momento' : 'Quando é mais difícil?'}</h2><div class="fichas">${k.map(x => h`<button class="ficha" aria-pressed="${pl === x}" data-faz="momento:${x}">${T.MOMENTOS[x].nome}</button>`)}</div></section>${pl && h`<section id="saida"><h2 tabindex="-1">Se ${T.MOMENTOS[pl].se}, então eu…</h2>${T.MOMENTOS[pl].alcool && h`<p class="nota forte">${T.AVISO_ALCOOL}</p>`}<div class="opcoes">${T.MOMENTOS[pl].entao.map((x, i) => h`<button class="opcao" data-faz="entao:${i}"><span>${x}</span></button>`)}</div><form novalidate id="fe"><label class="campo">Ou escreva do seu jeito<input name="entao" maxlength="140" autocomplete="off"></label><section><button class="segunda" type="submit">Usar a minha</button></section></form></section>`}`); };
+telas.planos = () => { const q = contarPor(e.marcas, x => x.s).map(x => x[0]), k = [...q, ...Object.keys(T.MOMENTOS).filter(x => !q.includes(x))]; return pagina('Três momentos, três saídas', 'Escolha um momento difícil e o que vai fazer nele.', h`${e.planos.length ? h`<ul class="lista">${e.planos.map((x, i) => h`<li class="linha"><span><b>Se ${T.MOMENTOS[x.m]?.se ?? 'a vontade vier'},</b> ${meu(x.entao)}. <a class="liga" href="#/ensaio/plano/${i}">Ensaiar</a> ${x.m !== 'volante' && h`<button class="liga" data-faz="sosMomento:${x.m}">SOS neste momento</button>`}</span><button class="liga" data-faz="tirar:${i}" aria-label="Apagar este plano">Apagar</button></li>`)}</ul>` : ''}${e.planos.length >= 3 ? h`<a class="acao" href="#/${origem ?? 'hoje'}">Pronto</a>` : ''}<section><h2>${e.planos.length ? 'Mais um momento' : 'Quando é mais difícil?'}</h2><div class="fichas">${k.map(x => h`<button class="ficha" aria-pressed="${pl === x}" data-faz="momento:${x}">${T.MOMENTOS[x].nome}</button>`)}</div></section>${pl && h`<section id="saida"><h2 tabindex="-1">Se ${T.MOMENTOS[pl].se}, então eu…</h2>${T.MOMENTOS[pl].alcool && h`<p class="nota forte">${T.AVISO_ALCOOL}</p>`}<div class="opcoes">${T.MOMENTOS[pl].entao.map((x, i) => h`<button class="opcao" data-faz="entao:${i}"><span>${x}</span></button>`)}</div><form novalidate id="fe"><label class="campo">Ou escreva do seu jeito<input name="entao" maxlength="140" autocomplete="off"></label><section><button class="segunda" type="submit">Usar a minha</button></section></form></section>`}`); };
 telas.pessoa = () => pagina('Escolha uma pessoa', 'Alguém tranquilo, que não vá dar bronca.', h`<form novalidate id="fq"><label class="campo">Nome<input name="nome" maxlength="60" autocomplete="off" value="${e.pessoa?.nome}"></label><section><label class="campo">Telefone com DDD<input name="tel" type="tel" inputmode="tel" maxlength="20" autocomplete="off" value="${e.pessoa?.tel}"></label></section><section><p id="erro" class="nota forte" role="alert" hidden></p><button class="acao" type="submit">Guardar</button></section></form><p class="nota">Avise a pessoa: “Estou parando de fumar. Se eu te ligar, só conversa comigo por cinco minutos.”</p>${e.pessoa && h`<button class="liga" data-faz="semPessoa">Apagar esta pessoa</button>`}`);
-telas.motivos = () => pagina('Por que eu quero parar', 'Motivo seu, não dos outros.', h`<form novalidate id="fm"><fieldset class="opcoes"><legend class="lido">Motivos</legend>${T.RAZOES.map(x => marcar('r', x, x, null, e.razoes.includes(x)))}</fieldset><section><label class="campo">Com as suas palavras, se quiser<small>Ninguém lê o que você escreve aqui.</small><textarea name="razao" maxlength="300">${e.razao}</textarea></label></section><section><button class="acao" type="submit">Guardar</button></section></form>`);
-telas.plano = () => { const a = fase(); return pagina('Meu plano', e.data ? (a.f === 'preparo' ? `Paro ${noDia(e.data)}.` : `Meu plano começou ${noDia(e.data)}.`) : 'Ainda sem dia marcado. Tudo bem começar pelo resto.', h`<ul class="lista">${item(a.f === 'travessia' ? 'cuidado' : 'data', a.f === 'travessia' ? 'Remédios e saúde' : e.data ? 'Mudar o dia' : 'Marcar o dia', a.f === 'travessia' ? 'Rever as perguntas de segurança' : null)}${item('planos', 'Momentos difíceis', e.planos.length ? plural(e.planos.length, 'saída pronta', 'saídas prontas') : 'Nenhuma saída ainda')}${item('motivos', 'Por que eu quero parar', [...e.razoes, e.razao].filter(Boolean).join(', ').slice(0, 90) || 'Escolher')}${item('pessoa', 'Minha pessoa', e.pessoa?.nome ?? 'Escolher alguém')}${a.f !== 'travessia' && e.cuidado ? item('cuidado', 'Remédios e saúde', 'Rever as perguntas de segurança') : ''}</ul>${e.planos.length ? h`<section><h2>Minhas saídas</h2><ul class="lista">${e.planos.map(x => h`<li class="linha"><span><b>Se ${T.MOMENTOS[x.m]?.se ?? 'a vontade vier'},</b> ${meu(x.entao)}.</span></li>`)}</ul></section>` : ''}`); };
+// Os textos pessoais ficam na tela. A voz usa apenas o roteiro do condutor.
+const fonteAtiva = () => e.mostrarForca ? e.forcas[0] : null;
+function verFonte(q, noSOS=false) {
+  return h`<div class="minha-forca" ${noSOS && cru('tabindex="0" role="region" aria-label="Minha força"')}>
+    ${q.motivo && h`<strong>${meu(q.motivo)}</strong>`}
+    ${q.objeto && h`<p>Meu lembrete · ${meu(q.objeto)}</p>`}
+    ${q.se && q.entao && h`<p>Se ${meu(q.se)}, então ${meu(q.entao)}</p>`}
+    ${q.frase && h`<p>${meu(q.frase)}</p>`}
+  </div>`;
+}
+function listaForcas() {
+  return h`<section>
+    <h2>Meus lembretes</h2>
+    <p>Um objeto, uma frase sua ou um plano para quando a vontade vier. Você escolhe se quer ver um deles no SOS.</p>
+    ${e.forcas.map((q,i) => h`<article class="fonte">
+      ${verFonte(q)}
+      <div class="controles">
+        <a class="liga" href="#/ensaio/${i}">Ensaiar</a>
+        <a class="liga" href="#/fonte/${i}">Editar</a>
+        <button class="liga" data-faz="excluirFonte:${i}">Apagar</button>
+      </div>
+      <button class="segunda" aria-pressed="${fonteAtiva() === q}" data-faz="usarFonte:${i}">${fonteAtiva() === q ? 'Retirar do SOS' : 'Usar no SOS'}</button>
+    </article>`)}
+    ${e.forcas.length < 20 && h`<a class="segunda" href="#/fonte">Criar um lembrete</a>`}
+    <a class="liga" href="#/planos">Meus planos por situação</a>
+  </section>`;
+}
+telas.fonte = arg => {
+  const i = arg == null ? -1 : Number(arg);
+  if (!Number.isInteger(i) || i !== -1 && !e.forcas[i]) return telas.motivos();
+  const q = e.forcas[i] ?? {};
+  return pagina('Minha fonte de força','Preencha só o que fizer sentido para você.',h`
+    <form id="ff" autocomplete="off">
+      <input type="hidden" name="indice" value="${i}">
+      <label class="campo">O que quero proteger
+        <input name="motivo" maxlength="120" placeholder="${e.razao.slice(0,120) || e.razoes[0] || 'Ex. Minhas manhãs com a família'}" value="${q.motivo}">
+      </label>
+      <label class="campo">Um objeto que me lembra disso
+        <input name="objeto" maxlength="80" placeholder="Ex. A pulseira que ganhei" value="${q.objeto}">
+      </label>
+      <label class="campo">Palavras que me ajudam
+        <small>Um valor, uma afirmação realista, um ensinamento, um versículo ou uma oração, se quiser.</small>
+        <textarea name="frase" maxlength="400" placeholder="Posso escolher meu próximo passo.">${q.frase}</textarea>
+      </label>
+      <h2>Minha resposta</h2>
+      <label class="campo">Se…
+        <input name="se" maxlength="120" placeholder="eu sentir vontade depois do café" value="${q.se}">
+      </label>
+      <label class="campo">Então…
+        <input name="entao" maxlength="200" placeholder="vou tocar na pulseira e pegar água" value="${q.entao}">
+      </label>
+      <button class="acao" type="submit">Guardar lembrete</button>
+      <a class="liga centro" href="#/motivos">Cancelar</a>
+    </form>`);
+};
+telas.ensaio = (arg, indice) => {
+  const plano = arg === 'plano' && e.planos[+indice];
+  const q = plano ? { se:T.MOMENTOS[plano.m].se, entao:plano.entao } : e.forcas[+arg];
+  if (!q) return telas.motivos();
+  return pagina('Ensaiar minha resposta','Faça isso em um lugar seguro, sem dirigir.',h`
+    ${verFonte(q)}
+    <section><h2>1 · Faça uma pausa</h2>
+      <p>Deixe os ombros descansarem e respire no seu ritmo. ${q.objeto ? 'Se o objeto estiver perto, segure-o por um instante.' : 'Sinta o apoio dos pés ou das mãos.'}</p>
+    </section>
+    <section><h2>2 · Imagine uma cena</h2>
+      <p>${q.se ? 'Pense na situação que você escolheu.' : 'Pense em um momento do dia em que costuma sentir vontade.'} Onde você está? O que gostaria de fazer a seguir?</p>
+    </section>
+    <section><h2>3 · Pratique o primeiro gesto</h2>
+      <p>${q.entao ? h`Diga mentalmente “Se ${meu(q.se)}, então ${meu(q.entao)}”.` : 'Escolha uma ação pequena, como pegar água, e diga mentalmente quando vai fazê-la.'} Se for seguro, experimente o gesto agora.</p>
+      <p>Imagine um detalhe de um dia em que essa escolha faz diferença para você.</p>
+      <a class="acao" href="#/${plano ? 'planos' : 'motivos'}">Concluir ensaio</a>
+    </section>`);
+};
+telas.motivos = () => pagina('Fontes de força', 'Lembre do que importa para você.', h`${listaForcas()}<section><h2>Por que eu quero parar</h2><form novalidate id="fm"><fieldset class="opcoes"><legend class="lido">Motivos</legend>${T.RAZOES.map(x => marcar('r', x, x, null, e.razoes.includes(x)))}</fieldset><section><label class="campo">Com as suas palavras, se quiser<small>Fica neste navegador. Quem usa o aparelho pode ler.</small><textarea name="razao" maxlength="300">${e.razao}</textarea></label></section><section><button class="acao" type="submit">Guardar</button></section></form></section>`);
+telas.plano = () => { const a = fase(); return pagina('Meu plano', e.data ? (a.f === 'preparo' ? `Paro ${noDia(e.data)}.` : `Meu plano começou ${noDia(e.data)}.`) : 'Ainda sem dia marcado. Tudo bem começar pelo resto.', h`<ul class="lista">${item(a.f === 'travessia' ? 'cuidado' : 'data', a.f === 'travessia' ? 'Remédios e saúde' : e.data ? 'Mudar o dia' : 'Marcar o dia', a.f === 'travessia' ? 'Rever as perguntas de segurança' : null)}${item('planos', 'Momentos difíceis', e.planos.length ? plural(e.planos.length, 'saída pronta', 'saídas prontas') : 'Nenhuma saída ainda')}${item('motivos', 'Fontes de força', 'Motivos, palavras e ensaio')}${item('pessoa', 'Minha pessoa', e.pessoa?.nome ?? 'Escolher alguém')}${a.f !== 'travessia' && e.cuidado ? item('cuidado', 'Remédios e saúde', 'Rever as perguntas de segurança') : ''}</ul>${e.planos.length ? h`<section><h2>Minhas saídas</h2><ul class="lista">${e.planos.map(x => h`<li class="linha"><span><b>Se ${T.MOMENTOS[x.m]?.se ?? 'a vontade vier'},</b> ${meu(x.entao)}.</span></li>`)}</ul></section>` : ''}`); };
 
 // ---------- tratamento ----------
 const PRIMEIRO = { 5: 'Até 5 minutos', 30: 'De 6 a 30 minutos', 60: 'De 31 a 60 minutos', mais: 'Mais de 1 hora' };
@@ -329,7 +465,7 @@ function semana() {
 }
 telas.progresso = () => { const a = fase(), resumo = E.painel(), o = episodios(), l = e.ondas.filter(x => x.l), par = o.filter(x => x.a != null && x.d != null), med = k => Math.round(par.reduce((s, x) => s + x[k], 0) / par.length * 10) / 10, din = economia(); mostrarLinhas(true); return h`${ceu('Minha travessia', l.length ? 'Cada linha no céu é uma rajada que você acompanhou.' : 'As rajadas que você acompanhar vão virar linhas no céu.', 'alto')}<section class="chao folha"><div class="dado">${a.f === 'travessia' && h`<div><b>${livres()}</b>${livres() === 1 ? 'dia' : 'dias'} sem uso (total declarado)</div>`}<div><b>${o.length}</b>${o.length === 1 ? 'episódio registrado' : 'episódios registrados'}</div>${din != null && a.f === 'travessia' ? h`<div><b>${din.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL', maximumFractionDigits: 2 })}</b>de economia estimada com cigarros</div>` : ''}</div>${a.f === 'travessia' && h`${semana()}<a class="segunda" href="#/quais">Registrar meus dias</a>
     <p class="apoio">Sequência até ontem · ${plural(resumo.sequencia, 'dia', 'dias')} sem uso. Uma lacuna interrompe a sequência.</p>
-    <p class="mini">Plano desde ${e.data.split('-').reverse().join('/')}. Dias com uso: ${resumo.uso}. Sem informação: ${resumo.faltam}. Hoje: ${E.usou(dia()) ? 'uso registrado' : 'em andamento'}.</p>`}${resumo.anteriores > 0 && h`<p class="nota">Em outro período ou para outro produto, você declarou ${plural(resumo.anteriores, 'dia', 'dias')} sem uso.</p>`}${o.length > 0 && h`<p class="mini">Relatos de alívio: ${o.filter(x => x.relato === 'aliviou').length}. Adiamento: ${o.filter(x => x.relato === 'adiei' || x.adiado).length}. Sem relato: ${o.filter(x => !x.relato && !x.adiado).length}. Episódios não comprovam abstinência.</p>`}${o.length > 0 && h`<a class="liga" href="#/preferencias">Rever meus relatos e o SOS</a>`}${par.length >= 3 && h`<p class="apoio">Nos ${par.length} pares de notas lembradas, a média antes foi ${String(med('a')).replace('.', ',')} e depois foi ${String(med('d')).replace('.', ',')}.</p>`}${l.length ? h`<button class="segunda" data-faz="mostrar">Guardar ou mostrar meu desenho</button><p class="mini">A imagem leva só a mata e as linhas. Nada sobre cigarro.</p>` : h`<a class="segunda" href="#/treino">Treinar a rajada</a>`}
+    <p class="mini">Plano desde ${e.data.split('-').reverse().join('/')}. Dias com uso: ${resumo.uso}. Sem informação: ${resumo.faltam}. Hoje: ${E.usou(dia()) ? 'uso registrado' : 'em andamento'}.</p>`}${resumo.anteriores > 0 && h`<p class="nota">Em outro período ou para outro produto, você declarou ${plural(resumo.anteriores, 'dia', 'dias')} sem uso.</p>`}${o.length > 0 && h`<p class="mini">Relatos de alívio: ${o.filter(x => x.relato === 'aliviou').length}. Adiamento: ${o.filter(x => x.relato === 'adiei' || x.adiado).length}. Sem relato: ${o.filter(x => !x.relato && !x.adiado).length}. Episódios não comprovam abstinência.</p>`}${o.length > 0 && h`<a class="liga" href="#/preferencias">Rever meus relatos e o SOS</a>`}${par.length >= 3 && h`<p class="apoio">Nos ${par.length} pares de notas informadas, a média antes foi ${String(med('a')).replace('.', ',')} e depois foi ${String(med('d')).replace('.', ',')}.</p>`}${l.length ? h`<button class="segunda" data-faz="mostrar">Guardar ou mostrar meu desenho</button><p class="mini">A imagem leva só a mata e as linhas. Nada sobre cigarro.</p>` : h`<a class="segunda" href="#/treino">Treinar a rajada</a>`}
   ${a.f === 'travessia' && !vape() && h`<details class="guia-corpo" data-meu><summary>O que pode mudar ao parar de fumar</summary><p>Em geral, após parar o cigarro, a frequência cardíaca começa a cair em minutos. Em alguns dias, o monóxido de carbono no sangue pode chegar ao nível de quem não fuma. Tosse e falta de ar podem diminuir ao longo dos meses.</p><p>São estimativas populacionais do CDC. O tempo varia. O Fôlego não mede sua recuperação.</p></details>`}
   ${e.tipo !== 'cigarro' && h`<p class="nota" data-meu>Para o vape, observe situações de uso, como ter o aparelho sempre à mão. Experimente deixá-lo fora do alcance e planejar uma pausa. Não convertemos tragadas em cigarros. Converse com a UBS sobre apoio para parar.</p>`}
   <section class="passo" ${vape() ? cru('hidden') : ''}><h2>Gasto evitado com cigarro</h2><p class="mini">Estimativa com a média anterior e o preço atual de 20 cigarros, só em dias declarados sem uso no plano. Não inclui redução parcial nem gasto com vape.</p><form novalidate id="fg"><div class="dupla"><label class="campo">Cigarros por dia<input type="number" inputmode="numeric" min="1" max="200" name="cig" value="${e.cig}"></label><label class="campo">Preço do maço (R$)<input inputmode="decimal" name="preco" value="${e.preco ? String(e.preco).replace('.', ',') : ''}"></label></div><section><button class="segunda" type="submit">Calcular</button></section></form></section></section>`; };
@@ -337,8 +473,8 @@ telas.progresso = () => { const a = fase(), resumo = E.painel(), o = episodios()
 // ---------- ajuda e mais ----------
 telas.ajuda = () => { cena.soprar(.08); return pagina('Ajuda agora', null, h`<p class="nota">O Fôlego não monitora você nem chama socorro. Em emergência, ligue para o SAMU.</p><section><h2>Perigo</h2><p>Dor no peito, falta de ar forte, desmaio, convulsão, confusão ou risco de se machucar.</p><a class="acao viva" href="tel:192">Ligar 192, SAMU</a><p class="apoio">Se puder, fique com alguém. Não dirija.</p></section><section class="passo"><h2>Preciso conversar</h2><p>Se está pensando em morrer ou não aguenta mais, fale com o CVV. É de graça, dia e noite.</p><a class="acao" href="tel:188">Ligar 188, CVV</a>${e.pessoa?.tel ? h`<a class="segunda" href="tel:${e.pessoa.tel}">Ligar para ${e.pessoa.nome}</a>` : ''}</section><section class="passo"><h2>Tratamento para parar de fumar</h2><a class="segunda" href="tel:136">Ligar 136</a><p class="apoio">Ou procure a UBS do seu bairro. Para álcool e outras drogas, o CAPS AD atende sem encaminhamento.</p></section><section class="passo"><p>É só a vontade de fumar?</p><a class="segunda" href="#/socorro">Atravessar a vontade</a></section><p class="mini">Este app não tem ninguém do outro lado e não percebe se você está em perigo. Por isso, ligue.</p>`); };
 telas.instalar = () => pagina('Guardar no celular', 'Abre direto, funciona sem internet.', iPhone ? h`<ol style="padding-left:1.3em"><li>Abra esta página no Safari.</li><li>Toque em Compartilhar, o quadrado com a seta para cima.</li><li>Escolha “Adicionar à Tela de Início”.</li><li>Abra pelo ícone novo e comece por ali.</li></ol><p class="nota">O app guardado começa vazio. Se já marcou coisas aqui, guarde uma cópia antes, em Mais, e restaure no app novo.</p>` : h`${convite ? h`<button class="acao" data-faz="instalar">Instalar</button>` : h`<p>No menu do navegador, os três pontinhos, toque em “Instalar app” ou “Adicionar à tela inicial”.</p>`}`);
-const avisoDados = () => E.falha === 'ilegivel' ? 'Os dados anteriores não puderam ser lidos. Foram preservados. Restaure uma cópia em Mais.' : E.falha === 'conflito' ? 'Outra aba mudou seus dados. Guarde uma cópia e reabra o app antes de continuar.' : 'As mudanças estão só nesta aba. Guarde uma cópia em Mais antes de fechar.';
-telas.mais = () => pagina('Mais', null, h`${!E.guardou && h`<p class="nota forte">${avisoDados()}</p>`}<ul class="lista">${[['som', 'Som do vento'], ['voz', 'Ouvir as frases'], ['tremer', 'Vibração'], ...(matchMedia('(pointer:coarse)').matches && !parado ? [['giro', 'A mata acompanha o celular']] : [])].map(([k, t]) => h`<li><button class="item" data-faz="${k}" aria-pressed="${e[k]}"><b>${t}</b><span>${e[k] ? 'ligado' : 'desligado'}</span></button></li>`)}${!instalado && item('instalar', 'Guardar no celular', 'Abrir sem internet')}${item('preferencias', 'Meu SOS', 'Ajustar a primeira ação e os registros')}${item('jogos', 'Jogos para desestressar', 'Uma pausa no seu ritmo')}${item('apoiar', 'Apoie o Fôlego', 'Contribuição voluntária por Pix')}${item('sobre', 'Sobre, privacidade e fontes')}</ul><section><h2>Meus dados</h2><p class="apoio">Ficam só neste aparelho. Quem usa este celular pode vê-los. Se trocar de celular ou limpar o navegador, eles somem.</p><button class="segunda" data-faz="copia">Guardar uma cópia</button><label class="segunda" style="cursor:pointer">Restaurar uma cópia<input class="lido" type="file" id="arquivo" accept=".json,application/json"></label><p class="mini">A cópia é um arquivo com informações íntimas. Guarde em lugar seu.</p><button class="liga" data-faz="apagarTudo">Apagar tudo deste aparelho</button></section><section><h2>Sair rápido</h2><p class="apoio">Troca esta tela pelo Google. Não apaga nada, e o botão voltar do navegador ainda pode trazer o app de volta.</p><button class="segunda" data-faz="sair">Sair agora</button></section>`);
+const avisoDados = () => E.falha === 'ilegivel' ? 'Dados incompatíveis foram preservados. Em Mais, salve o arquivo original antes de restaurar uma cópia.' : E.falha === 'conflito' ? 'Outra aba mudou seus dados. Guarde uma cópia e reabra o app antes de continuar.' : 'As mudanças estão só nesta aba. Guarde uma cópia em Mais antes de fechar.';
+telas.mais = () => pagina('Mais', null, h`${!E.guardou && h`<p class="nota forte">${avisoDados()}</p>`}<ul class="lista">${[['som', 'Som do vento'], ['voz', 'Ouvir as frases'], ['tremer', 'Vibração'], ...(matchMedia('(pointer:coarse)').matches && !parado ? [['giro', 'A mata acompanha o celular']] : [])].map(([k, t]) => h`<li><button class="item" data-faz="${k}" aria-pressed="${e[k]}"><b>${t}</b><span>${e[k] ? 'ligado' : 'desligado'}</span></button></li>`)}${!instalado && item('instalar', 'Guardar no celular', 'Abrir sem internet')}${item('preferencias', 'Meu SOS', 'Ajustar a primeira ação e os registros')}${item('motivos', 'Fontes de força', 'Meus motivos, lembretes e planos')}${item('jogos', 'Jogos para desestressar', 'Uma pausa no seu ritmo')}${item('apoiar', 'Apoie o Fôlego', 'Contribuição voluntária por Pix')}${item('sobre', 'Sobre, privacidade e fontes')}</ul><section><h2>Meus dados</h2><p class="apoio">Ficam só neste aparelho. Quem usa este celular pode vê-los. Se trocar de celular ou limpar o navegador, eles somem.</p>${E.original() != null && h`<button class="acao" data-faz="original">Guardar arquivo original para recuperação</button>`}<button class="segunda" data-faz="copia">Guardar uma cópia${E.original() != null ? ' apenas desta sessão' : ''}</button><label class="segunda" style="cursor:pointer">Restaurar uma cópia<input class="lido" type="file" id="arquivo" accept=".json,application/json"></label><p class="mini">A cópia é um arquivo com informações íntimas. Guarde em lugar seu.</p><button class="liga" data-faz="apagarTudo">Apagar tudo deste aparelho</button></section><section><h2>Sair rápido</h2><p class="apoio">Troca esta tela pelo Google. Não apaga nada, e o botão voltar do navegador ainda pode trazer o app de volta.</p><button class="segunda" data-faz="sair">Sair agora</button></section>`);
 telas.sobre = () => pagina('Sobre o Fôlego', 'Uma ferramenta gratuita do Universo Muriqui.', h`<p>Você pode reconhecer gatilhos, testar saídas para a vontade e buscar tratamento gratuito no SUS. Há pesquisas sobre essas estratégias. A eficácia do Fôlego ainda não foi avaliada em estudo clínico.</p><section><h2>O que ele não faz</h2><p>Não é tratamento, não dá diagnóstico, não indica remédio e não garante resultado.</p></section><section><h2>Seus dados</h2><p>Sem cadastro, sem anúncio, sem rastreador. Nada do que você marca é enviado para nós nem para ninguém.</p></section><section><h2>A voz</h2><p>As frases são ditas por uma voz criada por computador. Não é uma pessoa.</p></section><section><h2>De onde vem</h2><ul class="lista">${T.FONTES.map(([t, u]) => h`<li><a href="${u}" target="_blank" rel="noopener noreferrer"><span>${t}<span class="lido">, abre outra página</span></span></a></li>`)}</ul></section>`);
 
 // ---------- paradas: o app conduz, uma tela por vez ----------
@@ -415,12 +551,12 @@ const abrirEnc = id => { enc = { id, r: id === 'planos' ? { tinha: e.planos.leng
 telas.parada = (id, i) => { if (id !== 'chegada' && !Object.hasOwn(C.PARADAS, id ?? '')) return telas.hoje(); if (enc?.id !== id) abrirEnc(id); if (id === 'chegada' && !enc.r.onde) i = 0; const l = lista(id); const era = enc.i ?? 0; enc.i = Math.max(0, Math.min(l.length - 1, Math.floor(+i) || 0)); tela.style.setProperty('--lado', enc.i < era ? -1 : 1); const { t, p, c } = l[enc.i](), ultimo = id !== 'chegada' && id !== 'cuidado' && enc.i === l.length - 1; cena.soprar(ultimo ? .3 : .14); cena.andarAte?.(enc.i); return h`<section class="cheia parada"><div class="dizer"><div class="etapas"><button class="volta" data-faz="atras" aria-label="Voltar" ${enc.i ? '' : cru('hidden')}></button><span class="lido">Tela ${enc.i + 1} de ${l.length}</span>${l.map((_, j) => h`<i class="${j <= enc.i ? 'ja' : ''}"></i>`)}</div><h1 tabindex="-1">${t}</h1>${p && h`<p>${p}</p>`}</div><div class="pe folha">${c}</div></section>`; };
 
 /** A chegada já é o app funcionando: a folha voa e a mão conduz. Os botões estão sempre ali. */
-telas.inicio = () => { queueMicrotask(() => { const s = $('.chegada'); if (!s || !temCena || parado) return; let mexeu = false, disse = false; maos(s, () => { mexeu = true; }); aoSair(() => cena.largarTrilha()); const voar = () => { cena.comecarTrilha(40); contar(40, t => { cena.guiar(t); cena.soprar(Math.max(.25, rajada(t * 4.5) * .7)); if (mexeu && t > 14 && !disse) { disse = true; $('.dica').textContent = 'Essa linha é a sua mão.'; } }, voar); }; voar(); }); return h`<section class="cheia tocar chegada"><div class="dizer"><h1 tabindex="-1">Para a hora da vontade de fumar.</h1><p class="dica" role="status">${parado || !temCena ? 'Um passo por vez.' : 'Arraste a folha.'}</p></div><div class="pe"><a class="acao viva" href="#/socorro">Estou com vontade agora</a><button class="segunda" data-faz="parada:chegada">Começar</button><p class="mini">Grátis, sem cadastro. Use em local seguro, nunca ao dirigir. Menor de 18? Procure a UBS.</p><a class="apoio-entrada" href="#/apoiar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21C9 18 2 14 2 8a5.4 5.4 0 0 1 10-3 5.4 5.4 0 0 1 10 3c0 6-7 10-10 13Z"/></svg>Conheça o projeto e apoie por Pix</a></div></section>`; };
+telas.inicio = () => { queueMicrotask(() => { const s = $('.chegada'); if (!s || !temCena || parado) return; let mexeu = false, disse = false; maos(s, () => { mexeu = true; }); aoSair(() => cena.largarTrilha()); const voar = () => { cena.comecarTrilha(40); contar(40, t => { cena.guiar(t); cena.soprar(Math.max(.25, rajada(t * 4.5) * .7)); if (mexeu && t > 14 && !disse) { disse = true; $('.dica').textContent = 'Essa linha é a sua mão.'; } }, voar); }; voar(); }); return h`<section class="cheia tocar chegada"><div class="dizer"><h1 tabindex="-1">Para a hora da vontade de fumar.</h1><p class="dica" role="status">${parado || !temCena ? 'Um passo por vez.' : 'Arraste a folha.'}</p></div><div class="pe"><a class="acao viva" href="#/socorro">Estou com vontade agora</a>${escala('abrir','Ou toque no nível da vontade')}<button class="segunda" data-faz="parada:chegada">Começar</button><p class="mini">Grátis, sem cadastro. Use em local seguro, nunca ao dirigir. Menor de 18? Procure a UBS.</p><a class="apoio-entrada" href="#/apoiar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21C9 18 2 14 2 8a5.4 5.4 0 0 1 10-3 5.4 5.4 0 0 1 10 3c0 6-7 10-10 13Z"/></svg>Conheça o projeto e apoie por Pix</a></div></section>`; };
 
 /** O quadro do início: sempre uma única coisa a fazer agora. */
 const quadro = (rotulo, tempo, desenho, t, p, c) => h`<section class="agora"><p class="rotulo"><span>${rotulo}</span>${tempo && h`<span>${tempo}</span>`}</p><div class="cena-ic">${ic(desenho)}</div><h2>${t}</h2><p>${p}</p>${c}</section>`;
 function agoraQuadro({ a, hoje, sumiu, tropeco, meta, marcasHoje }) {
-  const fumou = marcasHoje.filter(m => m.f && (e.tipo === 'cigarro' ? !m.produto || m.produto !== 'vape' : ['cigarro','ambos'].includes(m.produto))).length, { id, ja, extra, espera } = C.agora(), p = id && C.PARADAS[id], n = id ? C.falta(id) : 0, F = a.f === 'travessia' ? h`<a class="liga centro" href="#/fumei">Fumei</a>` : '', M = h`<a class="liga centro" href="#/marcar">Marcar um cigarro</a>`;
+  const fumou = marcasHoje.filter(m => m.f && ['cigarro','ambos'].includes(m.produto)).length, { id, ja, extra, espera } = C.agora(), p = id && C.PARADAS[id], n = id ? C.falta(id) : 0, F = a.f === 'travessia' ? h`<a class="liga centro" href="#/fumei">Fumei</a>` : '', M = h`<a class="liga centro" href="#/marcar">Marcar um cigarro</a>`;
   if (sumiu) return quadro('Agora', null, 'pessoa', 'Como foram estes dias?', 'Pode contar como foi mesmo.', h`<div class="opcoes"><a class="segunda" href="#/quais">Registrar por dia</a><button class="segunda" data-faz="volta:pular">Agora não</button><button class="segunda" data-faz="volta:voltei">Voltei a fumar</button></div>`);
   if (a.f === 'travessia' && seguidos() >= 3 && !(e.feitos.apertou && entre(e.feitos.apertou, hoje) < 3)) return quadro('Agora', null, 'ubs', 'Estes dias apertaram.', 'Quer tentar de novo, desta vez com tratamento?', h`<a class="acao viva" href="#/tratamento">Ver tratamento grátis</a><button class="segunda" data-faz="recomecar">Escolher outro dia</button><button class="liga centro" data-faz="adiar:apertou">Seguir assim</button>`);
   if (tropeco) return quadro('Agora', '2 min', 'saidas', 'Depois de um tropeço', 'Beba água, mude de lugar e tire o resto de perto. O que deu vontade desta vez pode virar uma saída pronta.', h`<a class="acao viva" href="#/planos">Ajustar meu plano</a><button class="liga centro" data-faz="praticar:rajada">Atravessar uma rajada</button>`);
@@ -438,17 +574,54 @@ telas.hoje = () => {
   const topo = sumiu ? h`<h1 tabindex="-1">Que bom te ver de novo.</h1>` : a.f === 'travessia' ? (a.n === 0 && !tropeco ? h`<h1 tabindex="-1">Hoje é o seu dia.</h1><p>Uma hora de cada vez.</p>` : n > 0 ? h`<h1 tabindex="-1"><span class="numero">${n}</span> ${n === 1 ? 'dia' : 'dias'}<br>sem uso no plano</h1><p>${tropeco ? 'E um tropeço hoje. Você já voltou.' : episodios().length ? `E ${plural(episodios().length, 'episódio registrado', 'episódios registrados')}.` : 'Um dia de cada vez.'}</p>` : h`<h1 tabindex="-1">Hoje continua valendo.</h1><p>A próxima escolha ainda é sua.</p>`)
     : a.f === 'preparo' ? h`<h1 tabindex="-1">${a.n === 1 ? 'Seu dia é amanhã.' : h`<span class="numero">${a.n}</span> dias<br>até o seu dia`}</h1><p>${porExtenso(e.data)}.${meta != null ? ` Hoje, no máximo ${plural(meta, 'cigarro', 'cigarros')}.` : ''}</p>`
       : h`<h1 tabindex="-1">${a.n === 0 ? 'Você começou.' : 'Conhecendo o que te puxa.'}</h1><p>${a.n < 3 ? `Dia ${a.n + 1} de 3.` : 'No seu tempo.'}</p>`;
-  return h`<section class="ceu">${topo}</section><section class="chao folha">${agoraQuadro({ a, hoje, sumiu, tropeco, meta, marcasHoje })}${a.f === 'travessia' && !sumiu && h`<a class="segunda" href="#/quais">Registrar meus dias</a>`}${a.f === 'travessia' && e.planos.length > 0 && (x => h`<p class="nota">Hoje, <b>se ${T.MOMENTOS[x.m].se}</b>, ${meu(x.entao)}.</p>`)(e.planos[a.n % e.planos.length])}<a class="j-atalho" href="#/jogos"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 6h8c3 0 4 3 5 8s-1 7-4 4l-2-2H9l-2 2c-3 3-5 1-4-4s2-8 5-8Z"/><path d="M6 11h4M8 9v4m7-1h.3m2-2h.3"/></svg><span><b>Jogos para uma pausa</b><small>Respire, distraia a mente ou treine o foco.</small></span><span aria-hidden="true">→</span></a><a class="pesado" href="#/pratica/emocao">${ic('emocao')}<span>O dia está pesado? Vamos dar nome a isso.</span></a>${!E.guardou && h`<p class="nota forte">${avisoDados()}</p>`}${iPhone && !instalado && !e.avisoInstalar && e.feitos.m1 && h`<section class="nota"><p><b>No iPhone, guarde o app na Tela de Início.</b> Sem isso, o Safari pode apagar suas marcas depois de alguns dias.</p><div class="fila"><a class="liga" href="#/instalar">Ver como</a><button class="liga" data-faz="dispensar">Agora não</button></div></section>`}${desenhoCaminho()}${atalhoApoio()}</section>`;
+  return h`<section class="ceu">${topo}</section><section class="chao folha">${escala('abrir','Iniciar SOS com uma nota de vontade')}${agoraQuadro({ a, hoje, sumiu, tropeco, meta, marcasHoje })}${a.f === 'travessia' && !sumiu && h`<a class="segunda" href="#/quais">Registrar meus dias</a>`}${a.f === 'travessia' && e.planos.length > 0 && (x => h`<p class="nota">Hoje, <b>se ${T.MOMENTOS[x.m].se}</b>, ${meu(x.entao)}.</p>`)(e.planos[a.n % e.planos.length])}<a class="j-atalho" href="#/jogos"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 6h8c3 0 4 3 5 8s-1 7-4 4l-2-2H9l-2 2c-3 3-5 1-4-4s2-8 5-8Z"/><path d="M6 11h4M8 9v4m7-1h.3m2-2h.3"/></svg><span><b>Jogos para uma pausa</b><small>Respire, distraia a mente ou treine o foco.</small></span><span aria-hidden="true">→</span></a><a class="pesado" href="#/pratica/emocao">${ic('emocao')}<span>O dia está pesado? Vamos dar nome a isso.</span></a>${!E.guardou && h`<p class="nota forte">${avisoDados()}</p>`}${iPhone && !instalado && !e.avisoInstalar && e.feitos.m1 && h`<section class="nota"><p><b>No iPhone, guarde o app na Tela de Início.</b> Sem isso, o Safari pode apagar suas marcas depois de alguns dias.</p><div class="fila"><a class="liga" href="#/instalar">Ver como</a><button class="liga" data-faz="dispensar">Agora não</button></div></section>`}${desenhoCaminho()}${atalhoApoio()}</section>`;
 };
 
 // ---------- mochila: tudo o que existe, pela necessidade ----------
-const RECURSOS = { ...Object.fromEntries(Object.entries(T.PRATICAS).map(([k, x]) => [k, [x.nome, x.tempo, 'pratica/' + k]])), marcar: ['Marcar um cigarro', 'O que deu vontade, em dois toques', 'marcar'], mapa: ['Meu mapa', 'Onde seus cigarros se juntam', 'mapa'], travessia: ['Minha travessia', 'Dias, vontades e o que muda no corpo', 'progresso'], saidas: ['Minhas saídas', 'O que fazer em cada momento difícil', 'planos'], dia: ['Meu dia', 'Marcar ou mudar', 'data'], motivos: ['Meus motivos', 'Por que isso importa', 'motivos'], pessoa: ['Minha pessoa', 'Para ligar num aperto', 'pessoa'], ubs: ['Tratamento gratuito', 'Cartão para levar ao posto', 'tratamento'], cuidado: ['Remédios e saúde', 'Rever as perguntas de segurança', 'cuidado'] };
+const RECURSOS = { ...Object.fromEntries(Object.entries(T.PRATICAS).map(([k, x]) => [k, [x.nome, x.tempo, 'pratica/' + k]])), marcar: ['Marcar um cigarro', 'O que deu vontade, em dois toques', 'marcar'], mapa: ['Meu mapa', 'Onde seus cigarros se juntam', 'mapa'], travessia: ['Minha travessia', 'Dias, vontades e o que muda no corpo', 'progresso'], saidas: ['Minhas saídas', 'O que fazer em cada momento difícil', 'planos'], dia: ['Meu dia', 'Marcar ou mudar', 'data'], motivos: ['Fontes de força', 'Motivos, palavras e ensaio', 'motivos'], pessoa: ['Minha pessoa', 'Para ligar num aperto', 'pessoa'], ubs: ['Tratamento gratuito', 'Cartão para levar ao posto', 'tratamento'], cuidado: ['Remédios e saúde', 'Rever as perguntas de segurança', 'cuidado'] };
 const GRUPOS = [['Para a hora da vontade', ['rajada', 'segurar', 'onda', 'agua', 'respirar', 'andar', 'galhos', 'lugar', 'frase', 'pensamento', 'emocao']], ['Para se entender', ['marcar', 'mapa', 'travessia']], ['O que você preparou', ['saidas', 'dia', 'motivos', 'pessoa']], ['Ajuda de gente', ['ubs', 'cuidado']]];
 telas.mochila = () => { const onde = k => Object.values(C.PARADAS).find(p => p.guarda === k), conhece = k => !onde(k) || Object.values(C.PARADAS).some(p => p.guarda === k && C.feita(p.id)) || e.ondas.some(o => o.p === k); return pagina('Sua mochila', 'Tudo o que o caminho te apresenta fica aqui.', h`${GRUPOS.map(([g, l]) => h`<section><h2>${g}</h2><div class="pecas">${l.filter(k => (k !== 'dia' || fase().f !== 'travessia') && (!['andar', 'segurar'].includes(k) || podeAndar())).map(k => { const [a, b, r] = RECURSOS[k]; return h`<a class="peca ${k === 'rajada' ? 'larga' : ''}" href="#/${r}">${ic(k === 'marcar' ? 'marcar' : k)}<b>${a}</b><small>${b}</small>${!conhece(k) && h`<em>Ainda não usou</em>`}</a>`; })}</div></section>`)}`); };
 
 // ---------- ações ----------
 const inicio = x => salvar({ inicio: e.inicio ?? dia(), ...x });
 const faz = {
+  usarFonte(k) {
+    const q = e.forcas[+k];
+    if (!q) return;
+    const mostrarForca = fonteAtiva() !== q;
+    salvar({mostrarForca, forcas:[q,...e.forcas.filter(x=>x!==q)]});
+    mostrar(false);
+    avisar(!E.guardou ? avisoDados() : mostrarForca ? 'Disponível em Minha força no SOS.' : 'Retirado do SOS.');
+  },
+  excluirFonte(k) {
+    const q = e.forcas[+k];
+    if (!q || !confirm('Apagar este lembrete do aparelho?')) return;
+    salvar({forcas:e.forcas.filter(x=>x!==q),mostrarForca:e.mostrarForca && +k !== 0});
+    mostrar(false);
+    avisar(E.guardou ? 'Lembrete apagado.' : avisoDados());
+  },
+  sosMomento(k) { if (Object.hasOwn(T.MOMENTOS,k) && k !== 'volante') abrirSOS(null,k); },
+  nivel(k,b) {
+    const [quando,valor] = k.split('-'), n = Number(valor);
+    if (!Number.isInteger(n) || n < 0 || n > 10) return;
+    if (quando === 'abrir') return abrirSOS(n,null);
+    if (!v) return;
+    const nota = b.getAttribute('aria-pressed') === 'true' ? null : n;
+    pressionarNota(b,nota);
+    if (quando === 'inicio' && v.crise) {
+      v.a = nota;
+      lembrarV();
+    } else if (quando === 'fim' && v.fim) {
+      const o = episodios().find(x=>x.t===v.t);
+      if (o && e.registrar) {
+        salvar({ondas:e.ondas.map(x=>x===o ? {...x,d:nota,apos:nota!=null} : x)});
+        const campo = $('.notas-sos [name=d]');
+        if (campo) campo.value = nota ?? '';
+        if (!E.guardou) avisar(avisoDados());
+      }
+      $('#par-sos').textContent = `Início: ${v.a ?? '—'} · Depois: ${nota ?? '—'}${!e.registrar ? ' · Sem guardar' : ''}`;
+    }
+  },
   relato(k, b) {
     const t = +b.closest('details').dataset.t;
     const o = episodios().find(x => x.t === t);
@@ -489,13 +662,22 @@ const faz = {
   /** O segundo toque de um dedo que treme nunca responde à pergunta seguinte. */
   crise(r) { if (r !== 'mal' && !window.__rapido && performance.now() - trocou < 500) return; responde(r); if (e.som && !som.ligado && v?.crise && !['mal', 'volante'].includes(v.no)) som.ligar(); }, ouvir() { const on = !(e.som || e.voz); salvar({ som: on, voz: on }); voz.ligada = on; if (on) { voz.pedida(); som.ligar(); voz.falar($('.fala')?.textContent ?? ''); } else { som.desligar(); voz.calar(); } $('.fala')?.setAttribute('aria-live', on ? 'off' : 'polite'); const b = $('[data-faz=ouvir]'); if (b) b.textContent = on ? 'Sem som' : 'Som'; },
   terminar, som() { salvar({ som: !e.som }); e.som ? som.ligar() : som.desligar(); troca('som', e.som ? 'Desligar som' : 'Ligar som do vento'); }, voz() { salvar({ voz: !e.voz }); voz.ligada = e.voz; if (e.voz) { voz.pedida(); voz.falar($('.fala')?.textContent || 'Voz ligada.'); } else voz.calar(); troca('voz', e.voz ? 'Desligar voz' : 'Ouvir as frases'); }, tremer() { salvar({ tremer: !e.tremer }); if (e.tremer) tremer(30); troca('tremer'); },
-  frase(i) { salvar({ frase: T.FRASES[i] }); $('#frase').textContent = `“${T.FRASES[i]}”`; $$('.ficha').forEach((b, j) => b.setAttribute('aria-pressed', j === +i)); }, emocao(i) { const [n, a, b] = T.EMOCOES[i].map(pal); $('#em').innerHTML = h`<p class="fala surge" style="min-height:0">É ${n}. Pode ficar um pouco.</p><p>${a}</p><p><b>${b}</b></p>${n === 'tristeza' && h`<p class="mini">Se está assim há muitos dias, a UBS ajuda. Se pensa em morrer, <a href="#/ajuda">fale com alguém agora</a>.</p>`}`; $$('.ficha').forEach((x, j) => x.setAttribute('aria-pressed', j === +i)); voz.falar(a, b); }, pensamento(i) { const [n, a, b] = T.PENSAMENTOS[i].map(pal); $('#pe').innerHTML = h`<p class="mini">Estou tendo o pensamento de que…</p><p class="fala surge" style="min-height:0">${n}</p><p>${a}</p><p class="nota"><b>${b}</b></p>`; $$('.ficha').forEach((x, j) => x.setAttribute('aria-pressed', j === +i)); voz.falar(a, b); },
-  fumei(k) { const t = Date.now(), n = { marcas: [...e.marcas, { t, m: k ? [k] : [], s: null, f: true, produto:produto() }] }; if (e.data && entre(e.data, dia()) >= 0) n.dias = { ...e.dias, [dia()]: 'fumei' }; const novo = fase().f === 'novo'; novo ? salvar(n) : inicio(n); v = null; ir(novo ? 'acolher' : fase().f === 'travessia' ? 'retomar' : 'hoje'); }, recomecar() { enc = null; ir('parada/data'); }, volta(k) { salvar({ visto: dia() }); if (k === 'pular') mostrar(); else faz.recomecar(); },
-  mm(k, b) { m.m = m.m.includes(k) ? m.m.filter(x => x !== k) : [...m.m, k]; b.setAttribute('aria-pressed', m.m.includes(k)); }, ms(k, b) { m.s = m.s === k ? null : k; $$('#ms .ficha').forEach(x => x.setAttribute('aria-pressed', x === b && m.s === k)); }, marcou(f) { const x = { marcas: [...e.marcas, { t: Date.now(), ...m, f: f === '1', produto:f === '1' ? produto() : null }] }; if (f === '1' && e.data && entre(e.data, dia()) >= 0) x.dias = { ...e.dias, [dia()]: 'fumei' }; inicio(x); avisar('Marcado.'); ir('mapa'); }, desmarcar(t) { const x = e.marcas.find(q => q.t === +t), marcas = e.marcas.filter(q => q !== x), d = x && dia(new Date(x.t)), dias = { ...e.dias }; if (x?.f && !marcas.some(q => q.f && dia(new Date(q.t)) === d)) delete dias[d]; salvar({ marcas, dias }); avisar('Marca apagada.'); mostrar(); },
+  frase(i) { salvar({ frase: T.FRASES[i] }); $('#frase').textContent = `“${T.FRASES[i]}”`; $$('.ficha').forEach((b, j) => b.setAttribute('aria-pressed', j === +i)); }, emocao(i) { const [n, a, b] = T.EMOCOES[i].map(pal); $('#em').innerHTML = h`<p class="fala surge" style="min-height:0">Você escolheu ${n}.</p><p>${a}</p><p><b>${b}</b></p>${n === 'tristeza' && h`<p class="mini">Se está assim há muitos dias, a UBS ajuda. Se pensa em morrer, <a href="#/ajuda">fale com alguém agora</a>.</p>`}`; $$('.ficha').forEach((x, j) => x.setAttribute('aria-pressed', j === +i)); voz.falar(a, b); }, pensamento(i) { const [n, a, b] = T.PENSAMENTOS[i].map(pal); $('#pe').innerHTML = h`<p class="mini">Estou tendo o pensamento de que…</p><p class="fala surge" style="min-height:0">${n}</p><p>${a}</p><p class="nota"><b>${b}</b></p>`; $$('.ficha').forEach((x, j) => x.setAttribute('aria-pressed', j === +i)); voz.falar(a, b); },
+  fumei(k) { const t = Date.now(), n = { marcas: [...e.marcas, { t, m: k ? [k] : [], s: null, f: true, produto:produto() }] }; const novo = fase().f === 'novo'; novo ? salvar(n) : inicio(n); v = null; ir(novo ? 'acolher' : fase().f === 'travessia' ? 'retomar' : 'hoje'); }, recomecar() { enc = null; ir('parada/data'); }, volta(k) { salvar({ visto: dia() }); if (k === 'pular') mostrar(); else faz.recomecar(); },
+  mm(k, b) { m.m = m.m.includes(k) ? m.m.filter(x => x !== k) : [...m.m, k]; b.setAttribute('aria-pressed', m.m.includes(k)); }, ms(k, b) { m.s = m.s === k ? null : k; $$('#ms .ficha').forEach(x => x.setAttribute('aria-pressed', x === b && m.s === k)); }, marcou(f) { const x = { marcas: [...e.marcas, { t: Date.now(), ...m, f: f === '1', produto:f === '1' ? produto() : null }] }; inicio(x); avisar('Marcado.'); ir('mapa'); }, desmarcar(t) {
+    // A anotação retrospectiva pertence ao calendário, não à marca do mapa.
+    const marcas = [...e.marcas], indice = marcas.findLastIndex(q => q.t === +t);
+    if (indice < 0) return;
+    marcas.splice(indice,1);
+    salvar({ marcas });
+    avisar('Marca apagada.'); mostrar(); },
   momento(k) { pl = k; mostrar(false); $('#saida h2')?.focus(); $('#saida')?.scrollIntoView({ block: 'center', behavior: parado ? 'auto' : 'smooth' }); }, entao(i) { porPlano(pal(T.MOMENTOS[pl].entao[i])); }, tirar(i) { salvar({ planos: e.planos.filter((_, j) => j !== +i) }); mostrar(); }, semPessoa() { salvar({ pessoa: null }); avisar('Apagado.'); ir(origem ?? 'mochila'); },
   feito(id) { salvar({ feitos: { ...e.feitos, [id]: dia() } }); avisar('Anotado.'); mostrar(); }, dispensar() { salvar({ avisoInstalar: true }); mostrar(); }, tipo(k) { salvar({ tipo: k, ...(k === 'vape' ? { reduzir: false } : {}) }); mostrar(false); $(`[data-faz="tipo:${k}"]`)?.focus({ preventScroll: true }); },
   async copiarCartao() { const t = [vape() ? 'QUERO PARAR COM O VAPE' : 'QUERO PARAR DE FUMAR', ...cartao().map(x => x.join(': ')), 'Quero perguntar:', ...PERGUNTAS.map(x => '- ' + x)].join('\n'); try { await navigator.clipboard.writeText(t); avisar('Copiado.'); } catch { avisar('Não consegui copiar. Tente imprimir ou tirar foto da tela.'); } }, imprimir() { print(); },
   async mostrar() { const l = e.ondas.filter(o => o.l).map(o => o.l); if (v?.traco && !l.length) l.push(v.traco); const b = await cena.cartaz(l); if (!b) return avisar('Não consegui montar a imagem.'); const f = new File([b], 'folego.png', { type: 'image/png' }); if (navigator.canShare?.({ files: [f] })) { try { await navigator.share({ files: [f] }); return; } catch (x) { if (x.name === 'AbortError') return; } } baixar(b, 'folego.png'); avisar('Imagem guardada.'); },
+  original() {
+    if (E.original() != null) baixar(new Blob([E.original()], {type:'application/json'}), `folego-original-${dia()}.json`);
+  },
   copia() { baixar(new Blob([JSON.stringify(e)], { type: 'application/json' }), `folego-copia-${dia()}.json`); avisar('Cópia guardada nos seus arquivos.'); }, apagarTudo() { if (!confirm('Apagar tudo o que você marcou neste aparelho? Não dá para desfazer.')) return; if (!apagar()) return avisar('O navegador não permitiu apagar os dados.'); som.desligar(); voz.ligada = false; v = null; enc = null; mostrarLinhas(); avisar('Tudo apagado.'); ir('hoje'); }, sair() { v = null; lembrarV(); location.replace('https://www.google.com.br/'); }, async instalar() { await convite?.prompt(); convite = null; ir('hoje'); },
 };
 const troca = (k, t) => { const b = $(`[data-faz="${k}"]`); if (!b) return; b.setAttribute('aria-pressed', e[k]); const s = $('span', b); if (s) s.textContent = e[k] ? 'ligado' : 'desligado'; else if (t) b.textContent = t; };
@@ -504,6 +686,21 @@ const porPlano = t => { const p = [...e.planos.filter(x => x.m !== pl), { m: pl,
 const escolherTipo = () => h`<div class="fichas">${[['cigarro', 'Cigarro'], ['vape', 'Vape'], ['ambos', 'Os dois']].map(([k, t]) => h`<button type="button" class="ficha" data-meu aria-pressed="${e.tipo === k}" data-faz="tipo:${k}">${t}</button>`)}</div>`;
 const erro = t => { const p = $('#erro'); p.textContent = t; p.hidden = false; p.scrollIntoView({ block: 'center' }); return false; };
 const formas = {
+  ff(d) {
+    const i = Number(d.get('indice')), forcas = [...e.forcas];
+    if (!Number.isInteger(i) || (i === -1 ? forcas.length >= 20 : !forcas[i])) return avisar('Volte à lista e tente de novo.');
+    const q = Object.fromEntries(['motivo','objeto','frase','se','entao'].map(k=>[k,String(d.get(k) ?? '').trim()]));
+    if (!Object.values(q).some(Boolean)) return avisar('Escreva pelo menos um lembrete.');
+    if (!!q.se !== !!q.entao) {
+      $('#ff').elements[q.se ? 'entao' : 'se'].focus();
+      return avisar('Complete as duas partes do plano ou deixe ambas em branco.');
+    }
+    if (i === -1) forcas.push(q);
+    else forcas[i] = q;
+    salvar({forcas});
+    avisar(E.guardou ? 'Lembrete guardado.' : avisoDados());
+    ir('motivos');
+  },
   pref(d) {
     salvar({fixa:d.get('fixa') || null,aprender:d.has('aprender'),registrar:d.has('registrar'),sentado:d.has('sentado')});
     mostrar(); avisar(E.guardou ? 'Preferências guardadas.' : avisoDados());
@@ -517,12 +714,16 @@ const formas = {
     const dias = { ...e.dias }, produtos = { ...e.produtos }, hoje = dia();
     let consumo = false;
     for (const [data, valor] of d) {
-      if (E.marcado(data) || !e.data || data < e.data || data > hoje || !/^\d{4}-\d\d-\d\d$/.test(data)) continue;
-      if (dias[data] === valor) continue;
-      if (valor) produtos[data] = e.tipo; else delete produtos[data];
-      if (valor === 'fumei') { consumo ||= dias[data] !== valor; dias[data] = valor; }
-      else if (data < hoje && valor === 'livre') dias[data] = valor;
-      else if (!valor) delete dias[data];
+      if (E.marcado(data) || !e.data || data < e.data || data > hoje || !E.dataValida(data)) continue;
+      if (!valor) { delete dias[data]; delete produtos[data]; continue; }
+      if (valor === 'livre' && data < hoje) {
+        if (dias[data] !== 'livre') produtos[data] = e.tipo;
+        dias[data] = 'livre';
+      } else if (['fumei','cigarro','vape','cigarro+vape'].includes(valor)) {
+        consumo ||= dias[data] !== 'fumei';
+        if (valor !== 'fumei' || dias[data] !== 'fumei' || e.tipo === 'ambos') produtos[data] = valor === 'fumei' ? e.tipo : valor;
+        dias[data] = 'fumei';
+      }
     }
     if (!salvar({ visto: hoje, dias, produtos })) avisar(avisoDados());
     ir(consumo ? 'retomar' : 'hoje');
@@ -539,7 +740,15 @@ document.addEventListener('submit', a => { a.preventDefault();
   if (a.target.matches('.notas-sos')) {
     const o = episodios().find(x => x.t === +a.target.closest('details').dataset.t);
     const d = new FormData(a.target), nota = k => d.get(k) === '' ? null : Number(d.get(k));
-    if (o) anotar(o, {a:nota('a'), d:nota('d'), gatilho:d.get('gatilho') || null}, a.target);
+    if (o) {
+      const a0 = nota('a'), d0 = nota('d');
+      anotar(o, {a:a0,d:d0,durante:!!o.durante && a0===o.a,apos:!!o.apos && d0===o.d,gatilho:d.get('gatilho') || null},a.target);
+      if (v?.fim && v.t === o.t && $('#par-sos')) {
+        v.a = a0;
+        pressionarNota($('.notas-toque button'),d0);
+        $('#par-sos').textContent = `Início: ${a0 ?? '—'} · Depois: ${d0 ?? '—'}`;
+      }
+    }
     return;
   }
   formas[a.target.id]?.(new FormData(a.target)); });
@@ -547,7 +756,7 @@ document.addEventListener('change', a => { const t = a.target; if (t.id === 'arq
     const arquivo = t.files[0];
     t.value = '';
     if (!arquivo || arquivo.size > 6 * 1024 * 1024) return avisar('Escolha uma cópia de até 6 MB.');
-    arquivo.text().then(x => { let j; try { j = JSON.parse(x); } catch { /* não é cópia */ } if (!j || !E.copiaValida(j)) return avisar('Este arquivo não é uma cópia do Fôlego.'); if (!confirm('Substituir todos os dados locais pela cópia? Guarde uma cópia atual primeiro se quiser conservar os dois históricos.')) return;
+    arquivo.text().then(x => { let j; try { j = JSON.parse(x); } catch { /* não é cópia */ } if (!j || !E.copiaValida(j)) return avisar('Cópia incompleta ou incompatível. Seus dados atuais foram mantidos.'); if (!confirm('Substituir todos os dados locais pela cópia? Guarde uma cópia atual primeiro se quiser conservar os dois históricos.')) return;
     if (!E.restaurar(j)) return avisar('Não foi possível restaurar. Os dados anteriores foram mantidos.');
     v = enc = null; lembrarV(); voz.ligada = e.voz; mostrarLinhas(); avisar('Cópia restaurada.'); ir('hoje'); }).catch(() => avisar('Não foi possível ler a cópia.')); return; }
   if (t.name === 'rem' || t.name === 'sit') { const g = $$(`input[name=${t.name}]`); if (t.checked) g.forEach(x => { if (t.value === 'nenhum' ? x !== t : x.value === 'nenhum') x.checked = false; }); } if (t.name === 'data') $('#outra').hidden = t.value !== 'outra'; if (t.name === 'modo') $('#quantos').hidden = t.value !== 'menos'; if (t.id === 'falou') { salvar({ falou: t.checked, ...(!t.checked && fase().f === 'preparo' ? { data: null, reduzir: false } : {}) }); mostrar(false); $('#falou')?.focus(); }
@@ -567,10 +776,10 @@ const giro = { ligado: false, meio: null, ouvir(a) { if (a.gamma == null) return
 if (!pedeGiro) { if (matchMedia('(pointer:coarse)').matches && e.giro) giro.ligar(); } else if (e.giro) addEventListener('click', () => { if (e.giro) giro.ligar(); }, { once: true });
 const enquadrar = () => { const c = $('.ceu', tela), base = c ?? $('.dizer', tela) ?? tela, l = $$('h1:not(.lido),p,.fala', base).filter(x => !c ? !x.closest('.pe') : true).map(x => x.getBoundingClientRect().bottom + scrollY), pe = !c && $('.pe.folha', tela), fim = c ? c.getBoundingClientRect().bottom + scrollY : pe ? pe.getBoundingClientRect().top + scrollY + 20 : 0; cena.enquadrar({ aberta: !c && !pe, texto: Math.max(120, ...l), fim: deitado() && !c ? innerHeight : fim, alto: c?.classList.contains('alto'), lado: deitado() && (c || pe), piso: $('.tocar>.pe', tela)?.getBoundingClientRect().top }); rolou(); };
 addEventListener('resize', () => setTimeout(enquadrar, 200)); document.fonts?.ready.then(() => enquadrar());
-const CHEIAS = ['parada', 'socorro', 'pratica', 'treino'], CAMINHO = ['hoje'], MOCHILA = ['mochila', 'mapa', 'marcar', 'plano', 'planos', 'pessoa', 'motivos', 'cuidado', 'cuidados', 'tratamento', 'progresso'];
+const CHEIAS = ['parada', 'socorro', 'pratica', 'treino'], CAMINHO = ['hoje'], MOCHILA = ['mochila', 'mapa', 'marcar', 'plano', 'planos', 'pessoa', 'motivos', 'fonte', 'ensaio', 'cuidado', 'cuidados', 'tratamento', 'progresso'];
 function mostrar(topo = true) {
   for (const f of limpeza.splice(0)) try { f(); } catch { /* segue */ } voz.calar(); const [r, arg, passo] = (location.hash.slice(2) || 'hoje').split('/'), d = desvio(r, arg); if (d) { history.replaceState(null, '', '#/' + d); return mostrar(topo); } const nome = Object.hasOwn(telas, r) ? r : 'hoje', cheia = CHEIAS.includes(nome); if (!cheia) { cena.soprar(.12); som.pausar(); } if (['hoje', 'parada', 'mochila', 'plano', 'mapa', 'progresso', 'mais'].includes(nome)) { v = null; if (nome !== 'parada') rumoData = false; } if (nome !== 'progresso' && nome !== 'passou' && nome !== 'treinou') cena.mostrarAntigas(nome === 'hoje' ? e.ondas.filter(o => o.l).map(o => o.l).slice(-5) : []);
-  tela.innerHTML = (origem = nome === 'parada' || !['motivos', 'planos', 'tratamento', 'pessoa', 'deslize', 'progresso'].includes(nome) ? null : origem ?? (telaAntes?.startsWith('parada/') ? telaAntes : null), telaAntes = location.hash.slice(2), telas[nome](arg, passo)); if (vape() && !['cuidado', 'cuidados', 'ajuda', 'primeiro', 'sobre', 'inicio', 'jogos', 'apoiar'].includes(nome)) emVape(tela); enquadrar(); $('#abas').hidden = cheia || fase().f === 'novo'; for (const a of $$('#abas a')) (a.hash === '#/hoje' ? CAMINHO : a.hash === '#/mochila' ? MOCHILA : []).includes(nome) ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current');
+  tela.innerHTML = (origem = nome === 'parada' || !['motivos', 'fonte', 'ensaio', 'planos', 'tratamento', 'pessoa', 'deslize', 'progresso'].includes(nome) ? null : origem ?? (telaAntes?.startsWith('parada/') ? telaAntes : null), telaAntes = location.hash.slice(2), telas[nome](arg, passo)); if (vape() && !['cuidado', 'cuidados', 'ajuda', 'primeiro', 'sobre', 'inicio', 'jogos', 'apoiar'].includes(nome)) emVape(tela); enquadrar(); $('#abas').hidden = cheia || fase().f === 'novo'; for (const a of $$('#abas a')) (a.hash === '#/hoje' ? CAMINHO : a.hash === '#/mochila' ? MOCHILA : []).includes(nome) ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current');
   document.body.className = ['amanhecer', 'dia', 'tarde'].includes(luzDaHora(new Date().getHours() + new Date().getMinutes() / 60)) ? 'claro' : 'escuro'; $('meta[name=theme-color]').content = { noite: '#070e18', madrugada: '#091320', amanhecer: '#1d2e4a', dia: '#123c50', tarde: '#1b2f50' }[luzDaHora(new Date().getHours() + new Date().getMinutes() / 60)]; document.body.classList.toggle('em-parada', nome === 'parada'); { const x = $('#topo nav a:last-child'); x.hidden = nome === 'socorro'; x.textContent = nome === 'parada' ? 'Sair' : 'Mais'; x.hash = nome === 'parada' ? '#/hoje' : '#/mais'; const j = $('#topo .atalho-jogos'); j.hidden = cheia; if (nome === 'jogos') j.setAttribute('aria-current','page'); else j.removeAttribute('aria-current'); const a = $('#topo .atalho-apoiar'); a.hidden = cheia; if (nome === 'apoiar') a.setAttribute('aria-current','page'); else a.removeAttribute('aria-current'); } cena.florir(C.feitas()); if (cheia && nome !== 'parada' && e.som && !som.ligado) som.ligar(); if (nome === 'hoje' && e.data && !$('[data-faz^=volta]')) { if (e.visto !== dia()) salvar({ visto: dia() }); }
   if (topo) { scrollTo(0, 0); if (mostrar.ja) $('h1', tela)?.focus({ preventScroll: true }); } mostrar.ja = true; lembrarV(); mostrar.dia = dia();
 }

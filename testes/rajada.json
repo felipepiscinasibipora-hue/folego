@@ -1,0 +1,126 @@
+{
+  "sha256Fonte": "8cc2e2aae53c7208004d09c7aa14b1398541dd2b365ce1668484be5c79936336",
+  "taxa": 24000,
+  "trechos": [
+    {
+      "nome": "01-000s",
+      "inicioMs": 0,
+      "fimExclusivoMs": 4620,
+      "tempo": 0,
+      "texto": "Deslize o dedo pela tela. A folha acompanha você.",
+      "sha256PCM": "d630ccac079f12da4d518c054c75acdd505edc23ef24c543acb5511e59befe73"
+    },
+    {
+      "nome": "02-009s",
+      "inicioMs": 5750,
+      "fimExclusivoMs": 10020,
+      "tempo": 9,
+      "texto": "Leve a folha até as luzes. Não tem como errar.",
+      "sha256PCM": "e6f04ffbd1d8ab1d35b3b3bc57f428e55632a4a2e14907b3f07ded3074827140"
+    },
+    {
+      "nome": "03-018s",
+      "inicioMs": 11360,
+      "fimExclusivoMs": 14980,
+      "tempo": 18,
+      "texto": "Continue acompanhando a folha. Sem pressa.",
+      "sha256PCM": "419c8b2d2ab3773bf95fe0ad7f2ceaa074c9a7ccb814e80738309ba7518b28c1"
+    },
+    {
+      "nome": "04-026s",
+      "inicioMs": 16180,
+      "fimExclusivoMs": 21080,
+      "tempo": 26,
+      "texto": "Perceba como você se sente agora. Sem precisar mudar nada.",
+      "sha256PCM": "66685d38804a152eabefc01fe8d1f10908bbab3d5056d4fa971c59e9d2aeac60"
+    },
+    {
+      "nome": "05-038s",
+      "inicioMs": 21850,
+      "fimExclusivoMs": 26010,
+      "tempo": 38,
+      "texto": "O que você sente não precisa decidir o que você faz.",
+      "sha256PCM": "f0e91c6f5862ab194af8415433c55dfc00c1192e2bdfee8e57a75a0d97adff45"
+    },
+    {
+      "nome": "06-050s",
+      "inicioMs": 26960,
+      "fimExclusivoMs": 31970,
+      "tempo": 50,
+      "texto": "Respire naturalmente. Continue acompanhando a folha.",
+      "sha256PCM": "fe09b9afd0f131aaa9a38ea1ed8b7f063081eedb30180d3951b914bf5fb11dd5"
+    },
+    {
+      "nome": "07-064s",
+      "inicioMs": 33040,
+      "fimExclusivoMs": 36460,
+      "tempo": 64,
+      "texto": "Se estiver confortável, relaxe os ombros.",
+      "sha256PCM": "0da0ba3c3b46b39845400f7050b5b2b75e2e70414e8b880bf4aa16917b266a62"
+    },
+    {
+      "nome": "08-074s",
+      "inicioMs": 37200,
+      "fimExclusivoMs": 40750,
+      "tempo": 74,
+      "texto": "Solte o ar devagar. Sem forçar.",
+      "sha256PCM": "7ad025eb2a6780c045f43b6bb6a4494aca36475c361ad4378d82937a0e540165"
+    },
+    {
+      "nome": "09-088s",
+      "inicioMs": 41950,
+      "fimExclusivoMs": 45600,
+      "tempo": 88,
+      "texto": "O vento muda. Continue no seu ritmo.",
+      "sha256PCM": "5516cd67e909522f2c4322525023dcd2029dadc6e69ac09512dfed890617af17"
+    },
+    {
+      "nome": "10-102s",
+      "inicioMs": 46550,
+      "fimExclusivoMs": 49150,
+      "tempo": 102,
+      "texto": "Perceba como você se sente agora.",
+      "sha256PCM": "cf190742b8b2ad12c92071db8bf89e0931ff0f726846d376c74fe65de2fa5eae"
+    },
+    {
+      "nome": "11-118s",
+      "inicioMs": 49710,
+      "fimExclusivoMs": 52560,
+      "tempo": 118,
+      "texto": "Você não precisa decidir nada neste momento.",
+      "sha256PCM": "7ef7c1bddf258d88f5efca3728ba0df9a1fc039697362239fa7895d69f931ff1"
+    },
+    {
+      "nome": "12-130s",
+      "inicioMs": 53590,
+      "fimExclusivoMs": 56070,
+      "tempo": 130,
+      "texto": "O vento está ficando mais tranquilo.",
+      "sha256PCM": "2dc75059618086228d8d853cac6ac36b52ae9a58a92f1847597f9380e0ff8a88"
+    },
+    {
+      "nome": "13-144s",
+      "inicioMs": 56880,
+      "fimExclusivoMs": 59550,
+      "tempo": 144,
+      "texto": "Cada sensação tem seu próprio tempo.",
+      "sha256PCM": "e369ac9ef2824db50b6378bfabea853f38ad578cf0d8e916b056b37ee2518f44"
+    },
+    {
+      "nome": "14-162s",
+      "inicioMs": 60360,
+      "fimExclusivoMs": 63080,
+      "tempo": 162,
+      "texto": "Você dedicou este momento a cuidar de si.",
+      "sha256PCM": "89db0e94cdf14f6450a0d82960d6495634e9445bd95bdada72330ecae471657d"
+    },
+    {
+      "nome": "alternativa-mouse",
+      "inicioMs": 64180,
+      "fimExclusivoMs": 66190,
+      "tempo": 0,
+      "texto": "A folha acompanha você.",
+      "sha256PCM": "883ea93f3c16685d5b8bec8f9097767b38b60f6a0ce32863653d3faf55849b35"
+    }
+  ]
+}
