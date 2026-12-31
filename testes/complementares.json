@@ -1,0 +1,168 @@
+{
+  "sha256Fonte": "6eaecd28b3a9b7a0cbee5ed3c1d1e73cb31806059854351e5ccc3c92243d03fd",
+  "taxa": 24000,
+  "canais": 1,
+  "bits": 16,
+  "trechos": [
+    {
+      "contexto": "sos-caminhada",
+      "inicioMs": 0,
+      "fimExclusivoMs": 2880,
+      "texto": "Em lugar seguro, quer caminhar um pouco?",
+      "sha256PCM": "6eed5781bdfe63c5892daa47301c5ca203ed75de28167330ef11f2336568b432",
+      "sha256FLAC": "596e293675aa212ed75921f1f5aa1c89ea1b608816d53ddac36c61e9f29a65c1"
+    },
+    {
+      "contexto": "sos-volante",
+      "inicioMs": 3220,
+      "fimExclusivoMs": 7110,
+      "texto": "Guarde o celular. Só volte depois de parar em segurança.",
+      "sha256PCM": "5b181ae294520f7344cc9c1460b49c33da5ad8cd61b8c7a8ffdbae7bf2f5ddc1",
+      "sha256FLAC": "a2e5021812ca3012bf395cfb7656ffc577d756e7c4340530bdb750c7c3fc9ef5"
+    },
+    {
+      "contexto": "sos-hipoglicemia",
+      "inicioMs": 7530,
+      "fimExclusivoMs": 23140,
+      "texto": "Confusão, desmaio ou dificuldade para engolir: nada pela boca. Ligue 192. Se estiver alerta e puder engolir, confira a glicemia e siga o plano da sua equipe para hipoglicemia.",
+      "sha256PCM": "8a1f7d4f84d57eadc305502a6f6c20767933071a63714a6ddd5bb5626c0b87dc",
+      "sha256FLAC": "fa4a903b2c2f9eae21bff3c9655a66c5e48976b89cc735691ffa3c7ed01343af"
+    },
+    {
+      "contexto": "mao-inicio",
+      "inicioMs": 23330,
+      "fimExclusivoMs": 26690,
+      "texto": "Feche a mão de leve, sem prender o ar.",
+      "sha256PCM": "2356ceb3e7616ba81c1a75d8b3ea421d23a22ff9cab3686bd729776447e5727c",
+      "sha256FLAC": "f1c9e4ab182f53e8c47e57a2d7e9362d28707d5a908335df895bec100cf06257"
+    },
+    {
+      "contexto": "mao-respiracao",
+      "inicioMs": 26960,
+      "fimExclusivoMs": 29970,
+      "texto": "De leve. Respire normalmente.",
+      "sha256PCM": "484004a60115d2173a6624645ff5bf7658f3c9915d4f48960161cedbd307168b",
+      "sha256FLAC": "35bd13b36ce7fe2c851cb9c1e809c210e2d25ebf52a5fb75ff447767eef8211d"
+    },
+    {
+      "contexto": "onda-inicio",
+      "inicioMs": 30190,
+      "fimExclusivoMs": 33390,
+      "texto": "Se quiser, toque onde percebe a vontade.",
+      "sha256PCM": "8b2cbb40a5ae4e40f2b07cdac1f28e5dc599bf5bc807234838152c02adcd8e0c",
+      "sha256FLAC": "e5a86ed2ee24ebee5841d84ca3f2762aae11ebcc5b0fafa10bd71d5e19270df5"
+    },
+    {
+      "contexto": "sos-distancia",
+      "inicioMs": 33660,
+      "fimExclusivoMs": 36870,
+      "texto": "Se puder, deixe o produto longe de você.",
+      "sha256PCM": "f2034bd529d1a8b62cbb56873e0c150342fa170365517a5621b2c36e679f5c70",
+      "sha256FLAC": "59a3b02eca5440ee95bfd902780c54e4b9ffd310557c86cc13c378a44f5d10ca"
+    },
+    {
+      "contexto": "sos-motivo",
+      "inicioMs": 37120,
+      "fimExclusivoMs": 39290,
+      "texto": "Lembre do que importa para você.",
+      "sha256PCM": "59a6f5dfe15b5248549935f7489a0bed07e92b909a9011315d1fcd418e6c26ab",
+      "sha256FLAC": "b456014a3a4873e4d0de66c083ace4b99e2f5a09e93d2fe9c11a91e98e9b4cd5"
+    },
+    {
+      "contexto": "emocao-raiva",
+      "inicioMs": 39620,
+      "fimExclusivoMs": 43890,
+      "texto": "Se quiser, reconheça a raiva antes de escolher o que fazer.",
+      "sha256PCM": "c881d5f0bd791b2517cdb45ef984808dd5ed1a4f12db8f4211c634c7179dc9ce",
+      "sha256FLAC": "c3b0de2d171c1aad61f67f64c22eb5b373b153c05bf715931e32f0b61a9ac6f3"
+    },
+    {
+      "contexto": "emocao-ansiedade",
+      "inicioMs": 44090,
+      "fimExclusivoMs": 46530,
+      "texto": "Perceba o que está à sua volta.",
+      "sha256PCM": "0d2e8903948c4de7a6e3074fcffb6af40ddf1d4bdc2111fe5d4c4eacb151b2f7",
+      "sha256FLAC": "16f6ac4a6b4e567210262098c29ae9b1c3c8d74fd6e18690a99d3cea38d0a677"
+    },
+    {
+      "contexto": "emocao-tristeza",
+      "inicioMs": 46770,
+      "fimExclusivoMs": 48890,
+      "texto": "Gostaria de conversar com alguém?",
+      "sha256PCM": "8e1e39a43169f4d4d8f35513165463afc3883f05ef9eeeb432adf1501fac8267",
+      "sha256FLAC": "fc887315028aef644eb513af576cd39f03c2fb7c2bbdfa50b18363c361272e22"
+    },
+    {
+      "contexto": "emocao-tedio",
+      "inicioMs": 49340,
+      "fimExclusivoMs": 52400,
+      "texto": "Que atividade breve faria sentido agora?",
+      "sha256PCM": "de7ce4a978833558ed1119c31856470400cd9cce7047ffe468e2422fe6244c25",
+      "sha256FLAC": "b947863cc51b5157e0bc268eca22f58279ddda874d960bab1a473a080be0013d"
+    },
+    {
+      "contexto": "emocao-cansaco-pausa",
+      "inicioMs": 52690,
+      "fimExclusivoMs": 56140,
+      "texto": "Se puder, faça uma pausa em um lugar seguro.",
+      "sha256PCM": "b2e8b4e701a0afa4b072b1e16ea65fa44c112132907a0fbdac696dd08d4696ab",
+      "sha256FLAC": "32610c91312233e4abf6240a770b1f61d8b45402c94d6b1097c4654d73fa9dab"
+    },
+    {
+      "contexto": "pensamento-tentativas",
+      "inicioMs": 56320,
+      "fimExclusivoMs": 59750,
+      "texto": "Posso pensar no que aprendi e pedir apoio.",
+      "sha256PCM": "765315f31afa27e402d0b97202fcdfce706a1c7ea32c9310bb6a4109befb772a",
+      "sha256FLAC": "bd68f44048e2b468f8ed79f889132cb5d3fc1baa7dbcd22a2356f00d098fe6fc"
+    },
+    {
+      "contexto": "vape-cansaco",
+      "inicioMs": 59970,
+      "fimExclusivoMs": 63420,
+      "texto": "O cansaço pode se confundir com vontade de usar.",
+      "sha256PCM": "c8b3720fe8dff9b489abab9ee34f6063eddb900e3cbdc1104a1182c6a8e18788",
+      "sha256FLAC": "af4ab4fca3e08a2aa3b4ff9ad7c5166e9ce28071846c2dd467cd411f0c7c59bb"
+    },
+    {
+      "contexto": "vape-uso",
+      "inicioMs": 63620,
+      "fimExclusivoMs": 68860,
+      "texto": "Um uso pode levar a outro. Posso fazer uma pausa antes de decidir.",
+      "sha256PCM": "1bc6416dfd3705b1edf22c17e1c652b6eac9897ef70d843d756d119aa1141ef0",
+      "sha256FLAC": "fd76061103a8328589e127dee0a597cfa8e1d19f8cba57918d83deeb8e1dfeca"
+    },
+    {
+      "contexto": "vape-problema",
+      "inicioMs": 69010,
+      "fimExclusivoMs": 74060,
+      "texto": "Estou com um problema. Usando, eu teria o problema e o vape.",
+      "sha256PCM": "05def8d9a3b3f30a182d49668bd415dbbc58c3ee7fb740696e2a1ff733c52c64",
+      "sha256FLAC": "9a6ff05d52f97b55803aedea89a289d3fb2feed6e3c85c77cbf451252796c5bb"
+    },
+    {
+      "contexto": "vape-pausa",
+      "inicioMs": 74320,
+      "fimExclusivoMs": 77780,
+      "texto": "Mereço uma pausa. A pausa não precisa de vape.",
+      "sha256PCM": "6691ec908a3e3493ae45828ff2d7827abdec4a643eaaaaf67cd96573d939991e",
+      "sha256FLAC": "7bda2473ed534ea001ec7f96e0ca8c5fd86225589a5ab7fbed575225a4efaa98"
+    },
+    {
+      "contexto": "vape-retomar",
+      "inicioMs": 77940,
+      "fimExclusivoMs": 83470,
+      "texto": "Um uso não apaga o que você já fez. A próxima escolha ainda é sua.",
+      "sha256PCM": "f4b11c8f0c67ff7da7ad3a2bfb1e5a6b0e59168a00637181e56952cd662bbec8",
+      "sha256FLAC": "19478ac819963d4e63305ab1c25f8cbdac7671a18ed3ee529470a2f4a08eae9c"
+    },
+    {
+      "contexto": "vape-prioridade",
+      "inicioMs": 83650,
+      "fimExclusivoMs": 87280,
+      "texto": "Uma coisa de cada vez. Primeiro, o vape.",
+      "sha256PCM": "dd588f1dd332405cf0d72adc016ca3b78fafa7af6fba1316a2e828d09428a58a",
+      "sha256FLAC": "cc927ea85fb7a75e0eed04121865b2e4586f7f0cba7acecf35c73eade3ebc95d"
+    }
+  ]
+}

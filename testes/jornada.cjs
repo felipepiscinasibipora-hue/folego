@@ -52,6 +52,8 @@ let updated=false;
     await p.waitForURL('**/#/hoje');
     await ctx.setOffline(true);
     await p.reload();
+    const complementares=JSON.parse(fs.readFileSync('testes/complementares.json')).trechos;
+    const trechos=[...JSON.parse(fs.readFileSync('testes/rajada.json')).trechos,...complementares];
     const vozes=await p.evaluate(async trechos=>{
       const {ARQUIVO,ONDE,TAMANHO}=await import('./vozes.mjs');
       const banco=await (await caches.open('folego-voz')).match(ARQUIVO);
@@ -60,15 +62,58 @@ let updated=false;
       if(b.byteLength!==TAMANHO)throw Error('Banco incompleto');
       const ctx=new AudioContext({sampleRate:24000});
       try{
-        for(const {texto,inicioMs,fimExclusivoMs} of trechos){
+        for(const {texto,inicioMs,fimExclusivoMs,sha256PCM} of trechos){
           const [i,tam]=ONDE[texto.toLowerCase().replace(/[^\p{L}\p{N}]+/gu,' ').trim()];
           const a=await ctx.decodeAudioData(b.slice(i,i+tam));
           if(a.numberOfChannels!==1 || a.length!==(fimExclusivoMs-inicioMs)*24)throw Error(texto);
+          // O decodificador pode dividir as amostras positivas por 32767 ou 32768.
+          // Desfaça a convenção do navegador e exija uma correspondência exata.
+          async function confere(positivo){
+            const pcm=Int16Array.from(a.getChannelData(0),n=>Math.round(n*(n>0?positivo:32768)));
+            const hash=new Uint8Array(await crypto.subtle.digest('SHA-256',pcm));
+            return Array.from(hash,n=>n.toString(16).padStart(2,'0')).join('')===sha256PCM;
+          }
+          if(!await confere(32767) && !await confere(32768))throw Error('PCM '+texto);
         }
       }finally{await ctx.close()}
       return ARQUIVO;
-    },JSON.parse(fs.readFileSync('testes/rajada.json')).trechos);
-    console.log('OK atualização da voz, 15 trechos decodificados offline',bancoAntigo,vozes);
+    },trechos);
+    console.log('OK atualização da voz, PCM de',trechos.length,'trechos verificado offline',bancoAntigo,vozes);
+    if(process.env.SOMENTE_VOZ==='1'){
+      // Um SOS real com a opção insulina no perfil sintético, sem acelerar as orientações.
+      await p.evaluate(async()=>{
+        const {voz}=await import('./som.mjs');
+        voz.ligada=true;
+        const start=AudioBufferSourceNode.prototype.start;
+        window.reproducoes=[];
+        AudioBufferSourceNode.prototype.start=function(...args){
+          if(!this.loop && this.buffer?.duration>0.4){
+            const registro={chave:voz.disse,duracao:this.buffer.duration};
+            const t=this.context.currentTime;
+            window.reproducoes.push(registro);
+            this.addEventListener('ended',()=>{registro.tocou=this.context.currentTime-t},{once:true});
+          }
+          return start.apply(this,args);
+        };
+      });
+      await p.mouse.click(1,1);
+      await p.goto(url+'#/socorro');
+      await p.waitForTimeout(650);
+      await p.locator('[data-faz="crise:sim"]').click();
+      await p.getByText(/nada pela boca/).first().waitFor();
+      const alvo=complementares.find(x=>x.contexto==='sos-hipoglicemia');
+      const chave=alvo.texto.toLowerCase().replace(/[^\p{L}\p{N}]+/gu,' ').trim();
+      await p.waitForFunction(k=>reproducoes.some(x=>x.chave===k && x.tocou),chave,{timeout:45000});
+      const tocadas=await p.evaluate(()=>reproducoes);
+      const ultima=tocadas.at(-1);
+      assert.equal(ultima.chave,chave);
+      assert.ok(Math.abs(ultima.duracao-(alvo.fimExclusivoMs-alvo.inicioMs)/1000)<.005);
+      assert.ok(ultima.tocou>=ultima.duracao-.05);
+      assert.equal(tocadas.filter(x=>x.chave===chave).length,1);
+      console.log('OK orientação completa no SOS offline, em segundos',ultima.duracao);
+      assert.deepEqual(errors,[]);
+      return;
+    }
     await p.locator('a[href="#/quais"]').first().waitFor();
     assert.equal(await p.evaluate(async()=> (await import('./estado.mjs')).livres()),1);
     console.log('OK registro, persistência e offline');

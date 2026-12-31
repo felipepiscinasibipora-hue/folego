@@ -1,8 +1,10 @@
 # Gravações complementares do Fôlego
 
-A Rajada está completa. Os quatorze trechos e a variante de mouse vieram do WAV fornecido. Para completar as outras práticas com a mesma voz, seguem apenas as frases sem gravação correspondente no banco. A ordem abaixo é livre. É possível gravar tudo em um arquivo, com uma pausa clara entre as frases. Use voz brasileira natural, sem música e sem ler os títulos ou números. Texto e voz devem coincidir.
+As 20 falas abaixo estão gravadas e integradas. Cada uma é selecionada pelo texto de sua própria situação. A numeração identifica as entradas do roteiro. O aplicativo não percorre essa lista em sequência.
 
-O app mantém o texto visível. Quando falta o trecho gravado, ele usa uma voz em português instalada localmente se disponível. Caso contrário, segue pelo texto e aproveita a próxima gravação compatível. Essa alternativa pode soar diferente. O aplicativo não envia o texto a um sintetizador remoto. Os lembretes pessoais ficam fora da narração.
+O [manifesto de cortes](../testes/complementares.json) relaciona contexto, texto, intervalo no WAV e hashes das amostras e do FLAC. Foram preservados o ritmo, as pausas internas e a voz original em 24 kHz, 16 bits e um canal. A orientação 3 mantém “nada pela boca”, o número 192 pronunciado dígito por dígito e a instrução condicional no mesmo trecho. A repetição de “A folha acompanha você” no fim do arquivo ficou fora dos cortes. A variante de mouse da Rajada foi preservada.
+
+O conteúdo escrito continua disponível mesmo sem áudio. Os lembretes pessoais ficam fora da narração.
 
 ## SOS e segurança
 

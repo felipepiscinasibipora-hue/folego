@@ -17,7 +17,7 @@ O [manifesto de cortes](../testes/rajada.json) registra o SHA-256 da fonte, os i
 
 Na prática de 180 s, as entradas são em 0, 9, 18, 26, 38, 50, 64, 74, 88, 102, 118, 130, 144 e 162 segundos. No computador, “A folha acompanha você.” substitui a orientação de deslizar o dedo. O texto explica o movimento vertical do mouse e as setas. Em movimento reduzido, a abertura e as indicações visuais são adaptadas. O treino curto usa o começo do roteiro. A intervenção rápida do SOS mantém seu próprio roteiro de um minuto.
 
-[Frases complementares para o Google AI Studio](NARRACOES-COMPLEMENTARES.md). Fora da Rajada, 20 falas não têm gravação correspondente. A alternativa é a voz local em português quando disponível, com instruções visíveis. A conferência de correspondência das outras práticas compara o roteiro com o índice do banco e não equivale a uma audição humana de cada gravação.
+**Complemento de áudio após a entrega inicial.** As [20 frases complementares](NARRACOES-COMPLEMENTARES.md) foram gravadas, separadas e associadas aos respectivos contextos. O novo banco mantém intactos os bytes do anterior. O teste de atualização a partir de `4e194a0` confirmou offline a igualdade das amostras dos 35 trechos documentados, incluindo a Rajada e sua variante de mouse. O SOS reproduziu a orientação completa de 15,61 segundos no perfil sintético com insulina. As outras 19 gravações foram acionadas no navegador, sem rede, e conferidas pelo texto e pela duração. As medições da tabela abaixo se referem à entrega inicial.
 
 ## Verificações executadas
 

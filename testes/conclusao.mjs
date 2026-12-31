@@ -87,7 +87,7 @@ test('Rajada de 180 s, início por mouse, treino e movimento reduzido usam os tr
   }
 });
 
-test('Cada texto de narração previsto tem entrada no banco ou frase exata no roteiro complementar',async()=>{
+test('Roteiros de voz completos e 20 gravações independentes indexadas no contexto correto',async()=>{
   const {EMOCOES,PENSAMENTOS,paraVape}=await import('../conteudo.mjs');
   const chave=t=>t.toLowerCase().replace(/[^\p{L}\p{N}]+/gu,' ').trim();
   const frases=new Set([RAJADA_MOUSE,'Acompanhe com calma. Aqui a mata fica parada e as frases conduzem.',
@@ -106,5 +106,40 @@ test('Cada texto de narração previsto tem entrada no banco ou frase exata no r
   for(const s of [...frases])frases.add(paraVape(s));
   const faltam=[...frases].filter(s=>!ONDE[chave(s)]).sort();
   const doc=readFileSync(new URL('../docs/NARRACOES-COMPLEMENTARES.md',import.meta.url),'utf8');
-  assert.deepEqual(faltam,[...doc.matchAll(/^\d+\. (.+)$/gm)].map(m=>m[1]).sort());
+  assert.deepEqual(faltam,[]);
+  const lista=JSON.parse(readFileSync(new URL('complementares.json',import.meta.url)));
+  const falas=[...doc.matchAll(/^\d+\. (.+)$/gm)].map(m=>m[1]);
+  assert.equal(falas.length,20);
+  assert.deepEqual(lista.trechos.map(x=>x.texto),falas);
+  const banco=readFileSync(new URL('../'+ARQUIVO,import.meta.url));
+  const passo=no=>K.mostrar({no,feitas:[]},{}).fala;
+  const contexto={
+    'sos-caminhada':passo('entra'), 'sos-volante':passo('volante'),
+    'sos-hipoglicemia':K.cuidado({insulina:true}).at(-1),
+    'mao-inicio':passo('segurar'), 'mao-respiracao':K.APERTO.firme,
+    'onda-inicio':passo('onda'), 'sos-distancia':passo('longe'), 'sos-motivo':passo('motivo'),
+    'emocao-raiva':EMOCOES[0][1], 'emocao-ansiedade':EMOCOES[1][1],
+    'emocao-tristeza':EMOCOES[2][1], 'emocao-tedio':EMOCOES[3][1],
+    'emocao-cansaco-pausa':EMOCOES[4][2], 'pensamento-tentativas':PENSAMENTOS[4][2],
+    'vape-cansaco':paraVape(EMOCOES[4][1]), 'vape-uso':paraVape(PENSAMENTOS[0][1]),
+    'vape-problema':paraVape(PENSAMENTOS[1][2]), 'vape-pausa':paraVape(PENSAMENTOS[2][2]),
+    'vape-retomar':paraVape(PENSAMENTOS[3][1]), 'vape-prioridade':paraVape(PENSAMENTOS[5][2])
+  };
+  assert.deepEqual(Object.keys(contexto).sort(),lista.trechos.map(x=>x.contexto).sort());
+  assert.ok(!K.cuidado({insulina:false}).includes(contexto['sos-hipoglicemia']));
+  // A atualização acrescenta gravações e preserva cada byte do banco anterior.
+  assert.deepEqual(banco.subarray(0,3477443),readFileSync(new URL('../voz-d92337f6a5.bin',import.meta.url)));
+  let fim=0;
+  for(const x of lista.trechos){
+    assert.equal(x.texto,contexto[x.contexto]);
+    assert.ok(x.inicioMs>=fim && x.fimExclusivoMs>x.inicioMs);
+    fim=x.fimExclusivoMs;
+    const [de,n]=ONDE[chave(x.texto)];
+    const a=banco.subarray(de,de+n);
+    assert.equal(a.toString('ascii',0,4),'fLaC');
+    assert.equal(createHash('sha256').update(a).digest('hex'),x.sha256FLAC);
+    const bits=a.readBigUInt64BE(18);
+    assert.equal(Number(bits>>44n),lista.taxa);
+    assert.equal(Number(bits&0xfffffffffn),(fim-x.inicioMs)*lista.taxa/1000);
+  }
 });

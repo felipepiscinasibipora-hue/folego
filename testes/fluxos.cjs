@@ -28,6 +28,54 @@ const server=http.createServer((req,res)=>{
     await rota('inicio');
     await p.waitForFunction(async()=>!!(await navigator.serviceWorker.getRegistration())?.active);
     const acao = k=>clique('[data-faz="'+k+'"]');
+    if(process.env.SOMENTE_VOZ==='1'){
+      const complementares=JSON.parse(fs.readFileSync('testes/complementares.json')).trechos;
+      await p.evaluate(async()=>{
+        const E=await import('./estado.mjs'),{voz}=await import('./som.mjs');
+        E.salvar({inicio:E.dia(),tipo:'cigarro',razao:'Teste',fixa:'onda',voz:true,som:false});
+        await navigator.serviceWorker.ready;
+        voz.ligada=true; voz.guardar();
+        window.inicios=[];
+        const start=AudioBufferSourceNode.prototype.start;
+        AudioBufferSourceNode.prototype.start=function(...args){
+          if(!this.loop && this.buffer?.duration>.35)
+            inicios.push({k:voz.disse,s:this.buffer.duration});
+          return start.apply(this,args);
+        };
+      });
+      await p.mouse.click(1,1);
+      await p.waitForFunction(async()=>!!await (await caches.open('folego-voz')).match((await import('./vozes.mjs')).ARQUIVO));
+      await ctx.setOffline(true);
+      const lista=[];
+      async function conferir(i){
+        const x=complementares[i-1],k=x.texto.toLowerCase().replace(/[^\p{L}\p{N}]+/gu,' ').trim();
+        await p.waitForFunction(k=>window.inicios.some(z=>z.k===k),k,{timeout:14500});
+        const a=await p.evaluate(k=>window.inicios.find(z=>z.k===k),k);
+        assert.ok(Math.abs(a.s-(x.fimExclusivoMs-x.inicioMs)/1000)<.004);
+        lista.push(i);
+      }
+      await rota('socorro'); await conferir(6);
+      await crise('outra');await crise('outra');await conferir(1);
+      await crise('dirigindo');await conferir(2);
+      await crise('parei');await rota('hoje');
+      await p.evaluate(()=>window.__pressa=24);
+      await rota('socorro');await p.waitForSelector('.passo-pergunta');
+      await p.evaluate(()=>window.__pressa=1);
+      await crise('piorou');await crise('vontade');
+      await conferir(7);await crise('feito');await conferir(8);
+      await rota('hoje');await rota('pratica/segurar');await conferir(4);await conferir(5);
+      await rota('hoje');await rota('pratica/emocao');
+      for(let i=0;i<5;i++){await acao('emocao:'+i);await conferir(9+i)}
+      await rota('pratica/pensamento');await acao('pensamento:4');await conferir(14);
+      await p.evaluate(async()=>{(await import('./estado.mjs')).salvar({tipo:'vape'})});
+      await rota('pratica/emocao');await acao('emocao:4');await conferir(15);
+      await rota('pratica/pensamento');
+      for(const [i,n] of [[0,16],[1,17],[2,18],[3,19],[5,20]]){await acao('pensamento:'+i);await conferir(n)}
+      assert.equal(new Set(lista).size,19);
+      assert.deepEqual(errors,[]);
+      console.log('OK 19 contextos offline. O aviso de segurança é testado em jornada.cjs.');
+      return;
+    }
     await rota('inicio'); await acao('parada:chegada');
     await acao('chOnde:quero'); await acao('chTipo:cigarro'); await acao('chRem:nao');
     await rota('data');
