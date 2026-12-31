@@ -30,6 +30,10 @@ function tucano() {
     <path d="M20-1Q63 3 80 8" fill="none" stroke="#b94736" stroke-width="1.3"/>
     <path d="M69-8Q88 0 84 16L71 10Q66 0 69-8" fill="#202838"/>
     <path d="M-8 4C-21 8-24 35-35 50Q0 41 3 12Q1 2-8 4" fill="#245064"/>
+    <path fill="#2e6476" d="M-30 45Q-16 14-7 11Q-16 34-30 45M-21 42Q-6 21-1 14Q1 28-21 42"/>
+    <path fill="#afdfcb" opacity=".49" d="M-32 47Q-15 28-9 17Q-12 29-32 47M-19 42Q-4 27-3 18Q-4 31-19 42"/>
+    <path fill="#fab460" d="M8 31Q23 28 25 15Q24 33 9 36"/>
+    <path fill="none" stroke="#659497" stroke-width=".8" d="M-12-14Q-1-24 10-21M-16-5Q-12-16-5-17M-25 69l13-19M-19 80l8-22"/>
     <path d="M-23 39Q-11 29-7 14M-17 39Q-4 30-3 21" stroke="#387580" fill="none" stroke-width="2"/>
     <circle cx="6" cy="-9" r="8" fill="#ffa532"/><circle cx="6" cy="-9" r="6" fill="#57c6c6"/><g class="a-olho"><circle cx="6" cy="-9" r="4.5" fill="#081a27"/><circle cx="7" cy="-10" r="1.6" fill="white"/></g>
    </g>`;
@@ -40,9 +44,15 @@ export function encontro() {
   <defs>${degradado('ceu-pix','#ec8776','#ffd397','#ffedb2')}${degradado('bico','#ffcb38','#ff902c','#ed5840')}</defs>
   <path fill="url(#ceu-pix)" d="M0 0h400v190H0z"/>
   <circle cx="200" cy="95" r="89" fill="#ffe6af" opacity=".42"/><circle cx="200" cy="95" r="69" fill="#fff2bd"/>
+  <g stroke="#fff2c8" opacity=".48" stroke-linecap="round"><path d="M51 33h62m-28 5h41m123-13h68m-45 6h19M131 16h20m46 46h28" stroke-width="2"/><path d="M111 29h25m126-9h39m-55 60h28"/></g>
   <path fill="#d98776" d="M0 55Q51 13 131 93T263 84Q350 21 400 42V190H0Z"/>
   <path fill="#7b7472" d="M0 95Q74 62 162 113T285 101Q358 57 400 77V190H0Z"/>
+  <path fill="#eb9e76" opacity=".58" d="M0 74Q15 47 40 44Q4 75 112 82L184 112L220 107Q273 93 330 63L400 81V102L288 137L31 112Z"/>
   <path fill="#36716a" d="M0 77Q95 166 145 138T250 139T400 92V190H0Z"/>
+  <path fill="#4a9e89" d="M123 132Q163 125 209 129T281 130L238 157L144 150Z"/>
+  <path fill="#fed285" d="M147 131h84l-44 5 21 1-46 3 28 2-10 2 36 13-17-10h29l-27-5 20-5-17-1 47-6" opacity=".85"/>
+  <path d="M73 188Q61 148 139 166T265 175L385 156V190H66" fill="#114842"/>
+  <path d="M19 125Q32 82 6 38Q36 83 26 128M370 101Q365 75 402 41Q376 73 376 100" fill="#173939"/>
   ${ramo(18,84,155,1.35,'#44705f','#84a56b')}${ramo(383,64,-143,1.29,'#44705f','#84a56b')}
   <path d="M-20 154 Q70 100 189 149T420 126L400 164Q295 207 180 157T0 187" fill="#472e35"/>
   <path d="M-10 151Q62 114 181 146M183 146Q286 192 405 133" stroke="#935145" stroke-width="5" fill="none"/>
@@ -50,6 +60,7 @@ export function encontro() {
   <g transform="translate(104 73) rotate(4)">${ave}</g>
   <g transform="translate(285 82) scale(-.89 .89) rotate(3)">${ave}</g>
   <g class="a-coracao"><path fill="#e34544" d="M200 58Q174 41 186 32Q194 27 200 36Q208 27 215 33Q224 42 200 58"/><path d="M188 39q1-5 6-4" stroke="#ffa895" stroke-width="3" stroke-linecap="round" fill="none"/></g>
+  <path d="M185 158Q197 177 160 190Q172 173 185 158M177 157Q142 150 139 183Q157 164 177 157M238 173Q196 151 199 193Q211 170 238 173" fill="#27634d"/>
   ${orla(400,189)}
   ${ramo(-6,-12,112,1.04,'#205650','#388766')}${ramo(411,-3,-118,1.04,'#205650','#388766')}
   ${flor(23,26,.66,'#ff7357')}${flor(377,22,.6,'#ffb541')}

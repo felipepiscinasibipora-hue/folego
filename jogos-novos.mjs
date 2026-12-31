@@ -15,15 +15,18 @@ export const novos = {
 };
 
 const unir = (n,f) => serie(n,f).join('');
-const folha = '<path d="M-21 0a21 14 0 1 0 4-8L0 0Z" fill="#62b995" stroke="#98d9a5"/><path d="M-14 6 0 0l15 4M0 0l9-9M0 0l-3 10" fill="none" stroke="#327a66"/>';
+const folha = '<ellipse rx="23" ry="14" cy="3" fill="#052a3e" opacity=".38"/><path d="M-21 0a21 14 0 1 0 4-8L0 0Z" fill="#58ac81" stroke="#98d9a5"/><path d="M0 0L-17-8Q-8-17 9-12L18-6Z" fill="#9bd48e"/><path d="M-17 6 0 0l17 4M0 0l13-9M0 0l-5 11M-2-9 0 0l11 10M-6 2l-9 7M7-5l8-1" fill="none" stroke="#2b775e" stroke-width=".85"/><circle cx="10" cy="6" r="1.3" fill="#d4f5bb"/>';
 function lotus(cor='#ffab9e') {
-  return `<g stroke="#fff4c5" stroke-width=".6">${unir(7,i=>`<path transform="rotate(${i*26-78})" fill="${i%2?'#ffe9c5':cor}" d="M0 2Q-12-8 0-24Q12-8 0 2Z"/>`)}<ellipse rx="7" ry="3.5" fill="#ffd266"/></g>`;
+  return `<ellipse rx="19" ry="4" fill="#143c45" opacity=".4"/><g stroke="#fff4c5" stroke-width=".55">${unir(9,i=>`<g transform="rotate(${[0,-22,22,-42,42,-61,61,-79,79][i]}) scale(${1-i*.032})"><path fill="${i%3?'#ffe9c5':cor}" d="M0 2Q-13-8 0-25Q13-8 0 2Z"/><path fill="${cor}" stroke="none" d="M0-2Q-7-10 0-22Q2-17 0-2Z"/></g>`)}<ellipse rx="8" ry="3.5" fill="#ffba51"/><path fill="${cor}" d="M0 4Q-12 4-15-6Q-2-5 0 4Q2-5 15-6Q12 4 0 4"/></g>`;
 }
-const barquinho = '<path d="M-22-10H22L12 1H-11Z" fill="#fff4ce"/><path d="M-13-10 1-25 14-10Z" fill="#ffffea"/><path d="M1-25 1-10H14Z" fill="#f1bc87"/><path d="M-22-10 12 1H-11Z" fill="#e48166"/>';
+const barquinho = '<path d="M-23-11H23L12 1H-11Z" fill="#fff6d9"/><path d="M-13-10 1-26 14-10Z" fill="#ffffea"/><path d="M1-26 1-10H14Z" fill="#f6c480"/><path d="M-23-11H23L0-5Z" fill="#934443"/><path d="M-23-11 12 1H-11Z" fill="#ec8057"/><path d="M-22-11 0-5 22-11 11 1H-10Z" fill="#ffc698"/><path d="M0-5 11 1H-10L-22-11Z" fill="#ee795c"/><path stroke="#fff5de" stroke-width="1" fill="none" d="M-22-11 0-5 21-11M-14-4L-10-.5H3"/><path d="M-9 4h24l-13 5-9-2" fill="#ffbb7b" opacity=".5"/>';
 const brilho = (x,y,r) => `<g transform="translate(${x} ${y})"><circle r="${r*2.5}" fill="#ffe581" opacity=".11"/><circle r="${r*1.45}" fill="#fff5a2" opacity=".23"/><circle r="${r}" fill="#fff9b9"/></g>`;
 const pontos = unir(27,i=>brilho((i*73)%200,(i*47)%100, .5+i%3*.45));
-const bolha = `<circle r="21" fill="#a5edf0" fill-opacity=".16" stroke="#b0ffed" stroke-width=".9"/>
-  <circle r="18.8" fill="none" stroke="white" opacity=".17" stroke-width="3"/>
+const bolha = `<circle r="21" fill="#96ecfa" fill-opacity=".13" stroke="#ccfff3" stroke-width=".85"/>
+  <path d="M-18 5A18 18 0 0 1 15-10Q-7-14-18 5" fill="#e7f9ff" opacity=".28"/>
+  <path d="M-14 8Q3 19 17-1Q12 16-5 17Z" fill="#ddb9fc" opacity=".3"/>
+  <path d="M-9 12Q4 18 10 11M-8-18Q-4-20 2-19" stroke="#fff6ce" stroke-width="1.3" fill="none"/>
+  <circle r="18.8"<circle r="18.8" fill="none" stroke="white" opacity=".17" stroke-width="3"/>
   <g fill="none" stroke-linecap="round"><path d="M-16-5Q-14-14-5-16" stroke="white" stroke-width="3.2"/>
   <path d="M-14 13Q2 27 17 8" stroke="#ffb5e1" stroke-width="2.6"/><path d="M17 9Q23-7 12-14" stroke="#ffeaaa" stroke-width="1.6"/>
   <path d="M-19 5Q-16 17 0 19" stroke="#86c0ff" stroke-width="2"/></g><circle cx="9" cy="-12" r="2" fill="#fff"/>`;
@@ -43,11 +46,11 @@ function agua(viva) {
 }
 const frutas = ['amora','laranja','pera','cereja'];
 const fruto = i => [
-  unir(6,k=>`<circle cx="${[16,24,32,20,28,24][k]}" cy="${[18,16,18,27,27,35][k]}" r="7" fill="${k%2?'#ba91d6':'#d8b2ee'}" stroke="#795796"/>`),
-  '<circle cx="24" cy="26" r="16" fill="#ffb656"/><path d="M12 26Q14 18 20 17" stroke="#ffe5a8" stroke-width="3" fill="none"/>',
-  '<path d="M17 16C19 5 29 5 31 16S42 27 38 36S9 46 10 32Q10 26 17 16" fill="#cce98a"/>',
-  '<path d="M14 30 24 8 34 31" stroke="#bcda86" stroke-width="2" fill="none"/><circle cx="15" cy="30" r="10" fill="#ff7879"/><circle cx="33" cy="33" r="10" fill="#ed5263"/>'
-][i]+'<path d="M24 11Q24 0 38 3Q34 12 24 11" fill="#78cd92"/>';
+  unir(6,k=>`<g transform="translate(${[16,24,32,20,28,24][k]} ${[18,16,18,27,27,35][k]})"><circle r="7.6" fill="#865298" stroke="#603673"/><circle cy="-1.5" r="6" fill="${k%2?'#ba91d6':'#d8b2ee'}"/><circle cx="-2" cy="-4" r="1.5" fill="#ffdfa6"/></g>`),
+  '<circle cx="24" cy="26" r="17" fill="#e57931"/><circle cx="23" cy="24" r="15.6" fill="#ffb13a"/><path d="M11 26Q14 17 20 16" stroke="#ffedac" stroke-linecap="round" stroke-width="3" fill="none"/><path d="M20 10q2 7 9 2" fill="#bd6c2a"/><path d="M30 30l2-3m-4 7 2-2m-5-1 1-2" stroke-width="2" stroke="#f99235"/>',
+  '<path d="M17 16C19 5 29 5 31 16S42 27 38 36S9 46 10 32Q10 26 17 16" fill="#a6c352"/><path d="M17 16C20 5 28 8 29 17S38 27 34 34S11 42 10 32Q10 26 17 16" fill="#e3e778"/><path d="M15 29 21 17" stroke="#fffab8" stroke-width="3" stroke-linecap="round"/>',
+  '<path d="M14 30Q19 22 24 8Q33 20 34 31" stroke="#bcda86" stroke-width="2" fill="none"/>'+unir(2,j=>`<g transform="translate(${14+18*j} ${30+3*j})"><circle r="11" fill="#ba3445"/><circle cy="-2" r="9" fill="${j?'#f45157':'#ff7565'}"/><path d="M-7-1Q-6-6-3-6" stroke="#ffe7b7" stroke-linecap="round" stroke-width="3" fill="none"/></g>`)
+][i]+'<path d="M24 11Q24 0 39 3Q34 12 24 11" fill="#78cd92"/><path d="M24 11 36 5" stroke="#2c8856" stroke-width="1.5"/>';
 
 function paisagem(x=155) {
   const pinhos = (n,base,cor) => `<g fill="${cor}">${unir(n,i=>{
@@ -55,16 +58,22 @@ function paisagem(x=155) {
     return `<path transform="translate(${a} ${base+5*Math.sin(i*.35)}) scale(${h/24})" d="M0-24 5-12H3L8-4H5L10 4H-10L-5-4H-8L-3-12H-5Z"/>`;
   })}</g>`;
   return `<circle cx="217" cy="48" r="46" fill="#ffd085" opacity=".25"/><circle cx="217" cy="48" r="31" fill="#ffecad"/>
-  <path d="M0 37 45 27 106 66 168 40 224 76 275 47 310 38V98H0" fill="#946786"/>
-  <path d="M0 53 77 42 142 75 206 54 254 69 310 35V99H0" fill="#495577"/>
+  <path d="M0 37Q53 15 91 51T173 40Q202 33 216 57T255 53L310 32V98H0" fill="#ab657e"/>
+  <path d="M0 53Q55 30 95 55T181 58T243 62Q259 69 310 35V99H0" fill="#5f5477"/>
+  <path fill="#ffcd89" opacity=".25" d="M0 59Q62 40 119 74L194 16L143 74L225 31L196 79H0Z"/>
+  <path d="M0 50Q60 79 138 78T264 65L310 44V99H0" fill="#3e5071"/>
   ${pinhos(44,94,'#284463')}<path fill="#284463" d="M0 87Q146 93 310 84V110H0Z"/>
-  <path fill="#345c78" d="M0 92H310V190H0Z"/>
+  <path fill="#24506a" d="M0 92H310V190H0Z"/>
+  <path fill="#84c6cb" opacity=".29" d="M0 92H310V104Q144 94 0 133Z"/>
+  <path fill="#ffc583" opacity=".23" d="M209 92h18l-5 8 7 1-16 4 10 2-17 9 31 3-15 3-23 2 14-4-12-1 14-5-10-4 5-3-8-3 10-5Z"/>
+  ${unir(24,i=>`<path d="M${(i*73)%309} ${98+i*3}h${4+(i%7)*3}" stroke="#bff1ec" opacity=".28" stroke-width=".8"/>`)}
   <g class="j-reflexos">${unir(28,i=>`<path stroke="${i%2?'#98d4c4':'#ffdba3'}" opacity=".5" stroke-linecap="round" stroke-width="${i%3+1}" d="M${i%2?i*73%310:194+i*7%28} ${96+i*3}h${i%2?19:43-i}"/>`)}
   </g><path d="M248 133h62v7h-62zM253 138v12h3v-12m30 0v12h4v-12" fill="#593c44"/>
   <path fill="#152f42" d="M0 70 42 89 97 100 19 112 59 117 0 124ZM310 70 257 94 279 100 250 107 310 115Z"/>
   <path d="M292 132v-37" stroke="#fff1b6" stroke-width="2"/><path d="M291 95l-20 7 20 8Z" fill="#ff755b" stroke="#ffdf85"/>
   <path fill="none" stroke="#422f4b" stroke-width="1.6" d="M112 25q5-2 9 4 4-7 10-6m9 16q4-3 7 2 4-6 8-5"/>
-  <g class="j-barquinho" style="transform:translate(${x}px,140px)"><g class="j-vela"><ellipse rx="23" ry="3" opacity=".44" fill="#92d6d6"/><path d="M-45 2h18m-5 5h24m-48 1h12" stroke="#b3f6fd" stroke-width="1.8" opacity=".6"/>${barquinho}</g></g>`;
+  <g class="j-barquinho" style="transform:translate(${x}px,140px)"><g class="j-vela"><ellipse rx="23" ry="3" opacity=".44" fill="#92d6d6"/><path d="M-45 2h18m-5 5h24m-48 1h12" stroke="#b3f6fd" stroke-width="1.8" opacity=".6"/>${barquinho}</g></g>
+  <g transform="translate(0 13)">${orla(310,190,1)}</g>`;
 }
 
 const rosacea = (n=8) => unir(n,i=>`<path transform="rotate(${i*360/n})" d="M0 0Q-26-19 0-45Q26-19 0 0M0-7Q-12-19 0-32Q12-19 0-7" stroke="${i%2?'#ffe29c':'#ffaca5'}" fill="none" stroke-width="1.6"/>`);
@@ -75,7 +84,7 @@ export function capaNova(k) {
     mandala:()=>`<g transform="translate(100 50)">${rosacea(12)}</g>`,
     bolhas:()=>unir(9,i=>`<g transform="translate(${[12,41,63,95,141,166,130,192,39][i]} ${[91,36,82,49,22,65,91,17,6][i]}) scale(${[.6,.9,.43,1.44,.56,.9,.45,.35,.3][i]})">${bolha}</g>`),
     palavras:()=>unir(3,i=>`<g transform="translate(${57+i*43} ${[55,41,55][i]}) rotate(${i*12-12})"><rect x="-19" y="-22" width="38" height="44" rx="7" fill="#ffedbf"/><text y="9" text-anchor="middle" fill="#6b3741" font-size="26" font-weight="800">${'SOL'[i]}</text></g>`),
-    luzes:()=>pontos+unir(6,i=>brilho(41+i*24,47+22*Math.cos(i*2),i%2?4:6)),
+    luzes:()=>pontos+unir(5,i=>`<g transform="translate(${35+i*32} ${40+18*Math.cos(i*2)}) rotate(${i%2?25:-18})"><path d="M0-3Q-20-21-16-7Q-13-3 0-3Q20-21 16-7Q13-3 0-3" fill="#b4e3be" opacity=".7"/><ellipse cy="-5" rx="4" ry="7" fill="#122b39"/>${brilho(0,2,5)}</g>`),
     estrelas:()=>pontos+'<path d="M24 70 62 33 96 51 139 24 168 65 96 51" stroke="#f6dba9" stroke-width="1.6" fill="none"/>'+[[24,70],[62,33],[96,51],[139,24],[168,65]].map(([x,y])=>glifo(6,x,y,23)).join(''),
     colheita:()=>unir(4,i=>`<g transform="translate(${12+i*43} ${i%2?14:34})">${fruto(i)}</g>`),
     caminho:()=>'<path d="M20 74h26V24h102v22H75v30h47" fill="none" stroke="#a4d7a5" stroke-width="10" stroke-linejoin="round" stroke-linecap="round"/>'+glifo(1,132,76,31)+glifo(5,25,70,33)

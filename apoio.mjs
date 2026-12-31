@@ -14,9 +14,10 @@ const desenhos = {
 };
 const icone = k=>`<svg viewBox="0 0 24 24" aria-hidden="true" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">${desenhos[k]}</svg>`;
 const destinos = [
-  ['folha','Ajuda na hora da vontade','Manter o app leve e disponível sem internet. Criar jogos e exercícios para os minutos em que a vontade aperta.'],
-  ['lupa','Cuidado com a ciência','Financiar uma revisão científica independente das práticas, das orientações de segurança e das evidências sobre parar de fumar.'],
-  ['sol','Mais gente com acesso','Produzir materiais gratuitos e levar o Fôlego a quem ainda não conhece essa ajuda.']
+  ['folha','Infraestrutura e continuidade','Manter o Fôlego no ar, cuidar dos áudios e garantir acesso gratuito às práticas, inclusive offline.'],
+  ['lupa','Revisão científica independente','Financiar uma avaliação externa das práticas, das evidências e das orientações de segurança.'],
+  ['sol','Divulgação gratuita','Produzir materiais para apresentar o Fôlego a mais pessoas que querem parar de fumar.'],
+  ['link','Outros projetos sociais','Apoiar os próximos projetos do Universo Muriqui para ampliar o acesso a ferramentas gratuitas.']
 ];
 const livre = 'Você escolhe o valor no banco. Qualquer quantia é bem-vinda.';
 

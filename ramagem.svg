@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 240 210" fill="none">
+  <defs>
+    <linearGradient id="cor" x2="1" y2="1"><stop stop-color="#e1e695"/><stop offset=".4" stop-color="#77bb89"/><stop offset="1" stop-color="#1e7867"/></linearGradient>
+    <g id="l"><path d="M0 0Q18-30 72-5Q38 19 0 0" fill="url(#cor)"/><path d="M0 0Q18-4 72-5Q38 19 0 0" fill="#015452" opacity=".4"/><path d="M-8 2Q20-6 70-5M10-1l17-9M22-3l16-8M34-3l12-6M21-2l17 6M33-3l12 5" stroke="#f8edba" stroke-opacity=".74" stroke-width=".95"/></g>
+    <g id="f"><path d="M0 0Q-9-25 18-41Q20-21 0 0" fill="#ffa358"/><path d="M0 0Q30-15 38-6Q18 3 0 0" fill="#ffdf8d"/><path d="M0 0Q7-28-29-18Q-18-5 0 0" fill="#f5824a"/><path d="M0 0Q-27-2-25 17Q-6 16 0 0" fill="#ffbd69"/><path d="M0 0Q1 22 12 21Q24 4 0 0" fill="#f99a61"/><circle r="5" fill="#ffe9a4"/><path stroke="#fff9cc" d="M0 0l-4-14M0 0l8-11M0 0l-12-8"/></g>
+    <g id="g"><path d="M8 17Q98-13 230 147" stroke="#9bc486" stroke-width="3"/><use xlink:href="#l" transform="translate(92 31) rotate(-144) scale(.91)"/><use xlink:href="#l" transform="translate(97 37) rotate(164) scale(1.2)"/><use xlink:href="#l" transform="translate(138 60) rotate(-111)"/><use xlink:href="#l" transform="translate(139 62) rotate(155) scale(1.34)"/><use xlink:href="#l" transform="translate(176 97) rotate(-95) scale(1.4)"/><use xlink:href="#l" transform="translate(177 95) rotate(184) scale(1.65)"/><use xlink:href="#l" transform="translate(201 119) rotate(-72) scale(1.24)"/></g>
+  </defs>
+  <use xlink:href="#g" transform="translate(0 55) rotate(4)"/>
+  <use xlink:href="#g" transform="translate(85 176) rotate(-39) scale(.82)"/>
+  <use xlink:href="#f" transform="translate(156 138) rotate(-28) scale(1.22)"/>
+  <use xlink:href="#f" transform="translate(190 73) rotate(44) scale(.62)"/>
+  <use xlink:href="#f" transform="translate(108 161) scale(.53)"/>
+  <g fill="#f9e4a2"><circle cx="44" cy="140" r="3"/><circle cx="63" cy="33" r="2"/><circle cx="113" cy="44" r="3"/><circle cx="77" cy="187" r="4"/></g>
+</svg>

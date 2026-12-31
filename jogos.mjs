@@ -12,15 +12,22 @@ const paletas = [
 ];
 function serra(n) {
   const [ceu, luz, longe, meio, perto, agua] = paletas[n];
-  const pinheiro = (x,y,t) => `<path transform="translate(${x} ${y}) scale(${t})" d="M-2 0v-7h-11l8-12h-6l8-13h-5l8-17 8 17H3l8 13H5l8 12H2v7Z"/>`;
+  // Araucárias, curso d’água e desníveis também orientam os encaixes.
+  const pinheiro = (x,y,t) => `<g transform="translate(${x} ${y}) scale(${t})">
+    <path d="M-1.5 0L-.6-43H.6L1.5 0M0-31Q-12-31-13-42Q-10-38 1-35Q12-37 13-41Q10-32 0-31M-9-26Q-6-23 0-23L8-29Q7-22 0-20Q-7-20-9-26"/>
+    <path d="M-15-38q-3-5 4-5q3-5 7 1q-5-9 5-8q8 0 4 8q4-5 8-2q4 2 2 5Q0-37-15-38M-11-25q-4-6 4-5q6 1 1 4M4-28q2-6 8-3l-2 4"/>
+  </g>`;
   return `<rect width="180" height="180" fill="${ceu}"/><circle cx="133" cy="47" r="38" opacity=".22" fill="${luz}"/><circle cx="133" cy="47" r="25" fill="${luz}"/>
   <path stroke="${luz}" opacity=".62" fill="none" stroke-width="3" stroke-linecap="round" d="M11 20h34M22 26h38m74 40h40"/>
   <path d="M47 42q4-5 9 1 3-5 9-4M70 30q4-4 8 1 5-5 10-3M76 49q4-5 8 0 3-6 9-5" fill="none" stroke="${perto}" stroke-width="2"/>
-  <path fill="${longe}" d="M0 61 26 40 66 75 101 54 150 94 180 71V180H0Z"/>
-  <path fill="${meio}" d="M0 94 43 66 102 102 158 78 180 85V180H0Z"/>
-  <path fill="${agua}" d="M0 117H180V180H0Z"/>
-  <path stroke="${luz}" stroke-width="3" d="M82 124h47m-46 9h23m-43 10h36m-45 17h73m-59 9h21"/>
-  <g fill="${perto}"><path d="M0 86Q54 89 85 119L15 132 83 151 22 180H0ZM180 100 116 118 168 129 101 150 153 180H180Z"/>
+  <path fill="${longe}" d="M0 61Q22 22 37 47T64 67Q105 36 127 77T180 71V180H0Z"/>
+  <path fill="${luz}" opacity=".29" d="M13 56Q28 28 35 46L35 63L29 52L27 73M78 59Q106 35 129 81Q99 59 75 80"/>
+  <path fill="${meio}" d="M0 94Q32 42 69 83T139 87Q165 64 180 85V180H0Z"/>
+  <path fill="${agua}" d="M0 113H180V180H0Z"/>
+  <path fill="${ceu}" opacity=".45" d="M0 114H180L180 123Q113 115 89 139L102 127L54 124L79 120H0Z"/>
+  <path stroke="${luz}" stroke-linecap="round" stroke-width="2" d="M82 118h47m-30 4h13m-23 7h29m-17 5h20m-58 6h36m-36 17h63m-59 9h21m8-21h16m-33 6h9"/>
+  <g fill="${perto}"><path d="M0 86Q60 83 85 118Q77 125 37 127Q47 142 88 149Q55 158 31 180H0ZM180 91Q171 111 112 116Q119 125 158 129Q118 138 105 150Q125 160 137 180H180Z"/>
+  ${pinheiro(14,179,1.12)}${pinheiro(129,148,.51)}${pinheiro(58,111,.32)}
   ${pinheiro(15,113,1.25)}${pinheiro(39,108,.65)}${pinheiro(153,147,.85)}${pinheiro(175,149,1.45)}${pinheiro(19,178,1.3)}${pinheiro(45,164,.64)}</g>`;
 }
 function previa(k) {
@@ -33,7 +40,7 @@ function previa(k) {
     serra: `<g transform="translate(40 -10) scale(.67)">${serra(0)}</g>${linha}`,
     trilha: `<path d="M0 95Q28 67 66 76T129 51Q148 29 200 35" stroke="#b3e8db" stroke-width="2" stroke-dasharray="3 6" fill="none"/>${glifo(0,44,73,33)}${glifo(5,101,46,55,-16)}${glifo(2,157,30,28)}`,
     velha: linha+glifo(1,60,22,25)+glifo(3,100,22,23)+glifo(1,100,50,25)+glifo(3,60,78,23)+glifo(1,140,78,25),
-    jardim: serie(12, i => glifo([7,0,5,7,2,5,2,0,7,0,7,5][i],46+i%4*36,20+Math.floor(i/4)*30,25,i%2?-12:10)).join('')
+    jardim: orla(200,118)+serie(12, i => glifo([7,0,5,7,2,5,2,0,7,0,7,5][i],46+i%4*36,20+Math.floor(i/4)*30,25,i%2?-12:10)).join('')
   }[k];
   return svg((['sopro','trilha','pares'].includes(k)?orla(200,108):'')+corpo,'0 0 200 100');
 }
@@ -326,7 +333,7 @@ function sentidos({palco, diz, concluir,progresso}) {
       const x=44+i*76,y=[65,44,60][i];
       return `<g class="j-caule"><path d="M${x} 138q-8-22 0 ${y-138}" stroke="#89bc82" stroke-width="3" fill="none"/>${glifo(7,x-2,y+38,32)}${glifo(i<etapa?[2,1,5][i]:7,x,y,i<etapa?52:28)}</g>`;
     }).join('');
-    palco.querySelector('.j-canteiro').innerHTML=svg('<circle cx="180" cy="45" r="36" fill="#ffe691" opacity=".18"/><path d="M0 89Q40 27 116 86T240 58V140H0Z" fill="#2b6257"/>'+jardim+orla(240,133),'0 0 240 132');
+    palco.querySelector('.j-canteiro').innerHTML=svg('<circle cx="180" cy="45" r="39" fill="#ffe691" opacity=".3"/><circle cx="180" cy="45" r="24" fill="#ffefad"/><path fill="#b46a61" d="M0 66Q36 26 99 69T201 66L240 41V132H0"/><path fill="#426d6a" d="M0 44Q50 58 98 82Q145 64 154 82T240 48V132H0"/><path d="M81 15q6-1 9 4q3-7 8-6m-5 16q3-1 6 2q2-4 7-4" fill="none" stroke="#74384c" stroke-width="1.5"/><path d="M0 89Q40 27 116 86T240 58V140H0Z" fill="#2b6257"/>'+jardim+orla(240,133),'0 0 240 132');
     palco.querySelector('.j-pista').textContent = etapa === 3 ? 'Leve uma dessas descobertas com você.' : ordem[indice];
   }
   mostrar();

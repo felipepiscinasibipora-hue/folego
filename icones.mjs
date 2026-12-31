@@ -1,6 +1,6 @@
 // Desenhos das paradas e da mochila. Um traço só, uma mancha de cor: a mesma mão em tudo.
 const D = {
-  rajada: '<path class="m" d="M30 9c8-3 13 0 14 1-1 5-5 9-13 8-3-1-3-7-1-9z"/><path d="M4 35c9 0 11-20 21-20s10 20 19 20M31 18l9-6"/>',
+  rajada: '<path class="m" d="M14 28C12 12 30 6 44 10C34 18 33 34 14 28Z"/><path d="M5 36Q17 23 38 13M14 27Q13 9 43 9Q35 15 31 24Q25 32 14 27ZM22 21L23 14M22 21L30 20M3 25Q8 22 10 17M16 37Q30 36 35 30"/>',
   segurar: '<path class="m" d="M12 21h24v12a9 9 0 0 1-9 9h-6a9 9 0 0 1-9-9z"/><path d="M12 21v12a9 9 0 0 0 9 9h6a9 9 0 0 0 9-9V20a3 3 0 0 0-6 0M30 20v-3a3 3 0 0 0-6 0v3M24 19v-3a3 3 0 0 0-6 0v4M18 20v-1a3 3 0 0 0-6 0v6h10a3 3 0 0 1 0 6h-4M8 10 5 7M24 8V4M40 10l3-3"/>',
   onda: '<circle class="m" cx="30" cy="15" r="6"/><path d="M3 34c7 0 9-18 17-18 9 0 8 15 14 15 4 0 5-4 11-4M3 43c8 0 10-5 17-5s9 5 25 3"/>',
   agua: '<path class="m" d="M13 22h22l-2 20H15z"/><path d="M11 7h26l-4 35H15zM13 22c4-3 7 3 11 0s7 3 11 0"/>',
