@@ -53,7 +53,7 @@ export function responder(v, r, f) {
 
 /** O que a voz diz depois da frase da tela, para quem não está lendo. */
 export const PARE = 'Dor, falta de ar ou tontura: pare.';
-export const cuidado = f => ['Na dúvida, ligue 192. Não dirija.', ...(f.insulina ? ['Meça o açúcar: se estiver baixo, tome suco ou água com açúcar já.'] : [])];
+export const cuidado = f => ['Na dúvida, ligue 192. Não dirija.', ...(f.insulina ? ['Confusão, desmaio ou dificuldade para engolir: nada pela boca. Ligue 192. Se estiver alerta e puder engolir, confira a glicemia e siga o plano da sua equipe para hipoglicemia.'] : [])];
 
 /** O que aparece em cada passo: uma frase e as respostas. */
 export function mostrar(v, f) {
