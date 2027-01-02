@@ -26,7 +26,7 @@ const bolha = `<circle r="21" fill="#96ecfa" fill-opacity=".13" stroke="#ccfff3"
   <path d="M-18 5A18 18 0 0 1 15-10Q-7-14-18 5" fill="#e7f9ff" opacity=".28"/>
   <path d="M-14 8Q3 19 17-1Q12 16-5 17Z" fill="#ddb9fc" opacity=".3"/>
   <path d="M-9 12Q4 18 10 11M-8-18Q-4-20 2-19" stroke="#fff6ce" stroke-width="1.3" fill="none"/>
-  <circle r="18.8"<circle r="18.8" fill="none" stroke="white" opacity=".17" stroke-width="3"/>
+  <circle r="18.8" fill="none" stroke="white" opacity=".17" stroke-width="3"/>
   <g fill="none" stroke-linecap="round"><path d="M-16-5Q-14-14-5-16" stroke="white" stroke-width="3.2"/>
   <path d="M-14 13Q2 27 17 8" stroke="#ffb5e1" stroke-width="2.6"/><path d="M17 9Q23-7 12-14" stroke="#ffeaaa" stroke-width="1.6"/>
   <path d="M-19 5Q-16 17 0 19" stroke="#86c0ff" stroke-width="2"/></g><circle cx="9" cy="-12" r="2" fill="#fff"/>`;
@@ -507,3 +507,5 @@ function mandala({palco,diz,concluir}) {
     }
   }};
 }
+
+export { banco, bolha, barquinho, folha, lotus };

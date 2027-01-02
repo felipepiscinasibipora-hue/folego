@@ -58,7 +58,7 @@ const rotas = ['inicio','socorro','hoje','mochila','progresso','motivos','fonte'
         }
         if(r==='jogos' && [320,740].includes(width)){
           const capas=p.locator('[data-jogo]');
-          assert.equal(await capas.count(),15);
+          assert.equal(await capas.count(),19);
           for(const c of await capas.all()){
             const k=await c.getAttribute('data-jogo');
             await c.click();
@@ -92,6 +92,6 @@ const rotas = ['inicio','socorro','hoje','mochila','progresso','motivos','fonte'
       return parou&&Boolean(__app.cena.id);
     }),true);
     assert.deepEqual(erros,[]);
-    console.log('OK dimensões, SOS por toque, 15 jogos, gesto da folha, teclado, redução e suspensão');
+    console.log('OK dimensões, SOS por toque, 16 jogos e 3 práticas, gesto da folha, teclado, redução e suspensão');
   } finally { await browser.close() }
 })().catch(e=>{console.error(e);process.exitCode=1});

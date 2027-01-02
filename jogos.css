@@ -369,3 +369,93 @@
 @media(prefers-reduced-motion:reduce){
  .j-sala .j-capa:hover .j-arte svg{scale:1.14}
 }
+
+/* Desafios por turnos. A interface não depende de animações ou da rede. */
+.j-modos button{font-size:.86rem}
+.j-partida h2 small{display:inline-block;margin-left:10px;font:700 .78rem/1.5 Manrope,sans-serif;vertical-align:middle;background:var(--papel2);color:var(--tinta);padding:3px 10px;border-radius:20px;letter-spacing:0}
+.j-ativa:has(.d-setas,.d-estrelas,.d-velha,.d-mandala){--tom-jogo:233}
+.j-ativa:has(.d-bolhas,.d-barco,.d-lago){--tom-jogo:197}
+[data-jogo=setas] .j-arte{background:radial-gradient(at 25% 10%,#395678,#142742)}
+[data-jogo=desenhar] .j-arte{background:radial-gradient(#714968,#33233f)}
+[data-jogo=sentidos] .j-arte{background:linear-gradient(160deg,#66568d,#252242)}
+.d-jogo{gap:10px;--largura:min(100%,388px,max(255px,45svh))}
+.d-jogo :is(.d-acoes,.d-extra,.d-bandeja):empty,.d-jogo+.j-status:empty{display:none}
+.d-regra{font-size:.91rem;line-height:1.35;text-align:center;text-wrap:pretty}
+.d-painel,.d-acoes,.d-bandeja,.d-extra{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:6px}
+.d-painel{justify-content:space-evenly;gap:3px 10px;border-radius:14px;background:var(--papel2);padding:7px 10px;color:var(--tinta);font-size:.9rem;font-variant-numeric:tabular-nums}
+.d-acoes button,.d-bandeja button{border:1px solid #97d9c387;background:#154940;color:#fff4d5;min-height:44px;padding:7px 14px;border-radius:14px;font-size:.88rem;font-weight:750}
+.d-jogo .j-grade{width:var(--largura);gap:3px;padding:7px;background:radial-gradient(ellipse at 15% 0,#235e60,#0b2c3b 78%);border-radius:20px;isolation:isolate;touch-action:manipulation;box-shadow:0 4px 0 #06272f,inset 0 0 0 1px #b7f1df55}
+.d-jogo .j-grade button{min-height:0;min-width:0;width:100%;border-radius:22%;color:#fff2b7;background:#021c2f55;box-shadow:inset 0 1px 3px #091f3738;border:0;padding:0;overflow:visible;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
+.d-jogo .j-grade button svg{width:86%;height:86%;pointer-events:none}
+.d-jogo .j-grade button:is(:hover,:focus-visible){outline-color:#ffdd96;outline-offset:-2px;z-index:2}
+.d-jogo .j-grade button:focus-visible{outline:3px solid #fff}
+.d-jogo .j-grade button.d-dica,.d-jogo .j-grade button.d-sel{box-shadow:inset 0 0 0 3px #ffe193;background-color:#8e713d88}
+.d-jogo .j-grade button.d-erro{box-shadow:inset 0 0 0 3px #ff947a}
+.j-partida .d-setas .j-grade,.j-partida .d-estrelas .j-grade,.d-caminho .j-grade{gap:0;padding:9px}
+.d-setas .j-grade,.d-estrelas .j-grade,.d-velha .j-grade{background:radial-gradient(ellipse at 24% 0,#364e72,#14203c 84%)}
+.d-setas .j-grade{width:min(100%,448px,max(270px,49svh))}
+.d-setas .j-grade button,.d-estrelas .j-grade button{background:transparent;box-shadow:none;color:var(--cor)}
+.d-setas .j-grade button svg,.d-estrelas .j-grade button svg,.d-serra .j-grade button svg{width:100%;height:100%}
+.d-setas .j-grade button[data-estado=vazio]:after{content:"";width:3px;height:3px;border-radius:50%;background:#acc3df50}
+.d-setas .j-grade button.d-dica{color:#ffed95;background:#ffc62b30;box-shadow:none}
+.d-setas .j-grade button.d-erro{color:#ff766d;background:#ed52502e;box-shadow:none}
+.d-estrelas .j-grade button.d-sel{box-shadow:none;background:radial-gradient(#ffcf633d,transparent 70%)}
+.d-estrelas .j-grade button{border:1px solid #d3dfff14;border-radius:9px}
+.d-bolhas .j-grade{background:radial-gradient(ellipse at 30% 0,#236586,#26214e 80%);gap:1px;overflow:hidden}
+.d-bolhas .j-grade button{border-radius:50%;background:#08183970}
+.d-bolhas .j-grade button svg,.d-lago .j-grade button svg{width:100%;height:100%}
+:is(.d-bolhas,.d-sopro,.d-caminho,.d-barco) .j-grade{touch-action:none}
+.d-colheita .j-grade,.d-jardim .j-grade,.d-velha .j-grade{overflow:hidden}
+.d-colheita .j-grade button[data-estado=bloco]{background:var(--cor);box-shadow:inset 0 2px 2px #fffb, inset 0 -3px 0 #06213640}
+.d-colheita .j-grade button[data-estado=bloco] svg{filter:drop-shadow(0 1px 1px #113b3f88);width:75%}
+.d-colheita .j-grade .d-previa{background:#c6fcaa88;outline:1px solid #e7ffb3;outline-offset:-1px}
+.d-bandeja{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));width:var(--largura);margin:auto}
+.d-bandeja button{background:#133441;display:grid;place-items:center;padding:2px}
+.d-bandeja button svg{height:clamp(44px,8svh,66px);width:100%}
+.d-bandeja button[aria-pressed=true]{outline:3px solid #ffd67e;outline-offset:-3px;background:#335d62}
+.d-velha .j-grade button{border-radius:50%;background:radial-gradient(#162447,#0c1834);box-shadow:inset 0 2px 4px #010924a8,0 1px 1px #ecddfd4a}
+.d-lago .j-grade,.d-barco .j-grade{background:radial-gradient(at 45% 0,#358383,#124059 75%);gap:2px}
+.d-barco .j-grade button,.d-lago .j-grade button{background:#b0f0da09;box-shadow:none}
+.d-lago .j-grade button{border-radius:50%;background:radial-gradient(#93efc133,transparent 65%)}
+.d-barco .j-grade button[data-estado=alcance]{box-shadow:inset 0 0 0 1px #fff1bbaa;background:#d7f7c721}
+.d-barco .j-grade button:empty:before{content:"∿";color:#94d6d655;font-size:1.35rem}
+.d-trilha .j-grade{gap:1px}
+.d-trilha .j-grade button.d-sel{background:#60886b;box-shadow:inset 0 0 0 1px #bbf1ab}
+.d-trilha .d-acoes button{padding:4px;background:#153d37;flex:1;min-width:34px;max-width:56px}
+.d-trilha .d-acoes svg{display:block;width:100%;max-height:38px}
+.d-caminho .j-grade button{border-radius:0;border:solid #c2ebae;background:transparent;font-size:1.3rem}
+.d-caminho .j-grade button.d-dica{background:#ffe99a50}
+.d-sopro .j-grade button{background-color:var(--cor);box-shadow:inset 0 -4px 0 #0b2c3430,inset 0 1px 1px #ddffff66;color:#132e36;font-size:clamp(1.3rem,6vw,2rem)}
+:is(.d-sopro,.d-barco) .d-acoes button{font-size:1.6rem;min-width:46px;padding:2px 12px}
+.d-mandala .j-grade{display:block;position:relative;aspect-ratio:1;border-radius:50%;background:repeating-radial-gradient(circle,#efd9bb66 0 1px,transparent 2px 13.5%),radial-gradient(#825371,#231e45);padding:0}
+.d-mandala .j-grade button{position:absolute;width:13%;translate:-50% -50%;border-radius:50%;background:#302248;box-shadow:0 0 0 1px #ffd9988a}
+.d-mandala .d-acoes{display:grid;grid-template-columns:repeat(2,1fr)}
+.d-serra .j-grade{gap:2px}
+.d-serra .j-grade button{overflow:hidden;border-radius:4px}
+.d-serra .j-grade span{z-index:1;border-radius:20px;padding:2px 8px;background:#0a232abd}
+.d-serra .d-regra{display:flex;align-items:center;text-align:left;gap:10px}
+.d-serra .d-regra svg{width:22%;flex:none;border-radius:10px}
+.d-pares .j-grade button[data-estado=verso]{background:linear-gradient(135deg,#205d71,#1d3859);box-shadow:inset 0 0 0 1px #f2d9aa,inset 0 0 0 5px #235467}
+.d-pares .j-grade button[data-estado=verso] svg{width:70%;height:70%}
+.d-pares .j-grade button[data-estado=par]{background:#386652}
+.d-luzes .j-grade{width:min(100%,32svh,296px)}
+.d-luzes .d-extra span{display:grid;place-items:center;width:min(10%,44px);aspect-ratio:1;border-radius:9px;background:#143341;color:#fff}
+.d-luzes .d-extra svg{width:90%}
+.d-palavras .j-grade button{border-radius:16px;background:#ffdaa0;color:#43243e;font-size:1.5rem;font-weight:800}
+.d-palavras .j-grade button.d-sel{background:#14434d;box-shadow:none}
+.d-palavras .d-extra p{width:100%;text-align:center;font-weight:bold}
+.d-palavras .d-extra b{padding:3px 4px;display:inline-block;width:1.6em;text-align:center;border-bottom:2px solid var(--marca);margin:2px}
+.d-palavras .d-extra .d-certa{background:#b7efb9;color:#14332b}
+@media(max-height:700px){
+ .d-jogo{gap:7px}
+ .d-painel,.d-jogo .d-regra{font-size:.83rem}
+ .d-acoes button{padding-inline:9px}
+}
+.d-acoes button:has(svg){display:flex;align-items:center;justify-content:center;gap:6px}
+.d-acoes button svg:not(.d-trilha svg){width:26px;height:26px;display:block}
+.d-mandala .d-acoes button{padding:3px}
+.d-jogo .j-grade button:disabled{opacity:1}
+
+.d-setas .j-grade{position:relative;overflow:hidden}
+.d-saida{position:absolute;inset:0;pointer-events:none;z-index:3}
+.d-setas .d-saida svg{display:block;width:100%;height:100%}

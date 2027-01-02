@@ -1,5 +1,5 @@
 // Gerado junto com o pacote offline. O número também identifica o código realmente carregado.
-const VERSAO = '3ff0ababf44846f3';
+const VERSAO = '82a62fa06ff7af34';
 const adiada = 'folego.pwa.adiada', recibo = 'folego.pwa.recibo';
 function sessao(chave, valor) {
   try {

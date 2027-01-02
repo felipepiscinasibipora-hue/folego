@@ -1,6 +1,6 @@
 // Gerar com node ferramentas/versao.mjs. Cada worker só serve seu próprio pacote.
 // INÍCIO GERADO
-const VERSAO = '3ff0ababf44846f3';
+const VERSAO = '82a62fa06ff7af34';
 const VOZ = {"nome":"voz-bc8388e920.bin","hash":"vIOI6SAhyBNXjO1bGYRRTmalFdGRYF3FjtCsfMSnb6A="};
 const PACOTE = {
   "antigos.mjs": "x8EO9sSTfZrOywykQ0Cl+48ALDF8FtWK8tDQDEOHQbY=",
@@ -8,11 +8,12 @@ const PACOTE = {
   "apoio.css": "sQoLTnwiAhg6UlXi1VViFXfNkgyRbNIEj0sqHZ869fs=",
   "apoio.mjs": "vPD0/mx/pZ65Sf3QO1OywCCR+F16bsVr5pdWyBSMgZE=",
   "app.mjs": "5ZSrwXHmExeho2S2yfJ878SB0RFDcZDV/X6purcV+9U=",
-  "atualizacao.mjs": "ZCZh4KQfQ+YllDyR7Kj9XYz2Ptk+ui+XuKgCasfYJaA=",
+  "atualizacao.mjs": "HNuudVxvNR78c99loYdd8emJ8Yfmc0HMfa5+eK8Vp3w=",
   "caminho.mjs": "DTV5OnQk0ZXFcCM7mWqUP615A6SBqhooZanVlNFexSM=",
   "cena.mjs": "4WK4tlNQwUlPVlYDdXXBHMhj5F96156C5BF4gOBYg5o=",
   "condutor.mjs": "Z0HIL/Rtpmc0A7i1eUSweeNBW3IZBduQPuxBbXVDFSk=",
   "conteudo.mjs": "G/V7nc++avW77hKLolr6IQa1Cxtk4mvzbcl7w2My1TE=",
+  "desafios.mjs": "81MFeSEcu5kFpPoG5L0n2xw2VgUF+lyNorF4ZqxQnJk=",
   "estado.mjs": "u1C+Bdjt+o6Oo0ydTal20YHNeOzKvcSg2SLd1Oyp83E=",
   "estilo.css": "Viy8AeUDReZ8KQfd6z/qwC+6B57XfJ03ZEAUYjeZDUY=",
   "fontes/manrope.woff2": "jC3vAkwb8xqs82JK48TXASabTsPcdlwEgwg58NNrLZ4=",
@@ -25,9 +26,9 @@ const PACOTE = {
   "icones.mjs": "mgNPmaA+8iLLBNElWW18YBg2cV1yToDnb6tAY3gB4Yc=",
   "./": "fgOIBdmHxRXkb/nRS4sdpUV+Gxp1Q2P7bgzDFvVofL8=",
   "jogos-base.mjs": "zgW6y1UgDgW9AgKRE3vBtT26BUH9lazSGa9Jqdyexmc=",
-  "jogos-novos.mjs": "zCU3ERwg4WAJ3eTmx0g0YdJf/saouXLDcSktbF+JDkw=",
-  "jogos.css": "fcqY9ozqOl0cVLtREWEzK0hCnevL2jQrr84+khRwJIg=",
-  "jogos.mjs": "z+IJp+YtViovriFTe9Dr9Ten1FFb5EIAn9MvW1flCH4=",
+  "jogos-novos.mjs": "9XEFggpgbITI7AvfpNrzEEh7ZJg/pRmSYGmefYIXDsA=",
+  "jogos.css": "pezH9uJAZf9WKfNs/MPHW0TBmM1OGq8T/kFjoHkswN8=",
+  "jogos.mjs": "na9/4mGXZ07XSSynjv3FiHwhYun9IRn534j8/Oss3AY=",
   "manifest.webmanifest": "OSExuaWPzn1BQ+3yv5WrkPtwfRl2BIM/OOVGxKTOLMc=",
   "mata.mjs": "W0xRtYETs6ElOfIm0z9F/2emuOQW3fFjkiLlwh54Bb8=",
   "muriqui.svg": "l+8qhdRBsYm5i9prR5vgADOmo429VcgImYfl6HkTPxI=",
@@ -39,6 +40,7 @@ const PACOTE = {
   "serrania.svg": "M81/zLQiSbf0D6Yt2TnJ6imf5io9UX8tEKodlC51TNc=",
   "som.mjs": "dAtkn0bVqvMhgqUQmOvmPEHFlnROOpID9WXeQ/VXJtM=",
   "sopro.svg": "5/eZmsBcqmiT0zm4OC4GI56VK6HVhSazL1dRqm7qAEg=",
+  "tabuleiros.mjs": "MkiGWBLNiKJwoTawSP0RO16yFfl+cUHLXAUdsM2f3Hc=",
   "voo.mjs": "HDlcPyFpSJ7rf1eFUKobYhFmfZq/EC4KQYWTnuTMFEc=",
   "vozes.mjs": "LxDGs/3gzQONshPKNWjqYcyP3sHwJUSi9hCFJPph1fs="
 };

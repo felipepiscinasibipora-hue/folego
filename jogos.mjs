@@ -1,6 +1,8 @@
-// As partidas vivem só nesta tela. Não há placar, persistência ou chamadas de rede.
+// As partidas vivem só nesta tela. Não há persistência ou chamadas de rede.
 import { serie, figuras, sorteio, misturar, svg, figura, glifo, rosa, botao, posicao, tabuleiro, casa, animar, faiscas } from "./jogos-base.mjs";
-import { novos, capaNova } from "./jogos-novos.mjs";
+import { desafios } from "./desafios.mjs";
+import { montarDesafio, capaDesafio } from "./tabuleiros.mjs";
+import { novos, capaNova, banco } from "./jogos-novos.mjs";
 
 import { beijaFlor, orla } from './mata.mjs';
 
@@ -54,18 +56,39 @@ const jogos = {
   velha: ['Sol e lua', 'Jogo da velha.', 'Distrair', velha],
   jardim: ['No jardim', 'Ache as figuras.', 'Focar', jardim]
 };
+const praticas={respiracao:'sopro',sentidos:'trilha',desenhar:'mandala'};
+function capas(classico=false){
+  const lista=classico?Object.keys(jogos):Object.keys(desafios);
+  if(!classico){
+    lista.splice(3,0,'respiracao');
+    lista.splice(9,0,'sentidos');
+    lista.splice(14,0,'desenhar');
+  }
+  return lista.map(k=>{
+    const id=praticas[k]||k, guiada=classico||praticas[k];
+    const [titulo,desc]=guiada?jogos[id]:desafios[id];
+    const arte=(!guiada&&capaDesafio(k)) || previa(id);
+    const grupo=praticas[k]?'Acalmar':classico?jogos[id][2]:
+      ['lago','mandala'].includes(id)?'Acalmar':['setas','caminho','estrelas','trilha','serra','luzes'].includes(id)?'Focar':'Distrair';
+    return `<button class="j-capa" data-jogo="${k}" data-grupo="${grupo}"><span class="j-arte">${arte}<span class="j-play" aria-hidden="true"></span></span><b>${titulo}</b><small>${praticas[k]?'Prática · ':''}${desc}</small></button>`;
+  }).join('');
+}
 const fonte = (url, t) => `<a href="${url}" rel="noopener noreferrer" target="_blank">${t}</a>`;
 export function jogosHTML() {
-  const total=Object.keys(jogos).length;
-  return `<header class="ceu j-ceu"><h1 tabindex="-1">Uma pausa pra jogar</h1><p>${total} jogos e práticas para o seu momento.</p></header>
+  const total=Object.keys(desafios).length;
+  return `<header class="ceu j-ceu"><h1 tabindex="-1">Uma pausa pra jogar</h1><p>${total} jogos e 3 práticas no seu ritmo.</p></header>
   <section class="chao folha j-sala" aria-label="Jogos">
     <div class="j-menu">
       <button class="j-sorte" data-j="sortear">
         <span><small>PAUSA RÁPIDA</small><b>Escolha por mim</b><span class="j-iniciar">Jogar agora <span aria-hidden="true">→</span></span></span>
         <span class="j-rio">${beijaFlor()}</span>
       </button>
+      <div class="j-modos j-ritmos" role="group" aria-label="Coleção">
+        <button data-j="desafios" aria-pressed="true">Jogos e práticas</button>
+        <button data-j="classicos" aria-pressed="false">Coleção original</button>
+      </div>
       <div class="j-filtros" role="group" aria-label="O que você quer fazer?">${['Todos','Acalmar','Distrair','Focar'].map((f,i) => `<button data-filtro="${f}" aria-pressed="${i===0}">${f}</button>`).join('')}</div>
-      <div class="j-galeria">${Object.entries(jogos).map(([k,[titulo,desc,grupo]]) => `<button class="j-capa" data-jogo="${k}" data-grupo="${grupo}"><span class="j-arte">${previa(k)}<span class="j-play" aria-hidden="true"></span></span><b>${titulo}</b><small>${desc}</small></button>`).join('')}</div>
+      <div class="j-galeria">${capas()}</div>
       <p class="mini">Jogue em um lugar seguro. Nunca ao dirigir.</p>
       <h2>Outras práticas</h2>
       <ul class="lista"><li><a class="vai" href="#/pratica/galhos">Ligar os galhos</a></li><li><a class="vai" href="#/pratica/rajada">Atravessar a rajada</a></li></ul>
@@ -455,7 +478,12 @@ export function montarJogos(root) {
     bolhas:['9 bolhas','16 bolhas','25 bolhas'],caminho:['3 × 3','4 × 4','5 × 5'],
     colheita:['3 × 3','4 × 4','5 × 5'],velha:['Leve','Estratégico','Em dupla'],
     pares:['4 pares','6 pares','8 pares'],serra:['2 × 2','3 × 3','4 × 4'],jardim:['2 etapas','3 etapas','5 etapas']};
-  let atual, origem, retorno, rolagem, nivel, fila=[];
+  let atual, origem, retorno, rolagem, nivel, fila=[], classico=false;
+  const avancar=document.createElement('button');
+  avancar.className='acao viva'; avancar.dataset.j='avancar'; avancar.textContent='Próximo nível';
+  final.prepend(avancar);
+  let fase=1, guiada=false;
+  const etapas=new Map();
   function sortear() {
     const disponiveis=[...menu.querySelectorAll('.j-capa:not([hidden])')];
     if (!fila.length) {
@@ -508,18 +536,24 @@ export function montarJogos(root) {
     marca.hidden=false;
     marca.firstChild.style.width=Math.min(100,100*n/total)+'%';
   }
-  function concluir(t) {
-    if(!marca.hidden) progresso(1,1);
+  function concluir(t,ok=true) {
+    avancar.hidden=guiada || !ok || origem.dataset.jogo==='velha';
+    avancar.textContent='Jogar fase '+(fase+1);
+    if(!avancar.hidden) etapas.set(origem.dataset.jogo,{fase:fase+1,nivel:fase%3===0?Math.min(nivel+1,2):nivel});
+    if(ok&&!marca.hidden) progresso(1,1);
     jogo.classList.add('j-completo');
     toque(true);
     diz(t);
     final.hidden = false;
     palco.querySelectorAll('[data-casa]').forEach(b => b.disabled = true);
-    final.querySelector('button').focus({preventScroll:true});
+    final.querySelector('button:not([hidden])').focus({preventScroll:true});
     final.scrollIntoView({block:'nearest'});
-    faiscas(status,'#ffb954',16);
+    if(ok) faiscas(status,'#ffb954',16);
   }
-  function abrir(b, tamanho=b.dataset.jogo==='velha'?0:1) {
+  function abrir(b, tamanho, etapa) {
+    const anterior=!classico && tamanho==null && etapas.get(b.dataset.jogo);
+    fase=etapa??(anterior?anterior.fase:1);
+    tamanho??=anterior?anterior.nivel:classico && b.dataset.jogo!=='velha'?1:0;
     atual?.limpar?.();
     sala.classList.add('j-ativa');
     if (jogo.hidden) {
@@ -529,20 +563,27 @@ export function montarJogos(root) {
     origem = b;
     fila=fila.filter(x=>x!==b);
     nivel=tamanho;
-    const tamanhos=opcoes[b.dataset.jogo];
+    const id=praticas[b.dataset.jogo]||b.dataset.jogo;
+    guiada=!!(classico||praticas[b.dataset.jogo]);
+    const tamanhos=guiada||id==='velha'?opcoes[id]:['Leve','Médio','Avançado'];
     niveis.hidden=!tamanhos;
     niveis.innerHTML=tamanhos?.map((t,i)=>`<button data-nivel="${i}" aria-pressed="${i===nivel}">${t}</button>`).join('') ?? '';
-    const [nome,,,criar] = jogos[b.dataset.jogo];
+    const [nome,,,criar] = guiada ? jogos[id] : desafios[id];
     menu.hidden = final.hidden = true;
     jogo.hidden = false;
     jogo.dataset.atividade=b.dataset.jogo;
     jogo.classList.remove('j-completo');
     marca.hidden=true;
-    titulo.textContent = nome;
-    niveis.setAttribute('aria-label',b.dataset.jogo==='velha'?'Modo de jogo':'Tamanho do jogo');
-    palco.className = 'j-palco j-'+b.dataset.jogo;
+    titulo.textContent = guiada?nome:desafios[id][0];
+    if(!guiada && id!=='velha'){
+      const numero=document.createElement('small');numero.textContent='Fase '+fase;titulo.append(numero);
+    }
+    niveis.setAttribute('aria-label',b.dataset.jogo==='velha'?'Modo de jogo':guiada?'Tamanho do jogo':'Dificuldade');
+    palco.className = 'j-palco '+(classico?'j-':'d-jogo d-')+id;
     palco.replaceChildren();
-    atual = criar({palco, diz, concluir, nivel, progresso});
+    diz('');
+    const contexto={palco,diz,concluir,nivel,progresso};
+    atual = guiada ? criar(contexto) : montarDesafio({...contexto,id,serra,banco,toque,fase});
     titulo.focus({preventScroll:true});
     window.scrollTo(0,Math.max(0,window.scrollY+sala.getBoundingClientRect().top));
   }
@@ -560,6 +601,14 @@ export function montarJogos(root) {
     const b = e.target.closest('button');
     if (!b || !sala.contains(b)) return;
     const {jogo:k, filtro, casa, j} = b.dataset;
+    if(j==='desafios'||j==='classicos'){
+      classico=j==='classicos';fila=[];
+      menu.querySelectorAll('.j-modos button').forEach(x=>x.setAttribute('aria-pressed',x===b));
+      menu.querySelector('.j-galeria').innerHTML=capas(classico);
+      menu.querySelector('[data-filtro][aria-pressed=true]').click();
+      return;
+    }
+    if(j==='avancar') return abrir(origem, fase%3===0?Math.min(nivel+1,2):nivel, fase+1);
     if (j==='efeitos') return alternarSom();
     if (b.dataset.nivel!=null) {
       if(Number(b.dataset.nivel)!==nivel) abrir(origem,Number(b.dataset.nivel));
@@ -570,12 +619,12 @@ export function montarJogos(root) {
       menu.querySelectorAll('[data-grupo]').forEach(x => x.hidden = filtro !== 'Todos' && filtro !== x.dataset.grupo);
     } else if (k) abrir(b);
     else if (j === 'voltar') voltar();
-    else if (j === 'repetir') abrir(origem,nivel);
+    else if (j === 'repetir') abrir(origem,nivel,fase);
     else if (j === 'sortear' || j === 'outro') sortear();
     else if (final.hidden && (j || casa != null)) {
       const estava=marca.firstChild.style.width;
       atual?.jogar(Number(casa), j, b);
-      if(final.hidden && (marca.firstChild.style.width!==estava || (casa!=null && ['velha','pares','serra'].includes(jogo.dataset.atividade)) || j==='petala')) toque();
+      if(classico && final.hidden && (marca.firstChild.style.width!==estava || (casa!=null && ['velha','pares','serra'].includes(jogo.dataset.atividade)) || j==='petala')) toque();
     }
   }
   function tecla(e) {
@@ -583,7 +632,7 @@ export function montarJogos(root) {
     if(atual?.tecla?.(e)) return;
     const b = e.target.closest('[data-casa]');
     if (!b || e.altKey || e.ctrlKey || e.metaKey) return;
-    if(jogo.dataset.atividade==='estrelas' && e.key.startsWith('Arrow')) {
+    if(classico && jogo.dataset.atividade==='estrelas' && e.key.startsWith('Arrow')) {
       const dx=Number(e.key==='ArrowRight')-Number(e.key==='ArrowLeft');
       const dy=Number(e.key==='ArrowDown')-Number(e.key==='ArrowUp');
       let melhor=Infinity, proxima;

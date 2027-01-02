@@ -8,7 +8,7 @@ import { jogosHTML } from './jogos.mjs';
 
 test('Galeria e referências locais', () => {
   const html = jogosHTML();
-  assert.equal(html.match(/data-jogo=/g).length, 15);
+  assert.equal(html.match(/data-jogo=/g).length, 19);
   for (const destino of ['socorro', 'pratica/galhos', 'pratica/rajada']) assert.ok(html.includes('#/'+destino));
   assert.doesNotMatch(html, /<script|onclick=|src=|data-faz=/);
   for (const id of ['36871835', '100895', '28150', '35822447', '39864026']) assert.ok(html.includes(id));
@@ -27,7 +27,7 @@ test('Quinze jogos, variações, sorteio, desenho, gestos, teclado, ritmos, rein
   await p.route('**/*', r => {
     const nome = new URL(r.request().url()).pathname.slice(1);
     if (!nome) return r.fulfill({contentType:'text/html',body:'<meta charset="utf-8"><link rel="stylesheet" href="estilo.css"><link rel="stylesheet" href="jogos.css"><main></main>'});
-    if (['jogos.mjs','mata.mjs','jogos-base.mjs','jogos-novos.mjs','estilo.css','jogos.css','fontes/news-normal.woff2','fontes/manrope.woff2'].includes(nome))
+    if (['desafios.mjs','tabuleiros.mjs','jogos.mjs','mata.mjs','jogos-base.mjs','jogos-novos.mjs','estilo.css','jogos.css','fontes/news-normal.woff2','fontes/manrope.woff2'].includes(nome))
       return r.fulfill({path:fileURLToPath(new URL(nome,import.meta.url))});
     return r.abort();
   });
@@ -49,6 +49,7 @@ test('Quinze jogos, variações, sorteio, desenho, gestos, teclado, ritmos, rein
     await acao('voltar');
     assert.ok(await p.isVisible('.j-menu'));
   };
+  await acao('classicos');
   for (const f of ['Focar','Distrair','Acalmar','Todos']) {
     await p.tap('[data-filtro='+f+']');
     assert.equal(await p.locator('.j-capa:visible').count(), f==='Todos'?15:5);
@@ -230,5 +231,63 @@ test('Quinze jogos, variações, sorteio, desenho, gestos, teclado, ritmos, rein
   assert.equal(await p.textContent('.j-flor strong'),'Puxe o ar');
   await acao('voltar');
   assert.ok(await p.isHidden('.j-menu'));
+  assert.deepEqual(erros,[]);
+});
+
+test('Desafios: toque, fase seguinte, gesto de troca e saída no meio da animação', {skip:!chromium}, async t=>{
+  const browser=await chromium.launch({executablePath:process.env.CHROME});
+  t.after(()=>browser.close());
+  const p=await browser.newPage({viewport:{width:360,height:740},hasTouch:true});
+  const erros=[];
+  p.on('pageerror',e=>erros.push(e.message));
+  p.setDefaultTimeout(4000);
+  await p.route('**/*',r=>{
+    const nome=new URL(r.request().url()).pathname.slice(1);
+    if(!nome)return r.fulfill({contentType:'text/html',body:'<meta charset="utf-8"><link rel="stylesheet" href="estilo.css"><link rel="stylesheet" href="jogos.css"><main></main>'});
+    if(/^(?:jogos(?:-base|-novos)?|mata|desafios|tabuleiros)\.mjs$|^(?:jogos|estilo)\.css$/.test(nome))
+      return r.fulfill({path:fileURLToPath(new URL(nome,import.meta.url))});
+    return r.abort();
+  });
+  await p.goto('http://localhost/');
+  await p.evaluate(async()=>{
+    const {jogosHTML,montarJogos}=await import('./jogos.mjs');
+    const root=document.querySelector('main');root.innerHTML=jogosHTML();montarJogos(root);
+  });
+  const abriu=k=>p.tap('[data-jogo='+k+']');
+  const acao=k=>p.tap('[data-j='+k+']');
+  await abriu('setas');
+  await acao('pista');await p.locator('.d-dica').first().tap();
+  await p.waitForTimeout(270);
+  assert.ok(await p.locator('[data-estado=vazio]').count()>0);
+  await p.emulateMedia({reducedMotion:'reduce'});
+  await p.evaluate(()=>{
+    const q=s=>document.querySelector(s);
+    for(let i=0;i<36&&q('.j-final').hidden;i++){q('[data-j=pista]').click();q('.d-dica').click();}
+  });
+  await acao('avancar');
+  assert.equal(await p.textContent('.j-partida h2 small'),'Fase 2');
+  await acao('voltar');
+  await abriu('bolhas');await acao('pista');
+  const [a,b]=await Promise.all((await p.locator('.d-dica').all()).map(x=>x.boundingBox()));
+  await p.mouse.move(a.x+a.width/2,a.y+a.height/2);
+  await p.mouse.down();await p.mouse.move(b.x+b.width/2,b.y+b.height/2,{steps:4});await p.mouse.up();
+  assert.match(await p.textContent('.d-painel'),/10 trocas/);
+  await acao('pista');
+  await p.locator('.d-dica').first().tap();
+  assert.equal(await p.locator('.d-sel').count(),1);
+  await acao('pista');await p.emulateMedia({reducedMotion:'no-preference'});
+  const dupla=await p.locator('.d-dica').all();
+  const locais=await Promise.all(dupla.map(x=>x.getAttribute('data-casa')));
+  for(const i of locais)await p.tap('[data-casa="'+i+'"]');
+  await acao('voltar');await abriu('barco');await acao('reto');
+  await p.waitForTimeout(400);
+  assert.match(await p.textContent('.d-painel'),/14 remadas/);
+  assert.equal(await p.locator('.d-barco .d-acoes svg').count(),3);
+  await acao('voltar');await abriu('colheita');
+  await acao('girar');await p.tap('[data-casa="2"]');
+  assert.ok(await p.locator('[data-estado=bloco]').count()>=2);
+  await acao('voltar');await abriu('velha');await p.tap('[data-nivel="2"]');
+  for(const i of [0,1,0,1,0,1,0])await p.tap('[data-casa="'+i+'"]');
+  assert.match(await p.textContent('.j-status'),/sol alinhou quatro/);
   assert.deepEqual(erros,[]);
 });

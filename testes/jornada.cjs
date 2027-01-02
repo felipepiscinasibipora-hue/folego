@@ -141,7 +141,7 @@ let updated=false;
     await p.goto(url+'#/jogos');await p.reload();
     await p.waitForSelector('.j-menu');
     const jogos=await p.locator('[data-jogo]').evaluateAll(lista=>lista.map(el=>el.dataset.jogo));
-    assert.equal(new Set(jogos).size,15);
+    assert.equal(new Set(jogos).size,19);
     for(const jogo of jogos) {
       await p.locator('[data-jogo="'+jogo+'"]').click();
       await p.locator('.j-menu').waitFor({state:'hidden'});
@@ -151,7 +151,7 @@ let updated=false;
     await p.goto(url+'#/apoiar');
     await p.waitForFunction(()=>[...document.images].some(x=>x.src.includes('pix-folego.png') && x.naturalWidth>0));
     assert.deepEqual(errors,[]);
-    console.log('OK abertura e saída de 15 jogos, QR Pix local e nenhuma exceção offline');
+    console.log('OK abertura e saída de 16 jogos e 3 práticas, QR Pix local e nenhuma exceção offline');
     // Observa o que de fato chega ao Web Audio, sem enviar voz ou dados.
     if(process.env.RAJADA){
       await p.emulateMedia({reducedMotion:'no-preference'});
