@@ -1,6 +1,6 @@
 // Vento gerado no próprio aparelho. Voz: as frases do app já vêm gravadas e ficam guardadas para tocar sem internet.
-// A voz do celular é só a reserva enquanto o áudio não chegou. Nada do que a pessoa escreveu é falado.
-import { ARQUIVO, TAMANHO, ONDE } from './vozes.mjs';
+// Só a narração gravada e aprovada. Nunca recorrer à voz antiga ou à síntese do aparelho.
+import { ARQUIVO, TAMANHO, ONDE, APROVADAS } from './vozes.mjs';
 let pedido = 0, ctx, baixa, ganho, corpo, chiado, filtro, agudo;
 export const som = { ligado: false,
   async ligar() { const n = ++pedido; try { ctx ??= montar(); await ctx.resume(); if (n !== pedido) return this.ligado; /* calaram enquanto o som acordava */ this.ligado = true; ganho.gain.setTargetAtTime(.9, ctx.currentTime, .8); } catch { this.ligado = false; } return this.ligado; },
@@ -19,34 +19,42 @@ function montar() {
 /** Sem vento e sem voz, o som descansa e poupa bateria. */
 const dormir = () => { if (ctx) setTimeout(() => { if (!som.ligado && !voz.ocupada && ctx.state === 'running') { ctx.suspend(); sessao('auto'); } }, 900); };
 const chave = t => t.toLowerCase().replace(/[^\p{L}\p{N}]+/gu, ' ').trim(), espera = ms => new Promise(r => setTimeout(r, ms)), prontas = new Map(), RITMO = ['puxe o ar', 'solte devagar'];
-let banco, chegou = false, paciencia = 2500, fonte, vez = 0, pendente = null, naHora = false, destravada = false;
+let banco, fonte, vez = 0, pendente = null, naHora = false;
 /** As gravações vêm num arquivo só. Ficam num lugar próprio: atualizar o app não obriga a baixar de novo. */
 function gravacoes() {
   return banco ??= (async () => {
-    const veio = b => { chegou = true; paciencia = 2500; return b; }; let c = null;
-    try { c = await caches.open('folego-voz'); const g = await (await c.match(ARQUIVO))?.arrayBuffer(); if (g?.byteLength === TAMANHO) return veio(g); } catch { /* sem lugar para guardar */ }
-    const r = await fetch(ARQUIVO), b = r.ok ? await r.arrayBuffer() : null; if (b?.byteLength !== TAMANHO) throw new Error('voz incompleta');
-    if (c) c.put(ARQUIVO, new Response(b.slice(0))).then(() => c.keys()).then(l => Promise.all(l.slice(0, -2).map(q => c.delete(q)))).catch(() => { }); // a anterior fica: uma aba antiga ainda pode usar
-    return veio(b);
+    let c = null;
+    const valido = async b => {
+      if (b?.byteLength !== TAMANHO) return false;
+      const hash = [...new Uint8Array(await crypto.subtle.digest('SHA-256', b))].map(n=>n.toString(16).padStart(2,'0')).join('');
+      return ARQUIVO === 'voz-' + hash.slice(0,10) + '.bin';
+    };
+    const limpar = async () => { if (c) for (const q of await c.keys()) { const nome = new URL(q.url).pathname.split('/').at(-1); if (/^voz-[a-f0-9]+\.bin$/.test(nome) && nome !== ARQUIVO) await c.delete(q); } };
+    try { c = await caches.open('folego-voz'); const g = await (await c.match(ARQUIVO))?.arrayBuffer(); if (await valido(g)) { limpar().catch(()=>{}); return g; } } catch { /* sem lugar para guardar */ }
+    const r = await fetch(ARQUIVO), b = r.ok ? await r.arrayBuffer() : null; if (!await valido(b)) throw new Error('voz incompleta');
+    if (c) c.put(ARQUIVO, new Response(b.slice(0))).then(limpar).catch(() => { }); // só após o banco novo íntegro
+    return b;
   })().catch(x => { banco = null; throw x; });
 }
 async function trecho(k) {
   if (prontas.has(k)) return prontas.get(k);
-  const [de, n] = ONDE[k], a = await ctx.decodeAudioData((await gravacoes()).slice(de, de + n)); prontas.set(k, a); if (prontas.size > 12) prontas.delete(prontas.keys().next().value); return a;
+  const [de, n] = ONDE[k], dados = (await gravacoes()).slice(de, de + n);
+  // A voz aprovada é armazenada em FLAC; rejeite explicitamente o acervo antigo.
+  const magic = new Uint8Array(dados, 0, 4);
+  if (magic[0] !== 102 || magic[1] !== 76 || magic[2] !== 97 || magic[3] !== 67) throw new Error('Narração não aprovada');
+  const a = await ctx.decodeAudioData(dados); prontas.set(k, a); if (prontas.size > 12) prontas.delete(prontas.keys().next().value); return a;
 }
-const abaixar = sim => ctx && baixa.gain.setTargetAtTime(sim ? .4 : 1, ctx.currentTime, sim ? .12 : .5);
+const abaixar = sim => ctx && baixa && baixa.gain.setTargetAtTime(sim ? .4 : 1, ctx.currentTime, sim ? .12 : .5);
 const sessao = x => { try { if (navigator.audioSession) navigator.audioSession.type = x; } catch { /* só no iPhone */ } };
-const fala = t => new SpeechSynthesisUtterance(t);
 export const voz = { ligada: false, ocupada: false,
-  /** Só voz instalada no aparelho: as vozes de internet mandariam o texto para fora. */
-  daqui: () => 'speechSynthesis' in window ? speechSynthesis.getVoices().filter(x => /^pt/i.test(x.lang) && x.localService).sort((a, b) => /BR/i.test(b.lang) - /BR/i.test(a.lang))[0] : null,
-  existe() { return !!(window.AudioContext ?? window.webkitAudioContext) || !!this.daqui(); },
+  tem(t) { return !!t && Object.hasOwn(APROVADAS,chave(t)) && Object.hasOwn(ONDE,chave(t)); },
+  existe() { return !!(window.AudioContext ?? window.webkitAudioContext); },
   /** A pessoa tocou em Som agora: no iPhone, isso vale mais que a chave de silencioso, até ela sair do app. */
   pedida() { naHora = true; this.acordar(); },
   esquecer() { naHora = false; sessao('auto'); },
   /** O navegador só libera som durante um toque. A frase que ficou esperando é dita então. */
   acordar() {
-    if (!this.ligada) return; if (!destravada && !chegou && 'speechSynthesis' in window) { destravada = true; const u = fala(' '); u.volume = 0; speechSynthesis.speak(u); }
+    if (!this.ligada) return;
     try { ctx ??= montar(); if (ctx.state !== 'running') ctx.resume().then(() => this.atrasada()).catch(() => { }); } catch { /* sem som */ }
   },
   /** Diz a frase que esperou. As da respiração perdem a hora em pouco tempo. */
@@ -56,25 +64,24 @@ export const voz = { ligada: false, ocupada: false,
   /** Diz uma frase e, em seguida, as outras. Com o app escondido, fica quieta. */
   async falar(t, ...segue) {
     this.calar(); if (!this.ligada || !t || document.hidden) return; const n = vez, k = chave(t); this.ocupada = true;
-    if (ONDE[k]) try {
+    if (this.tem(t)) try {
       ctx ??= montar(); if (naHora) sessao('playback');
       if (ctx.state !== 'running') { const r = ctx.resume(); await Promise.race([r, espera(400)]); if (n !== vez) return; if (ctx.state !== 'running') { this.ocupada = false; pendente = { l: [t, ...segue], em: performance.now() }; r.then(() => this.atrasada()).catch(() => { }); return; } }
-      const a = await (this.daqui() ? Promise.race([trecho(k), espera(paciencia)]) : trecho(k)); if (!a) paciencia = 120; if (n !== vez) return;
+      const a = await trecho(k); if (n !== vez) return;
       if (a) { const f = ctx.createBufferSource(), g = ctx.createGain(); f.buffer = a;
         // A gravação começa no primeiro fonema. Suavize só a borda de reprodução.
         g.gain.setValueAtTime(0, ctx.currentTime);
         g.gain.linearRampToValueAtTime(1, ctx.currentTime + .002);
         f.connect(g).connect(ctx.destination); f.onended = () => { if (fonte?.f !== f) return; fonte = null; if (segue.length) return this.falar(...segue); this.ocupada = false; abaixar(false); dormir(); }; fonte = { f, g }; this.disse = k; abaixar(true); f.start(); return; }
     } catch { if (n !== vez) return; }
-    this.ocupada = false; dormir(); const v = this.daqui();
-    // Se uma frase não tiver voz disponível, preserve a próxima gravação da sequência.
-    if (!v) return segue.length ? this.falar(...segue) : undefined;
-    const u = fala([t, ...segue].join(' ').replace(/[“”]/g, '')); u.lang = v.lang; u.voice = v; u.rate = .92; speechSynthesis.speak(u);
+    // Texto permanece visível; não substitua a narradora por outra voz.
+    this.ocupada = false; abaixar(false); dormir();
+    document.dispatchEvent(new CustomEvent('folego-voz-texto',{detail:{texto:t}}));
+    if (segue.length) return this.falar(...segue);
   },
   calar() {
     vez++; pendente = null; this.ocupada = false; if (fonte) { const { f, g } = fonte; fonte = null; g.gain.setTargetAtTime(0, ctx.currentTime, .03); f.stop(ctx.currentTime + .15); abaixar(false); }
-    dormir(); if (!this.ligada) this.esquecer(); if ('speechSynthesis' in window) speechSynthesis.cancel();
+    dormir(); if (!this.ligada) this.esquecer();
   } };
-if ('speechSynthesis' in window) speechSynthesis.getVoices();
 for (const x of ['pointerup', 'keydown']) addEventListener(x, () => voz.acordar(), { capture: true, passive: true });
 export const tremer = ms => { try { navigator.vibrate?.(ms); } catch { /* sem vibração */ } };

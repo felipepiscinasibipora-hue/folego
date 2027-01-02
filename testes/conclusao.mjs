@@ -5,7 +5,7 @@ import {createHash} from 'node:crypto';
 import * as E from '../estado.mjs';
 import * as K from '../condutor.mjs';
 import {FALAS_RAJADA,RAJADA_MOUSE,roteiroRajada} from '../conteudo.mjs';
-import {ARQUIVO,ONDE,TAMANHO} from '../vozes.mjs';
+import {ARQUIVO,ONDE,TAMANHO,APROVADAS} from '../vozes.mjs';
 
 const dia=n=>E.somar(E.dia(),n);
 const em=n=>new Date(dia(n)+'T12:00:00').getTime();
@@ -87,11 +87,11 @@ test('Rajada de 180 s, início por mouse, treino e movimento reduzido usam os tr
   }
 });
 
-test('Roteiros de voz completos e 20 gravações independentes indexadas no contexto correto',async()=>{
+test('Inventário explícito da cobertura e 20 gravações independentes no contexto correto',async()=>{
   const {EMOCOES,PENSAMENTOS,paraVape}=await import('../conteudo.mjs');
   const chave=t=>t.toLowerCase().replace(/[^\p{L}\p{N}]+/gu,' ').trim();
   const frases=new Set([RAJADA_MOUSE,'Acompanhe com calma. Aqui a mata fica parada e as frases conduzem.',
-    'Voz ligada.','Pronto. Guarde o celular. Apertou de novo, volte.','Puxe o ar','Solte devagar',
+    'Voz ligada.','Pronto. Guarde o celular. Apertou de novo, volte.','Puxe o ar','Solte devagar','Ligou. Olha o muriqui passando.',
     ...Object.values(K.APERTO),...K.ONDA.map(x=>x[1]),...K.GOLE,K.PARE,...K.cuidado({insulina:true}),
     ...FALAS_RAJADA.map(x=>x[1]),...[...EMOCOES,...PENSAMENTOS].flatMap(x=>x.slice(1))]);
   for(let i=0;i<24;i++)frases.add(K.pedido(i));
@@ -106,7 +106,11 @@ test('Roteiros de voz completos e 20 gravações independentes indexadas no cont
   for(const s of [...frases])frases.add(paraVape(s));
   const faltam=[...frases].filter(s=>!ONDE[chave(s)]).sort();
   const doc=readFileSync(new URL('../docs/NARRACOES-COMPLEMENTARES.md',import.meta.url),'utf8');
-  assert.deepEqual(faltam,[]);
+  const {inventario}=await import('../ferramentas/roteiro-voz.mjs');
+  const chavesFaltantes=new Set(inventario.filter(x=>x.estado!=='nova').map(x=>x.chave));
+  assert.deepEqual(new Set(faltam.map(chave)),chavesFaltantes);
+  assert.equal(inventario.some(x=>x.estado==='antiga'),false);
+  assert.deepEqual(Object.keys(ONDE).sort(),Object.keys(APROVADAS).sort());
   const lista=JSON.parse(readFileSync(new URL('complementares.json',import.meta.url)));
   const falas=[...doc.matchAll(/^\d+\. (.+)$/gm)].map(m=>m[1]);
   assert.equal(falas.length,20);
@@ -127,8 +131,12 @@ test('Roteiros de voz completos e 20 gravações independentes indexadas no cont
   };
   assert.deepEqual(Object.keys(contexto).sort(),lista.trechos.map(x=>x.contexto).sort());
   assert.ok(!K.cuidado({insulina:false}).includes(contexto['sos-hipoglicemia']));
-  // A atualização acrescenta gravações e preserva cada byte do banco anterior.
-  assert.deepEqual(banco.subarray(0,3477443),readFileSync(new URL('../voz-d92337f6a5.bin',import.meta.url)));
+  // Cada segmento pertence à voz aprovada e preserva seu hash.
+  for (const [k,[de,n]] of Object.entries(ONDE)) {
+    const a=banco.subarray(de,de+n);
+    assert.equal(a.subarray(0,4).toString('ascii'),'fLaC');
+    assert.equal(createHash('sha256').update(a).digest('hex'),APROVADAS[k]);
+  }
   let fim=0;
   for(const x of lista.trechos){
     assert.equal(x.texto,contexto[x.contexto]);

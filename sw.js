@@ -1,14 +1,14 @@
 // Gerar com node ferramentas/versao.mjs. Cada worker só serve seu próprio pacote.
 // INÍCIO GERADO
-const VERSAO = '82a62fa06ff7af34';
-const VOZ = {"nome":"voz-bc8388e920.bin","hash":"vIOI6SAhyBNXjO1bGYRRTmalFdGRYF3FjtCsfMSnb6A="};
+const VERSAO = '0953801c39de3943';
+const VOZ = {"nome":"voz-9754a4e339.bin","hash":"l1Sk4zk+ODO9RvTqNUGcZthmw9ZPeKvPCgO9HPUdcFk="};
 const PACOTE = {
   "antigos.mjs": "x8EO9sSTfZrOywykQ0Cl+48ALDF8FtWK8tDQDEOHQbY=",
   "apoio-pix.mjs": "w6ZrH8luQWmgPV7m+0xtQfNTKiuk44sp81F+wKihM+4=",
   "apoio.css": "sQoLTnwiAhg6UlXi1VViFXfNkgyRbNIEj0sqHZ869fs=",
   "apoio.mjs": "vPD0/mx/pZ65Sf3QO1OywCCR+F16bsVr5pdWyBSMgZE=",
-  "app.mjs": "5ZSrwXHmExeho2S2yfJ878SB0RFDcZDV/X6purcV+9U=",
-  "atualizacao.mjs": "HNuudVxvNR78c99loYdd8emJ8Yfmc0HMfa5+eK8Vp3w=",
+  "app.mjs": "IhaqTeShvO/0qKkkshz3tl7J07gYxSYmHg8GVppBXNw=",
+  "atualizacao.mjs": "xUxZ+zJK9VQlxxr6Pno4UPK8NDFlLV5xTL9O4zEXo44=",
   "caminho.mjs": "DTV5OnQk0ZXFcCM7mWqUP615A6SBqhooZanVlNFexSM=",
   "cena.mjs": "4WK4tlNQwUlPVlYDdXXBHMhj5F96156C5BF4gOBYg5o=",
   "condutor.mjs": "Z0HIL/Rtpmc0A7i1eUSweeNBW3IZBduQPuxBbXVDFSk=",
@@ -38,11 +38,11 @@ const PACOTE = {
   "reserva.mjs": "e3RxE8m7uvKeIB8gE/+vep5RsFITTwt+K8D1FTZi6YI=",
   "respiro.svg": "5Mvsdea8+3kLNCEA3kQ5q3B+Rb82kFILRzTIA72xjjw=",
   "serrania.svg": "M81/zLQiSbf0D6Yt2TnJ6imf5io9UX8tEKodlC51TNc=",
-  "som.mjs": "dAtkn0bVqvMhgqUQmOvmPEHFlnROOpID9WXeQ/VXJtM=",
+  "som.mjs": "pYVfM7XsT9cPirCoV4nEvhnk9Dthlh7dA3hUbltVhkA=",
   "sopro.svg": "5/eZmsBcqmiT0zm4OC4GI56VK6HVhSazL1dRqm7qAEg=",
   "tabuleiros.mjs": "MkiGWBLNiKJwoTawSP0RO16yFfl+cUHLXAUdsM2f3Hc=",
   "voo.mjs": "HDlcPyFpSJ7rf1eFUKobYhFmfZq/EC4KQYWTnuTMFEc=",
-  "vozes.mjs": "LxDGs/3gzQONshPKNWjqYcyP3sHwJUSi9hCFJPph1fs="
+  "vozes.mjs": "or8G18ZKccWV5kjNQ6GHNjsPwJh6DT8SmwgiK07gnIo="
 };
 // FIM GERADO
 const CACHE = 'folego-pwa-' + VERSAO;
