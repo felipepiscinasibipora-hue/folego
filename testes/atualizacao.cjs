@@ -170,9 +170,10 @@ async function executar() {
       const { voz } = await import('./som.mjs');
       voz.ligada = true;
       voz.pedida();
-      voz.falar('Puxe o ar');
+      voz.falar('Perceba como você se sente agora. Sem precisar mudar nada.');
     });
     await p.waitForFunction(() => document.querySelector('.nova-versao .acao'));
+    await p.waitForFunction(async()=> (await import('./som.mjs')).voz.ocupada);
     await agora.click();
     assert.equal(await tempo(p), antes);
     assert.equal(await painel.count(), 0);
